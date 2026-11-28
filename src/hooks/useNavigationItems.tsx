@@ -502,6 +502,16 @@ export function useNavigationItems(): NavItem[] {
     if (children.length > 0) items.push({ id: 'intern-reports', label: 'Mon département', icon: <FileText className="w-5 h-5" />, children });
   }
 
+  // Stagiaire : l'évangélisation (suivre ses âmes évangélisées) est sa tâche principale ; elle passe
+  // juste après le tableau de bord, donc en 2e onglet de la barre du bas sur téléphone
+  if (isIntern && !isAdmin) {
+    const index = items.findIndex((item) => item.id === 'evangelization');
+    if (index > 1) {
+      const [evangelization] = items.splice(index, 1);
+      items.splice(items[0]?.href === '/' ? 1 : 0, 0, evangelization);
+    }
+  }
+
   // Organigramme de l'eglise : visible par tous
   items.push({ id: 'church-organization', label: 'Organisation', icon: <Network className="w-5 h-5" />, href: '/organisation' });
 

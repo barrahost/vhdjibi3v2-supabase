@@ -299,6 +299,9 @@ export function ShepherdDashboard() {
         </div>
       </div>
 
+      {/* Stagiaire : ses âmes évangélisées d'abord (sa tâche principale), puis ses raccourcis */}
+      <InternShortcuts />
+
       {shepherdId && <PendingActionsWidget role="shepherd" shepherdId={shepherdId} />}
 
       {/* Statistiques */}
@@ -342,8 +345,6 @@ export function ShepherdDashboard() {
           iconClassName="text-green-600"
         />
       </div>
-
-      <InternShortcuts />
 
       <InteractionStatsCard />
 
