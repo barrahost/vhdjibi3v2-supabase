@@ -10,3 +10,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.youtube-stats]
 verify_jwt = false
+
+[functions.assistant]
+verify_jwt = false
