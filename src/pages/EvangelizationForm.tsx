@@ -252,8 +252,11 @@ export default function EvangelizationForm() {
           <div className="flex-1 max-w-lg mx-auto w-full px-4 py-6">
             {accessMode === 'choice' && (
               <div className="bg-white rounded-2xl shadow-sm p-5 space-y-4">
-                <p className="text-sm text-gray-600">
-                  Es-tu B.O.S.S / évangéliste avec un compte sur l'application ?
+                <p className="text-sm text-gray-700">
+                  As-tu un compte sur l'application Bergerie (stagiaire, évangéliste, berger, B.O.S.S…) ?
+                </p>
+                <p className="text-sm text-gray-500">
+                  Connecte-toi : l'âme sera rattachée à ton compte et tu la retrouveras dans « Mes âmes évangélisées » pour la suivre.
                 </p>
                 <button
                   onClick={() => setAccessMode('login')}
@@ -267,6 +270,9 @@ export default function EvangelizationForm() {
                 >
                   Continuer en invité (sans compte)
                 </button>
+                <p className="text-xs text-gray-500 text-center">
+                  En invité, la fiche est bien enregistrée, mais l'âme n'apparaît dans la liste de personne : un responsable devra l'attribuer.
+                </p>
               </div>
             )}
             {accessMode === 'login' && (
