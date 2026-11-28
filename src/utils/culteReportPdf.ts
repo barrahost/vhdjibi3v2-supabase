@@ -8,6 +8,7 @@ import {
   SonoReportData,
   AcademieReportData,
 } from '../types/culteReport.types';
+import { sonoPointLabel } from '../lib/sonoReportFields';
 
 const GREEN = [0, 102, 92] as [number, number, number]; // #0E4D3F
 const GOLD = [242, 182, 54] as [number, number, number]; // #C8922A
@@ -331,21 +332,21 @@ function buildSono(b: PdfBuilder, report: CulteReport) {
 
   b.section('Avant le culte');
   b.tableRow('Vérification', 'Statut', true);
-  b.tableRow('Vérification matériel', fmtStatus(d.beforeService?.materialCheck));
-  b.tableRow('Test qualité son', fmtStatus(d.beforeService?.soundQualityTest));
-  b.tableRow('Test live streaming', fmtStatus(d.beforeService?.liveStreamingTest));
-  b.tableRow('Test son en ligne', fmtStatus(d.beforeService?.onlineSoundTest));
-  b.tableRow('Test vidéo en ligne', fmtStatus(d.beforeService?.onlineVideoTest));
-  b.tableRow('Préparation équipement photo', fmtStatus(d.beforeService?.photoEquipmentPrep));
+  b.tableRow(sonoPointLabel('materialCheck'), fmtStatus(d.beforeService?.materialCheck));
+  b.tableRow(sonoPointLabel('soundQualityTest'), fmtStatus(d.beforeService?.soundQualityTest));
+  b.tableRow(sonoPointLabel('liveStreamingTest'), fmtStatus(d.beforeService?.liveStreamingTest));
+  b.tableRow(sonoPointLabel('onlineSoundTest'), fmtStatus(d.beforeService?.onlineSoundTest));
+  b.tableRow(sonoPointLabel('onlineVideoTest'), fmtStatus(d.beforeService?.onlineVideoTest));
+  b.tableRow(sonoPointLabel('photoEquipmentPrep'), fmtStatus(d.beforeService?.photoEquipmentPrep));
 
   b.section('Pendant le culte');
   b.tableRow('Élément', 'Statut', true);
-  b.tableRow('Lancement proclamation', fmtStatus(d.duringService?.proclamationLaunch));
-  b.tableRow('Qualité son salle', fmtStatus(d.duringService?.roomSoundQuality));
-  b.tableRow('Live streaming', fmtStatus(d.duringService?.liveStreaming));
-  b.tableRow('Qualité son en ligne', fmtStatus(d.duringService?.onlineSoundQuality));
-  b.tableRow('Qualité vidéo en ligne', fmtStatus(d.duringService?.onlineVideoQuality));
-  b.tableRow('Photos pendant culte', fmtStatus(d.duringService?.photoshootDuringService));
+  b.tableRow(sonoPointLabel('proclamationLaunch'), fmtStatus(d.duringService?.proclamationLaunch));
+  b.tableRow(sonoPointLabel('roomSoundQuality'), fmtStatus(d.duringService?.roomSoundQuality));
+  b.tableRow(sonoPointLabel('liveStreaming'), fmtStatus(d.duringService?.liveStreaming));
+  b.tableRow(sonoPointLabel('onlineSoundQuality'), fmtStatus(d.duringService?.onlineSoundQuality));
+  b.tableRow(sonoPointLabel('onlineVideoQuality'), fmtStatus(d.duringService?.onlineVideoQuality));
+  b.tableRow(sonoPointLabel('photoshootDuringService'), fmtStatus(d.duringService?.photoshootDuringService));
   if (d.duringService?.technicalProblems) {
     b.y += 2;
     b.notes('Problèmes techniques : ' + d.duringService.technicalProblems);
@@ -353,11 +354,11 @@ function buildSono(b: PdfBuilder, report: CulteReport) {
 
   b.section('Après le culte');
   b.tableRow('Élément', 'Statut', true);
-  b.tableRow('Photos servants', fmtStatus(d.afterService?.servantsPhotos));
-  b.tableRow('Masquage photos', fmtStatus(d.afterService?.photoMasking));
-  b.tableRow('Publication replay audio', fmtStatus(d.afterService?.audioReplayPublication));
-  b.tableRow('Publication replay vidéo', fmtStatus(d.afterService?.videoReplayPublication));
-  b.tableRow('Archivage fichiers', fmtStatus(d.afterService?.fileArchiving));
+  b.tableRow(sonoPointLabel('servantsPhotos'), fmtStatus(d.afterService?.servantsPhotos));
+  b.tableRow(sonoPointLabel('photoMasking'), fmtStatus(d.afterService?.photoMasking));
+  b.tableRow(sonoPointLabel('audioReplayPublication'), fmtStatus(d.afterService?.audioReplayPublication));
+  b.tableRow(sonoPointLabel('videoReplayPublication'), fmtStatus(d.afterService?.videoReplayPublication));
+  b.tableRow(sonoPointLabel('fileArchiving'), fmtStatus(d.afterService?.fileArchiving));
 
   if (d.generalObservations) b.notes(d.generalObservations);
   if (report.notes) b.notes(report.notes);
