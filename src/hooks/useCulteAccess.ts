@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { DEPARTMENT_NAME_BY_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
 import { CulteDirectory, type DirectoryDepartment } from '../services/culteDirectory.service';
+import { loadInternDepartments } from '../services/internReports.service';
 
 export interface CulteAccess {
   loading: boolean;
@@ -33,13 +34,42 @@ export function useCulteAccess(): CulteAccess {
   const isAdmin = userRole === 'admin' || userRole === 'super_admin' || profiles.some((p) => p?.type === 'admin');
   const isPasteur = userRole === 'pasteur' || profiles.some((p) => p?.type === 'pasteur');
 
-  const managedDepartmentIds = useMemo(() => {
-    const ids = new Set<string>([
-      ...getProfileDepartmentIds(profiles.find((p) => p?.type === 'department_leader')),
-      ...getProfileDepartmentIds(profiles.find((p) => p?.type === 'pasteur_assistant')),
-    ]);
-    return Array.from(ids);
-  }, [profiles]);
+  // Stagiaire : les départements où il sert (sa fiche B.O.S.S) — il y fait le contrôle et le débrief
+  const isIntern = (userRole as string) === 'intern' || profiles.some((p) => p?.type === 'intern');
+  const phone: string | null = (user as any)?.phone ?? null;
+  const [internDepartmentIds, setInternDepartmentIds] = useState<string[]>([]);
+  const [internLoading, setInternLoading] = useState(isIntern);
+  useEffect(() => {
+    if (!isIntern || !phone) {
+      setInternDepartmentIds([]);
+      setInternLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setInternLoading(true);
+    loadInternDepartments(phone)
+      .then((list) => !cancelled && setInternDepartmentIds(list.map((d) => d.id)))
+      .catch((error) => console.error('Départements du stagiaire :', error))
+      .finally(() => !cancelled && setInternLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [isIntern, phone]);
+
+  const ledDepartmentIds = useMemo(
+    () =>
+      Array.from(
+        new Set<string>([
+          ...getProfileDepartmentIds(profiles.find((p) => p?.type === 'department_leader')),
+          ...getProfileDepartmentIds(profiles.find((p) => p?.type === 'pasteur_assistant')),
+        ])
+      ),
+    [profiles]
+  );
+  const managedDepartmentIds = useMemo(
+    () => Array.from(new Set<string>([...ledDepartmentIds, ...internDepartmentIds])),
+    [ledDepartmentIds, internDepartmentIds]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +94,8 @@ export function useCulteAccess(): CulteAccess {
   );
   const userId: string | null = (user as any)?.id ?? null;
 
-  const isManager = isAdmin || isPasteur || (!!culteDepartmentId && managedDepartmentIds.includes(culteDepartmentId));
+  const isManager = isAdmin || isPasteur || (!!culteDepartmentId && ledDepartmentIds.includes(culteDepartmentId));
+  // (un stagiaire de « Gestion des cultes » coche et débriefe son département, mais ne dirige pas le culte)
 
   const canManageAction = useCallback(
     (action: { responsibleId?: string | null; departmentName: string }) =>
@@ -78,7 +109,7 @@ export function useCulteAccess(): CulteAccess {
   );
 
   return {
-    loading,
+    loading: loading || internLoading,
     userId,
     userName: (user as any)?.fullName || 'Inconnu',
     isManager,

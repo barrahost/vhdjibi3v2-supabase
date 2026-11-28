@@ -1,30 +1,37 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, FileText, Megaphone } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, ClipboardList, FileText, Megaphone } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useChurch } from '../../contexts/ChurchContext';
 import { hasAnyRole } from '../../utils/roleHelpers';
-import { loadInternReportTypes } from '../../services/internReports.service';
-import { CULTE_REPORT_TYPE_LABELS, type CulteReportType } from '../../types/culteReport.types';
+import { loadInternDepartments, type InternDepartment } from '../../services/internReports.service';
+import { useCulteModule } from '../../hooks/useCulteModule';
+import { CULTE_REPORT_TYPE_LABELS, DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName, type CulteReportType } from '../../types/culteReport.types';
 
-/** Raccourcis du stagiaire : enregistrer une âme évangélisée, faire le rapport de culte de son département. */
+/** Raccourcis du stagiaire : âme évangélisée, rapport de culte, contrôle et débrief de son département. */
 export default function InternShortcuts() {
   const { user, userRole } = useAuth();
   const { hasModule } = useChurch();
   const navigate = useNavigate();
   const isIntern = hasAnyRole({ role: userRole as string, businessProfiles: (user as any)?.businessProfiles }, ['intern']);
-  const [reports, setReports] = useState<CulteReportType[]>([]);
+  const [departments, setDepartments] = useState<InternDepartment[]>([]);
+  const { enabled: culteModule } = useCulteModule({ skip: !isIntern });
 
   useEffect(() => {
     if (!isIntern || !user?.phone) return;
     let cancelled = false;
-    loadInternReportTypes(user.phone)
-      .then((types) => !cancelled && setReports(types))
-      .catch((error) => console.error('Rapports du stagiaire :', error));
+    loadInternDepartments(user.phone)
+      .then((list) => !cancelled && setDepartments(list))
+      .catch((error) => console.error('Départements du stagiaire :', error));
     return () => {
       cancelled = true;
     };
   }, [isIntern, user?.phone]);
+
+  const reports = Array.from(
+    new Set(departments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]).filter(Boolean))
+  ) as CulteReportType[];
+  const debriefOnly = departments.filter((d) => !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]);
 
   if (!isIntern) return null;
 
@@ -63,6 +70,24 @@ export default function InternShortcuts() {
           'Saisir le rapport du culte et voir les rapports déjà envoyés',
         ),
       )}
+      {culteModule &&
+        debriefOnly.length > 0 &&
+        button(
+          'debrief',
+          () => navigate('/mon-debrief'),
+          <ClipboardList className="h-5 w-5 text-white" />,
+          `Faire mon débrief — ${debriefOnly.map((d) => d.name).join(', ')}`,
+          'Après le culte : ce qui a marché, les difficultés, les besoins',
+        )}
+      {culteModule &&
+        departments.length > 0 &&
+        button(
+          'cultes',
+          () => navigate('/cultes'),
+          <ClipboardCheck className="h-5 w-5 text-white" />,
+          'Brief & contrôle des cultes',
+          'Lire le brief, cocher le contrôle de mon département, suivre mes actions',
+        )}
     </div>
   );
 }

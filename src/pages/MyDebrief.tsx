@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, ChevronRight, ClipboardCheck } from 'lucid
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
+import { loadInternDepartments } from '../services/internReports.service';
 import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { CulteCockpitService } from '../services/culteBrief.service';
@@ -41,8 +42,12 @@ export default function MyDebrief() {
     setState('loading');
     (async () => {
       try {
-        const profile = ((user as any)?.businessProfiles ?? []).find((p: any) => p?.type === 'department_leader');
-        const ids = getProfileDepartmentIds(profile);
+        const profiles: any[] = (user as any)?.businessProfiles ?? [];
+        const profile = profiles.find((p: any) => p?.type === 'department_leader');
+        const isIntern = (user as any)?.role === 'intern' || profiles.some((p: any) => p?.type === 'intern');
+        // Stagiaire : les départements où il sert
+        const internIds = isIntern ? (await loadInternDepartments((user as any)?.phone)).map((d) => d.id) : [];
+        const ids = Array.from(new Set([...getProfileDepartmentIds(profile), ...internIds]));
         let depts: { id: string; name: string }[] = [];
         if (ids.length > 0) {
           const { data, error } = await supabase.from('departments').select('id, name').eq('church_id', getChurchId()).in('id', ids);

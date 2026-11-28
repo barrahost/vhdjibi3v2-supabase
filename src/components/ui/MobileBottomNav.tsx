@@ -48,6 +48,7 @@ const SHORT_LABELS: Record<string, string> = {
   'Gestion des Âmes': 'Âmes',
   'Ma famille de service': 'Famille',
   'Rapport de mon département': 'Rapport',
+  'Mon département': 'Département',
   'Rapports de culte': 'Rapports',
   'Statistiques': 'Stats',
   'Évangélisation': 'Évangéliser',
