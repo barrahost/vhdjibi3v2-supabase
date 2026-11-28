@@ -7,9 +7,8 @@ import { useNavigationItems, type NavItem } from '../../hooks/useNavigationItems
 import { getPageTitle } from '../../utils/pageTitle';
 import { BUSINESS_PROFILE_LABELS, type BusinessProfileType } from '../../types/businessProfile.types';
 import { askAssistant, type AssistantMessage } from '../../services/assistant.service';
-import { ASSISTANT_NAME } from '../../lib/assistant';
+import { ASSISTANT_NAME, assistantStorageKey as storageKey } from '../../lib/assistant';
 
-const STORAGE_KEY = 'assistant:conversation';
 const MAX_CHARS = 2000;
 
 const ROLE_LABELS: Record<string, string> = {
@@ -107,9 +106,9 @@ function RichText({ text, onLink }: { text: string; onLink: () => void }) {
   );
 }
 
-function loadConversation(): AssistantMessage[] {
+function loadConversation(userId: string | null): AssistantMessage[] {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+    const saved = JSON.parse(sessionStorage.getItem(storageKey(userId)) || '[]');
     return Array.isArray(saved) ? saved.filter((m) => (m?.role === 'user' || m?.role === 'assistant') && typeof m?.content === 'string') : [];
   } catch {
     return [];
@@ -120,7 +119,16 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
   const { user, userRole } = useAuth();
   const location = useLocation();
   const navItems = useNavigationItems();
-  const [messages, setMessages] = useState<AssistantMessage[]>(loadConversation);
+  const currentUserId: string | null = (user as any)?.id ?? null;
+  const [messages, setMessages] = useState<AssistantMessage[]>(() => loadConversation(currentUserId));
+  // Changement de compte dans le même onglet : on reprend la conversation de ce compte-là (ou aucune)
+  const loadedFor = useRef(currentUserId);
+  useEffect(() => {
+    if (loadedFor.current === currentUserId) return;
+    loadedFor.current = currentUserId;
+    setMessages(loadConversation(currentUserId));
+    setError(null);
+  }, [currentUserId]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -129,11 +137,11 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+      if (loadedFor.current === currentUserId) sessionStorage.setItem(storageKey(currentUserId), JSON.stringify(messages.slice(-20)));
     } catch {
       /* stockage indisponible : la conversation reste en mémoire */
     }
-  }, [messages]);
+  }, [messages, currentUserId]);
 
   useEffect(() => {
     if (!open) return;

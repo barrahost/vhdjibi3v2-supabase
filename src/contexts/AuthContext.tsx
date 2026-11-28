@@ -9,6 +9,7 @@ import { ROLE_PERMISSIONS } from '../constants/roles';
 import { getAllProfilePermissions } from '../types/businessProfile.types';
 import type { BusinessProfileType } from '../types/businessProfile.types';
 import { validatePhoneNumber } from '../utils/phoneValidation';
+import { clearAssistantConversations } from '../lib/assistant';
 
 // Helper : churchId courant depuis le hostname (même logique que ChurchContext)
 function getCurrentChurchId(): string {
@@ -406,6 +407,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // logout()
   // -------------------------------------------------------------------------
   const logout = () => {
+    // Les conversations avec l'assistant restent sur l'appareil : on les efface en quittant le compte
+    clearAssistantConversations();
     localStorage.removeItem('user');
     localStorage.removeItem('activeProfileType');
     setState({
