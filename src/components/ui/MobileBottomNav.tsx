@@ -30,7 +30,8 @@ function getMobilePrimaryTabs(items: NavItem[]): Array<{ id: string; label: stri
       const firstChild = item.children[0];
       if (firstChild.href) {
         const totalBadge = item.children.reduce((sum, c) => sum + (c.badge ?? 0), 0);
-        const label = item.children.length === 1 ? item.children[0].label : item.label;
+        // Le groupe « Évangélisation » mène à « Mes âmes évangélisées » : on le dit tel quel
+        const label = item.children.length === 1 || firstChild.href === '/ames-evangelisees' ? item.children[0].label : item.label;
         tabs.push({ id: item.id, label, icon: item.icon, href: firstChild.href, badge: totalBadge });
       }
     }
@@ -53,6 +54,7 @@ const SHORT_LABELS: Record<string, string> = {
   'Statistiques': 'Stats',
   'Évangélisation': 'Évangéliser',
   'Mes âmes suivies': 'Mes âmes',
+  'Mes âmes évangélisées': 'Mes âmes',
 };
 const shortLabel = (label: string) => SHORT_LABELS[label] ?? (label.length > 11 ? label.split(' ')[0] : label);
 

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck, ClipboardList, FileText, Megaphone } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, ClipboardList, FileText, Megaphone, Plus } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import { getChurchId } from '../../lib/churchId';
 import { useAuth } from '../../contexts/AuthContext';
 import { useChurch } from '../../contexts/ChurchContext';
 import { hasAnyRole } from '../../utils/roleHelpers';
@@ -33,6 +35,39 @@ export default function InternShortcuts() {
   ) as CulteReportType[];
   const debriefOnly = departments.filter((d) => !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]);
 
+  // Mes âmes évangélisées : combien, et combien à relancer (jamais contactées ou pas depuis 3 jours,
+  // même règle que la page « À relancer »)
+  const userId: string | null = (user as any)?.id ?? null;
+  const [souls, setSouls] = useState<{ total: number; toFollow: number } | null>(null);
+  useEffect(() => {
+    if (!isIntern || !userId || !hasModule('evangelization')) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [soulsRes, interRes] = await Promise.all([
+          supabase.from('evangelized_souls').select('id, imported_to_soul_id').eq('church_id', getChurchId()).eq('evangelist_id', userId).eq('status', 'active'),
+          supabase.from('interactions').select('soul_id, date').eq('church_id', getChurchId()).eq('shepherd_id', userId),
+        ]);
+        if (soulsRes.error) throw soulsRes.error;
+        const mine = (soulsRes.data ?? []).filter((row: any) => !row.imported_to_soul_id);
+        const lastContact = new Map<string, number>();
+        (interRes.data ?? []).forEach((i: any) => {
+          const t = new Date(i.date).getTime();
+          if (t > (lastContact.get(i.soul_id) ?? 0)) lastContact.set(i.soul_id, t);
+        });
+        const threshold = Date.now() - 3 * 86_400_000;
+        const toFollow = mine.filter((row: any) => (lastContact.get(row.id) ?? 0) < threshold).length;
+        if (!cancelled) setSouls({ total: mine.length, toFollow });
+      } catch (error) {
+        console.error('Âmes évangélisées du stagiaire :', error);
+        if (!cancelled) setSouls({ total: 0, toFollow: 0 });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isIntern, userId, hasModule]);
+
   if (!isIntern) return null;
 
   const button = (key: string, onClick: () => void, icon: JSX.Element, title: string, subtitle: string) => (
@@ -52,14 +87,44 @@ export default function InternShortcuts() {
   );
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2" data-testid="intern-shortcuts">
+    <div className="space-y-3" data-testid="intern-shortcuts">
+      {/* Leur tâche principale : suivre les âmes qu'ils ont évangélisées */}
+      {hasModule('evangelization') && (
+        <button
+          type="button"
+          onClick={() => navigate('/ames-evangelisees')}
+          data-testid="intern-my-souls"
+          className="w-full flex items-center gap-4 rounded-[20px] bg-[#0E4D3F] px-5 py-5 text-left text-white hover:bg-[#0A3A30]"
+        >
+          <span className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center flex-shrink-0">
+            <Megaphone className="h-6 w-6 text-white" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-lg font-semibold">Mes âmes évangélisées</span>
+            <span className="block text-sm text-white/80">
+              {souls === null
+                ? 'Les personnes que vous avez rencontrées, à suivre'
+                : souls.total === 0
+                  ? 'Aucune âme pour l’instant : enregistrez-les en étant connecté(e)'
+                  : `${souls.total} âme${souls.total > 1 ? 's' : ''} à suivre`}
+              {souls && souls.toFollow > 0 && (
+                <span className="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full bg-[#C8922A] text-[#1C2321] text-xs font-semibold">
+                  {souls.toFollow} à relancer
+                </span>
+              )}
+            </span>
+          </span>
+          <ChevronRight className="h-6 w-6 text-white flex-shrink-0" />
+        </button>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2">
       {hasModule('evangelization') &&
         button(
           'evangelized',
           () => navigate('/ames-evangelisees?add=1'),
-          <Megaphone className="h-5 w-5 text-white" />,
+          <Plus className="h-5 w-5 text-white" />,
           'Enregistrer une âme évangélisée',
-          'Et retrouver les âmes que vous avez évangélisées',
+          'Juste après l’entretien, pour la retrouver dans votre liste',
         )}
       {reports.map((reportType) =>
         button(
@@ -88,6 +153,7 @@ export default function InternShortcuts() {
           'Brief & contrôle des cultes',
           'Lire le brief, cocher le contrôle de mon département, suivre mes actions',
         )}
+      </div>
     </div>
   );
 }
