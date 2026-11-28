@@ -50,7 +50,9 @@ export function RunSheetEditor({ rows, onChange, departmentNames, eventStart }: 
     let cursor = toMinutes(eventStart);
     const added: RunSheetRow[] = GUIDE_RUN_SHEET.map((step) => {
       const startTime = cursor !== null ? fromMinutes(cursor) : null;
-      if (cursor !== null && step.durationMin) cursor += step.durationMin;
+      // Durée inconnue : l'heure des séquences suivantes ne peut pas être déduite, on la laisse à saisir
+      // (sinon toutes s'affichaient à la même heure sur le programme et la fiche imprimée).
+      cursor = cursor !== null && step.durationMin ? cursor + step.durationMin : null;
       return {
         key: newRowKey(),
         title: step.title,

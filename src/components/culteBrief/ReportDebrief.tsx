@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCulteModule } from '../../hooks/useCulteModule';
 import { CulteActionService } from '../../services/culteAction.service';
 import {
@@ -17,15 +17,39 @@ import { DebriefSheetFields } from './DebriefSheetFields';
  */
 export function useReportDebrief(eventId: string | null, departmentName: string) {
   const { enabled } = useCulteModule();
-  const [values, setValues] = useState<DebriefSheetValues>(blankDebriefSheet());
+  const [values, setValuesState] = useState<DebriefSheetValues>(blankDebriefSheet());
   const [preloaded, setPreloaded] = useState(false);
   // Besoins déjà enregistrés dans la fiche : seuls les ajouts deviennent de nouvelles actions du plan
   const [savedNeeds, setSavedNeeds] = useState('');
+  // Saisie commencée avant la fin du pré-remplissage : elle n'est jamais écrasée
+  const edited = useRef(false);
+  // Fiche existante lue (ou absence confirmée) : sinon on la relit avant d'enregistrer
+  const loaded = useRef(false);
+
+  const setValues = useCallback((next: DebriefSheetValues | ((prev: DebriefSheetValues) => DebriefSheetValues)) => {
+    edited.current = true;
+    setValuesState(next);
+  }, []);
+
+  const fromSheet = (mine: { positives: string; difficulties: string; causes: string; needs: string; solutions: string }): DebriefSheetValues => ({
+    positives: mine.positives,
+    difficulties: mine.difficulties,
+    causes: mine.causes,
+    needs: mine.needs,
+    solutions: mine.solutions,
+  });
+  /** Garde ce qui a été saisi ; complète seulement les champs encore vides avec la fiche existante. */
+  const mergeTyped = (typed: DebriefSheetValues, existing: DebriefSheetValues): DebriefSheetValues =>
+    Object.fromEntries(
+      (Object.keys(existing) as (keyof DebriefSheetValues)[]).map((key) => [key, typed[key]?.trim() ? typed[key] : existing[key]])
+    ) as unknown as DebriefSheetValues;
 
   // Une fiche déjà commencée depuis l'onglet Débrief du culte est reprise, pas écrasée
   useEffect(() => {
+    edited.current = false;
+    loaded.current = false;
     if (!enabled || !eventId) {
-      setValues(blankDebriefSheet());
+      setValuesState(blankDebriefSheet());
       setPreloaded(false);
       setSavedNeeds('');
       return;
@@ -34,23 +58,22 @@ export function useReportDebrief(eventId: string | null, departmentName: string)
     CulteDebriefService.list(eventId)
       .then((sheets) => {
         if (cancelled) return;
+        loaded.current = true;
         const mine = sheets.find((s) => s.departmentName === departmentName);
         setPreloaded(!!mine);
         setSavedNeeds(mine?.needs ?? '');
-        setValues(
-          mine
-            ? { positives: mine.positives, difficulties: mine.difficulties, causes: mine.causes, needs: mine.needs, solutions: mine.solutions }
-            : blankDebriefSheet()
-        );
+        if (!mine) return;
+        setValuesState((prev) => (edited.current ? mergeTyped(prev, fromSheet(mine)) : fromSheet(mine)));
       })
-      .catch(() => undefined);
+      .catch((error) => console.error('Fiche de débrief non chargée :', error));
     return () => {
       cancelled = true;
     };
   }, [enabled, eventId, departmentName]);
 
   const reset = useCallback(() => {
-    setValues(blankDebriefSheet());
+    edited.current = false;
+    setValuesState(blankDebriefSheet());
     setPreloaded(false);
     setSavedNeeds('');
   }, []);
@@ -59,12 +82,23 @@ export function useReportDebrief(eventId: string | null, departmentName: string)
   const persist = useCallback(
     async (params: { eventId: string; reportId: string | null; departmentId: string | null; actor: { id: string | null; name: string } }) => {
       if (isDebriefSheetEmpty(values)) return { actions: 0 };
-      await CulteDebriefService.save(params.eventId, { id: params.departmentId, name: departmentName }, values, params.actor);
+      let toSave = values;
+      let previousNeeds = savedNeeds;
+      if (!loaded.current) {
+        // Pré-remplissage raté (réseau) : on relit la fiche pour ne pas effacer ce qu'un autre y a déjà mis
+        const mine = (await CulteDebriefService.list(params.eventId)).find((s) => s.departmentName === departmentName);
+        if (mine) {
+          toSave = mergeTyped(values, fromSheet(mine));
+          previousNeeds = mine.needs ?? '';
+        }
+      }
+      await CulteDebriefService.save(params.eventId, { id: params.departmentId, name: departmentName }, toSave, params.actor);
       const actions = await CulteActionService.createNeedsFromLines(
-        { eventId: params.eventId, reportId: params.reportId, departmentName, text: values.needs, previousText: savedNeeds, source: 'debrief' },
+        { eventId: params.eventId, reportId: params.reportId, departmentName, text: toSave.needs, previousText: previousNeeds, source: 'debrief' },
         params.actor
       );
-      setSavedNeeds(values.needs);
+      loaded.current = true;
+      setSavedNeeds(toSave.needs);
       return { actions };
     },
     [values, departmentName, savedNeeds]

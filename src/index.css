@@ -418,3 +418,16 @@ input[type="range"].volume-slider::-webkit-slider-thumb:active {
     letter-spacing: -0.01em;
   }
 }
+
+/* Barres d'actions fixées juste au-dessus de la barre de navigation mobile (56 px + filet + marge du bas,
+   plus grande sur les iPhone à barre d'accueil). Sur grand écran, la barre de navigation n'existe pas. */
+.above-bottom-nav {
+  bottom: calc(57px + max(10px, env(safe-area-inset-bottom)));
+}
+.above-bottom-nav-gap {
+  bottom: calc(66px + max(10px, env(safe-area-inset-bottom)));
+}
+@media (min-width: 1024px) {
+  .above-bottom-nav { bottom: 0; }
+  .above-bottom-nav-gap { bottom: 1rem; }
+}

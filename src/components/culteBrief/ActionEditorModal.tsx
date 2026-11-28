@@ -17,6 +17,8 @@ export interface ActionDraft {
   description?: string;
   cause?: string;
   decision?: string;
+  /** Ouvert depuis « Ajouter une décision » : la décision est alors obligatoire (sinon elle n'apparaît pas parmi les décisions). */
+  requireDecision?: boolean;
 }
 
 interface ActionEditorModalProps {
@@ -68,11 +70,16 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
     ? departments.filter((d) => allowedDepartmentNames.includes(d.name))
     : departments;
   const departmentId = departments.find((d) => d.name === departmentName)?.id ?? null;
+  // « Avant le prochain culte » : pour un culte ancien, la date d'une semaine après est déjà passée
+  // (et refusée par le champ) ; on prend alors le même jour de culte à venir.
+  let suggestedServiceDate = nextServiceDate ?? null;
+  while (suggestedServiceDate && suggestedServiceDate < todayISO()) suggestedServiceDate = addDaysISO(suggestedServiceDate, 7);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!departmentName.trim()) return toast.error('Choisissez le département concerné');
     if (!description.trim() && !decision.trim()) return toast.error('Décrivez le constat ou l\'action à mener');
+    if (!action && draft?.requireDecision && !decision.trim()) return toast.error('Indiquez la décision prise');
 
     setSaving(true);
     try {
@@ -142,8 +149,8 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
             <label htmlFor="action-due" className={labelCls}>Échéance</label>
             <input id="action-due" type="date" value={dueDate} min={action ? undefined : todayISO()} onChange={(e) => setDueDate(e.target.value)} className={inputCls} />
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-              {nextServiceDate && (
-                <button type="button" onClick={() => setDueDate(nextServiceDate)} className="text-[#0E4D3F] hover:underline">
+              {suggestedServiceDate && (
+                <button type="button" onClick={() => setDueDate(suggestedServiceDate)} className="text-[#0E4D3F] hover:underline">
                   Avant le prochain culte
                 </button>
               )}

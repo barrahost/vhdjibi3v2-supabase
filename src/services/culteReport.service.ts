@@ -270,6 +270,41 @@ export const CulteReportService = {
         .eq('culte_report_id', id)
         .or('responsible_id.not.is.null,status.neq.todo');
       if (keepError) throw keepError;
+      // Les besoins encore « à faire » partent avec le rapport : on les retire aussi de la fiche de débrief
+      // du département. Sinon, en refaisant le rapport, la fiche pré-remplie les croirait déjà convertis
+      // en actions et ils disparaîtraient du plan sans prévenir.
+      const { data: dropped, error: droppedError } = await supabase
+        .from('culte_report_needs')
+        .select('event_id, department_name, description')
+        .eq('culte_report_id', id);
+      if (droppedError) throw droppedError;
+      const bySheet = new Map<string, { eventId: string; departmentName: string; lines: Set<string> }>();
+      (dropped ?? []).forEach((need: any) => {
+        if (!need.event_id || !need.department_name) return;
+        const key = `${need.event_id}|${need.department_name}`;
+        const entry = bySheet.get(key) ?? { eventId: need.event_id, departmentName: need.department_name, lines: new Set<string>() };
+        entry.lines.add(String(need.description ?? '').trim().toLowerCase());
+        bySheet.set(key, entry);
+      });
+      for (const { eventId, departmentName, lines } of bySheet.values()) {
+        const { data: sheets, error: sheetError } = await supabase
+          .from('culte_debriefs')
+          .select('id, needs')
+          .eq('church_id', getChurchId())
+          .eq('event_id', eventId)
+          .eq('department_name', departmentName)
+          .limit(1);
+        if (sheetError) throw sheetError;
+        const sheet = sheets?.[0];
+        if (!sheet?.needs) continue;
+        const kept = String(sheet.needs)
+          .split('\n')
+          .filter((line) => !lines.has(line.trim().toLowerCase()))
+          .join('\n')
+          .trim();
+        const { error: updateError } = await supabase.from('culte_debriefs').update({ needs: kept || null }).eq('id', sheet.id);
+        if (updateError) throw updateError;
+      }
     }
     const { error } = await supabase.from('culte_reports').delete().eq('id', id);
     if (error) throw error;
