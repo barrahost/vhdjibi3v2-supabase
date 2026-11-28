@@ -9,6 +9,7 @@ import {
   Heart, Users, Sparkles, TrendingUp, TrendingDown, Presentation,
   CalendarDays, HandHelping, HandHeart, Droplets, ChevronRight,
 } from 'lucide-react';
+import { WeeklySummaryCard } from './WeeklySummaryCard';
 
 /**
  * Tableau de bord Pasteur — regard pastoral, pas opérationnel :
@@ -148,6 +149,9 @@ export function PastorDashboard() {
         </p>
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">L'église en un coup d'œil</h1>
       </div>
+
+      {/* Résumé de la semaine, mis en mots par l'assistant IA */}
+      <WeeklySummaryCard />
 
       {/* 1. Chiffres clés */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

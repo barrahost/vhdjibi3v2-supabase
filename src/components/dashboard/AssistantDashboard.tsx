@@ -8,6 +8,7 @@ import { DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName } from '../../types/culteR
 import { useCulteModule } from '../../hooks/useCulteModule';
 import { ActionPlanDashboardCard, UpcomingCultesDashboardCard } from '../culteBrief/CulteDashboardCards';
 import { Eye, UsersRound, HandHelping, FileText, ChevronRight } from 'lucide-react';
+import { WeeklySummaryCard } from './WeeklySummaryCard';
 
 /**
  * Tableau de bord Pasteur Assistant (PA/AP) — supervision de son portefeuille :
@@ -116,6 +117,9 @@ export function AssistantDashboard() {
           <Eye className="w-6 h-6 text-[#0E4D3F]" /> Mes départements supervisés
         </h1>
       </div>
+
+      {/* Résumé de la semaine, mis en mots par l'assistant IA */}
+      <WeeklySummaryCard />
 
       {/* Synthèse */}
       <div className="grid grid-cols-3 gap-3">
