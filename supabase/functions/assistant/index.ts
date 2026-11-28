@@ -117,7 +117,11 @@ async function takeQuota(churchId: string, userId: string): Promise<'ok' | 'user
   return 'ok';
 }
 
-async function addTokens(churchId: string, userId: string, usage: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number | null }) {
+async function addTokens(
+  churchId: string,
+  userId: string,
+  usage: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null }
+) {
   const day = today();
   const { data } = await db
     .from('assistant_usage')
@@ -130,7 +134,9 @@ async function addTokens(churchId: string, userId: string, usage: { input_tokens
   await db
     .from('assistant_usage')
     .update({
-      input_tokens: (row?.input_tokens ?? 0) + (usage.input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0),
+      // Tous les jetons lus : hors cache, écrits dans le cache (guide, 1re question) et relus du cache
+      input_tokens:
+        (row?.input_tokens ?? 0) + (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0),
       output_tokens: (row?.output_tokens ?? 0) + (usage.output_tokens ?? 0),
     })
     .eq('church_id', churchId)
