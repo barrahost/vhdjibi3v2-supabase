@@ -2,61 +2,95 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarRange, ChevronRight, ClipboardList, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { EmptyState, ModuleNotReady, Pill, Spinner, Card, StepGuide } from '../components/culteBrief/ui';
+import { EmptyState, ModuleNotReady, Pill, Spinner, StepGuide } from '../components/culteBrief/ui';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
-import { capitalize, daysFromToday, formatDayFr, formatRangeFr, isEventFinished, todayISO } from '../lib/culteTiming';
+import { capitalize, daysFromToday, formatTimeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
 import { CulteCockpitService, type EventSummary } from '../services/culteBrief.service';
 import { CulteActionService, summarizeActions } from '../services/culteAction.service';
 import type { CulteAction, CulteEventInfo } from '../types/culteBrief.types';
 
-function dayBadge(iso: string): { text: string; tone: 'brand' | 'gray' } {
+/** « demain », « dans 3 jours », « aujourd'hui »… pour situer un culte. */
+function relativeDay(iso: string): string {
   const diff = daysFromToday(iso);
-  if (diff === 0) return { text: "Aujourd'hui", tone: 'brand' };
-  if (diff === 1) return { text: 'Demain', tone: 'gray' };
-  if (diff > 1) return { text: `Dans ${diff} jours`, tone: 'gray' };
-  if (diff === -1) return { text: 'Hier', tone: 'gray' };
-  return { text: `Il y a ${-diff} jours`, tone: 'gray' };
+  if (diff === 0) return "aujourd'hui";
+  if (diff === 1) return 'demain';
+  if (diff > 1) return `dans ${diff} jours`;
+  if (diff === -1) return 'hier';
+  return `il y a ${-diff} jours`;
 }
 
-function EventRow({ event, summary, past }: { event: CulteEventInfo; summary?: EventSummary; past: boolean }) {
+const shortDay = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00`);
+  return {
+    day: d.getDate(),
+    month: d.toLocaleDateString('fr-FR', { month: 'short' }),
+    long: capitalize(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })),
+  };
+};
+
+const eventTitle = (event: CulteEventInfo) =>
+  `${shortServiceLabel(event.meetingTypeName)}${event.startTime ? ` · ${formatTimeFr(event.startTime)}` : ''}`;
+
+/** L'étape à faire maintenant pour ce culte, selon le moment et le rôle : c'est le bouton du bandeau. */
+function nextStep(event: CulteEventInfo, summary: EventSummary | undefined, isManager: boolean): { label: string; tab: string } {
+  const phase = getEventPhase(event);
+  if (phase === 'after') return { label: 'Faire le débrief', tab: 'debrief' };
+  if (phase === 'during') return { label: 'Faire le contrôle', tab: 'controle' };
+  if (summary?.brief !== 'ready') return isManager ? { label: 'Préparer le brief', tab: 'brief' } : { label: 'Voir le culte', tab: 'brief' };
+  return { label: isManager ? 'Voir le brief' : 'Lire le brief', tab: 'brief' };
+}
+
+function StatusPills({ event, summary, finished }: { event: CulteEventInfo; summary?: EventSummary; finished: boolean }) {
   const s = summary;
   const c = s?.checklist;
+  return (
+    <div className="flex flex-wrap gap-1.5" data-event={event.id}>
+      {!finished && (
+        s?.brief === 'ready' ? <Pill tone="green">Brief prêt</Pill>
+        : s?.brief === 'draft' ? <Pill tone="amber">Brief en préparation</Pill>
+        : <Pill tone="gray">Brief à préparer</Pill>
+      )}
+      {c && c.total > 0 && (
+        <>
+          <Pill tone={c.ok === c.total ? 'green' : 'gray'}>{c.ok}/{c.total} contrôlés</Pill>
+          {c.nok > 0 && <Pill tone="red">{c.nok} non OK</Pill>}
+        </>
+      )}
+      {finished && (
+        s?.debrief === 'done' ? <Pill tone="green">Débrief clôturé</Pill>
+        : (s?.debriefSheets ?? 0) > 0 ? <Pill tone="blue">{s?.debriefSheets} fiche(s) de débrief</Pill>
+        : <Pill tone="amber">Débrief à faire</Pill>
+      )}
+      {(s?.actionsOpen ?? 0) > 0 && (
+        <Pill tone={(s?.actionsOverdue ?? 0) > 0 ? 'red' : 'gray'}>
+          {s?.actionsOpen} action(s){(s?.actionsOverdue ?? 0) > 0 ? ` dont ${s?.actionsOverdue} en retard` : ''}
+        </Pill>
+      )}
+    </div>
+  );
+}
+
+/** Une ligne de culte : la date en gros à gauche, le culte et où il en est. */
+function EventRow({ event, summary, past }: { event: CulteEventInfo; summary?: EventSummary; past: boolean }) {
+  const d = shortDay(event.serviceDate);
   // Un culte du jour dont l'heure de fin est passée est déjà à débriefer (le débrief a lieu le soir même)
   const finished = past || isEventFinished(event);
   return (
     <Link
       to={`/cultes/${event.id}`}
-      className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
+      data-testid="culte-row"
+      className="flex items-center gap-3 bg-white border border-[#E7E1D6] rounded-2xl px-4 py-3.5 hover:border-[#0E4D3F]/40 transition-colors"
     >
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-gray-900">{event.meetingTypeName}</p>
-        <p className="text-sm text-gray-500">{formatRangeFr(event.startTime, event.endTime) || 'Horaire non défini'}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {!finished && (
-            s?.brief === 'ready' ? <Pill tone="green">Brief prêt</Pill>
-            : s?.brief === 'draft' ? <Pill tone="amber">Brief en préparation</Pill>
-            : <Pill tone="gray">Brief à préparer</Pill>
-          )}
-          {c && c.total > 0 && (
-            <>
-              <Pill tone={c.ok === c.total ? 'green' : 'gray'}>{c.ok}/{c.total} contrôlés</Pill>
-              {c.nok > 0 && <Pill tone="red">{c.nok} non OK</Pill>}
-            </>
-          )}
-          {finished && (
-            s?.debrief === 'done' ? <Pill tone="green">Débrief clôturé</Pill>
-            : (s?.debriefSheets ?? 0) > 0 ? <Pill tone="blue">{s?.debriefSheets} fiche(s) de débrief</Pill>
-            : <Pill tone="amber">Débrief à faire</Pill>
-          )}
-          {(s?.actionsOpen ?? 0) > 0 && (
-            <Pill tone={(s?.actionsOverdue ?? 0) > 0 ? 'red' : 'gray'}>
-              {s?.actionsOpen} action(s){(s?.actionsOverdue ?? 0) > 0 ? ` dont ${s?.actionsOverdue} en retard` : ''}
-            </Pill>
-          )}
-        </div>
-      </div>
-      <ChevronRight className="w-5 h-5 text-gray-300 flex-shrink-0" />
+      <span className="w-11 flex-shrink-0 flex flex-col items-center text-center" aria-label={d.long}>
+        <strong className="text-xl leading-none text-[#1C2321]">{d.day}</strong>
+        <span className="text-xs text-[#5B6461]">{d.month}</span>
+      </span>
+      <span className="min-w-0 flex-1 flex flex-col gap-1.5">
+        <strong className="text-[15px] text-[#1C2321]">{eventTitle(event)}</strong>
+        <StatusPills event={event} summary={summary} finished={finished} />
+      </span>
+      <ChevronRight className="w-5 h-5 text-[#5B6461] flex-shrink-0" aria-hidden="true" />
     </Link>
   );
 }
@@ -92,61 +126,100 @@ export default function CulteHub() {
     if (enabled && !access.loading) load();
   }, [enabled, access.loading, load]);
 
-  const { upcoming, past } = useMemo(() => {
+  const { upcoming, past, hero, toDebrief } = useMemo(() => {
     const today = todayISO();
-    const group = (list: CulteEventInfo[]) => {
-      const byDate = new Map<string, CulteEventInfo[]>();
-      list.forEach((e) => byDate.set(e.serviceDate, [...(byDate.get(e.serviceDate) ?? []), e]));
-      return Array.from(byDate.entries());
-    };
+    const upcomingList = events.filter((e) => e.serviceDate >= today && !isEventFinished(e));
+    const pastList = events.filter((e) => e.serviceDate < today || isEventFinished(e)).reverse();
+    // Débrief en attente d'un culte de la semaine écoulée : on le rappelle au-dessus de la liste
+    const pending = pastList.find((e) => daysFromToday(e.serviceDate) >= -7 && summaries[e.id]?.debrief !== 'done') ?? null;
     return {
-      upcoming: group(events.filter((e) => e.serviceDate >= today)),
-      past: group(events.filter((e) => e.serviceDate < today)).reverse().slice(0, 6),
+      hero: upcomingList[0] ?? null,
+      upcoming: upcomingList.slice(1),
+      past: pastList.slice(0, 8),
+      toDebrief: pending,
     };
-  }, [events]);
+  }, [events, summaries]);
 
   if (moduleLoading) return <Spinner />;
   if (!enabled) return <ModuleNotReady />;
   if (loading || access.loading) return <Spinner />;
 
   const summary = summarizeActions(actions);
-
-  const renderDay = (date: string, dayEvents: CulteEventInfo[], isPast: boolean) => {
-    const badge = dayBadge(date);
-    return (
-      <Card key={date} className={date === todayISO() ? 'border-[#0E4D3F]/50' : ''}>
-        <div className="flex items-center justify-between px-4 pt-3 pb-1">
-          <h3 className="font-semibold text-gray-900">{capitalize(formatDayFr(date))}</h3>
-          <Pill tone={badge.tone}>{badge.text}</Pill>
-        </div>
-        <div className="divide-y divide-gray-100">
-          {dayEvents.map((e) => (
-            <EventRow key={e.id} event={e} summary={summaries[e.id]} past={isPast} />
-          ))}
-        </div>
-      </Card>
-    );
-  };
+  const heroStep = hero ? nextStep(hero, summaries[hero.id], access.isManager) : null;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-5 max-w-3xl">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Cultes : brief et débrief</h1>
-          <p className="text-sm text-gray-500 mt-1">Préparer, contrôler, débriefer, puis suivre les décisions jusqu'au prochain culte.</p>
+          <h1 className="text-[30px] leading-tight">Cultes</h1>
+          <p className="text-[15px] text-[#5B6461] mt-1">Préparer, contrôler, débriefer, suivre.</p>
         </div>
-        <img src="/illustrations/preparation.webp" alt="" width={900} height={672} className="hidden md:block w-48 rounded-2xl mix-blend-multiply" />
         {access.isManager && (
-          <div className="flex gap-3 text-sm">
-            <Link to="/parametres-controle" className="inline-flex items-center gap-1.5 text-[#0E4D3F] font-medium hover:underline">
+          <div className="flex gap-4 text-sm">
+            <Link to="/parametres-controle" className="inline-flex items-center gap-1.5 min-h-[44px] text-[#0E4D3F] font-medium hover:underline">
               <Settings2 className="w-4 h-4" /> Modèles de contrôle
             </Link>
-            <Link to="/parametres-programme-recurrent" className="inline-flex items-center gap-1.5 text-[#0E4D3F] font-medium hover:underline">
+            <Link to="/parametres-programme-recurrent" className="inline-flex items-center gap-1.5 min-h-[44px] text-[#0E4D3F] font-medium hover:underline">
               <CalendarRange className="w-4 h-4" /> Programme
             </Link>
           </div>
         )}
       </div>
+
+      {/* Bandeau : le prochain culte et ce qu'il y a à faire maintenant */}
+      {hero && heroStep && (
+        <section className="bg-[#0E4D3F] text-[#FAF7F1] rounded-3xl overflow-hidden flex flex-col md:flex-row" data-testid="culte-hero">
+          <div className="bg-[#F6F2EA] h-[150px] md:h-auto md:w-64 flex-shrink-0">
+            <img src="/illustrations/preparation.webp" alt="" width={900} height={672} className="w-full h-full object-cover object-[center_60%]" />
+          </div>
+          <div className="p-5 flex flex-col gap-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#E8C98A]">
+              {shortDay(hero.serviceDate).long} · {relativeDay(hero.serviceDate)}
+            </span>
+            <strong className="text-[19px] leading-snug">{hero.meetingTypeName}{hero.startTime ? ` · ${formatTimeFr(hero.startTime)}` : ''}</strong>
+            <p className="text-sm text-[#FAF7F1]/80">
+              {summaries[hero.id]?.brief === 'ready' ? 'Brief prêt' : summaries[hero.id]?.brief === 'draft' ? 'Brief en préparation' : 'Brief pas encore préparé'}
+              {(summaries[hero.id]?.checklist.total ?? 0) > 0 && ` · ${summaries[hero.id]?.checklist.ok}/${summaries[hero.id]?.checklist.total} points contrôlés`}
+            </p>
+            <Link
+              to={`/cultes/${hero.id}?tab=${heroStep.tab}`}
+              className="self-start inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#C8922A] text-[#1C2321] font-semibold text-[15px] hover:bg-[#d39d36]"
+            >
+              {heroStep.label} <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* Débrief en retard d'un culte récent */}
+      {toDebrief && (
+        <Link
+          to={`/cultes/${toDebrief.id}?tab=debrief`}
+          data-testid="culte-to-debrief"
+          className="flex items-center gap-3 bg-[#FBF1DC] border border-[#C8922A]/40 rounded-2xl px-4 py-3.5"
+        >
+          <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+            <strong className="text-[15px] text-[#1C2321]">Débrief à faire</strong>
+            <span className="text-sm text-[#8A5A0B]">{shortDay(toDebrief.serviceDate).long} · {eventTitle(toDebrief)}</span>
+          </span>
+          <span className="inline-flex items-center min-h-[44px] px-4 rounded-xl bg-white text-[#8A5A0B] text-sm font-semibold border border-[#C8922A]/40">Faire le débrief</span>
+        </Link>
+      )}
+
+      <Link to="/plan-actions" className="flex items-center gap-3 bg-white border border-[#E7E1D6] rounded-2xl px-4 py-3.5 hover:border-[#0E4D3F]/40 transition-colors">
+        <span className="w-10 h-10 rounded-xl bg-[#FBF1DC] text-[#8A5A0B] inline-flex items-center justify-center flex-shrink-0">
+          <ClipboardList className="w-5 h-5" aria-hidden="true" />
+        </span>
+        <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+          <strong className="text-base text-[#1C2321]">Plan d'actions</strong>
+          <span className="text-sm text-[#5B6461]">
+            {summary.open} ouverte(s)
+            {summary.overdue > 0 && <> · <span className="text-[#B42318] font-semibold">{summary.overdue} en retard</span></>}
+            {summary.toArbitrate > 0 && <> · <span className="text-[#8A5A0B] font-semibold">{summary.toArbitrate} à arbitrer</span></>}
+          </span>
+        </span>
+        <ChevronRight className="w-5 h-5 text-[#5B6461]" aria-hidden="true" />
+      </Link>
 
       <StepGuide
         storageKey="cultes-hub"
@@ -158,21 +231,6 @@ export default function CulteHub() {
           <><strong>Actions</strong> (la semaine) : chaque besoin ou décision devient une action avec un responsable et une date, suivie dans le plan d'actions.</>,
         ]}
       />
-
-      <Link to="/plan-actions" className="block bg-white rounded-xl border border-gray-200 shadow-sm hover:border-[#0E4D3F]/40 transition-colors p-4">
-        <div className="flex items-center gap-3">
-          <ClipboardList className="w-6 h-6 text-[#0E4D3F] flex-shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-gray-900">Plan d'actions</p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              <Pill tone="gray">{summary.open} ouverte(s)</Pill>
-              {summary.overdue > 0 && <Pill tone="red">{summary.overdue} en retard</Pill>}
-              {summary.toArbitrate > 0 && <Pill tone="amber">{summary.toArbitrate} à arbitrer</Pill>}
-            </div>
-          </div>
-          <ChevronRight className="w-5 h-5 text-gray-300" />
-        </div>
-      </Link>
 
       {events.length === 0 ? (
         <EmptyState>
@@ -188,15 +246,16 @@ export default function CulteHub() {
         </EmptyState>
       ) : (
         <>
-          <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">À venir</h2>
-            {upcoming.length === 0 ? <EmptyState>Aucun culte à venir.</EmptyState> : upcoming.map(([date, list]) => renderDay(date, list, false))}
-          </section>
-
+          {upcoming.length > 0 && (
+            <section className="space-y-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6461]">À venir</h2>
+              {upcoming.map((e) => <EventRow key={e.id} event={e} summary={summaries[e.id]} past={false} />)}
+            </section>
+          )}
           {past.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Récents</h2>
-              {past.map(([date, list]) => renderDay(date, list, true))}
+            <section className="space-y-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6461]">Récents</h2>
+              {past.map((e) => <EventRow key={e.id} event={e} summary={summaries[e.id]} past />)}
             </section>
           )}
         </>
