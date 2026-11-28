@@ -3,9 +3,12 @@
 // Secret à définir dans Supabase (Edge Functions > Secrets) :
 //   ANTHROPIC_API_KEY   (clé créée dans la Claude Console ; ne jamais la mettre dans l'appli ni la partager)
 //
-// Appel (POST, corps JSON) :
-//   { churchId, userId, messages: [{ role: 'user' | 'assistant', content }], context: { page, pageTitle, roleLabels, menu } }
-//   -> { reply } ou { error }
+// Appels (POST, corps JSON) :
+//   Question : { churchId, userId, messages: [{ role: 'user' | 'assistant', content }], context: { page, pageTitle, roleLabels, menu } }
+//     -> { reply } ou { error }
+//   Synthèse du débrief : { churchId, userId, action: 'debrief-synthesis', debrief: { culte, date, theme, departments, sheets, nok, actions } }
+//     -> { synthesis: { planned, happened, worked, failed, why, decision, arbitration, conclusion, actions: [...] } } ou { error }
+//     (aucune donnée de personne : seulement les fiches de débrief des départements et le contrôle)
 //
 // L'assistant explique comment se servir de l'appli. Il ne lit aucune donnée des membres (âmes, rapports…) :
 // il ne reçoit que la question, la page ouverte et les entrées de menu de la personne.
@@ -79,7 +82,7 @@ Rapports de culte : chaque département concerné (Gestion des cultes, ADN, Emme
 Module Cultes : brief et débrief, en 4 étapes par culte (page « Cultes » ou « Brief & Débrief ») :
 1. Brief (avant le culte) : la direction du culte (responsable Gestion des cultes, pasteurs, administrateurs) remplit le planning : thème, prédicateur, dirigeant, programme minuté, annonces. Le reste (consignes par département, points d'attention, fiche de timing) est facultatif, dans « Compléter le brief ». « Partir du déroulé type » propose les séquences habituelles. Pour le 2e culte du dimanche, « Reprendre le brief du 1er culte » recopie tout en décalant les heures. « Enregistrer » garde le travail ; « Marquer prêt et prévenir » partage le brief : les responsables sont prévenus par notification. La fiche de timing à imprimer se fait toute seule (« Télécharger le PDF »). Les responsables de département lisent le brief et les consignes pour leur département.
 2. Contrôle (juste avant le culte) : chaque responsable vérifie les points de son département et appuie sur OK ou Non OK. Un Non OK prévient la direction ; on peut noter ce qui ne va pas, qui s'en occupe, et « Créer une action ». Les points « une fois par jour » vérifiés au 1er culte sont repris au 2e. Les points se configurent dans « Modèles de contrôle » (direction du culte), avec des suggestions du guide.
-3. Débrief (après le culte) : chaque responsable remplit la fiche de son département (ce qui a bien marché, ce qui n'a pas marché, pourquoi, besoins, propositions). Chaque ligne de « Besoins » devient une action du plan. « Ajouter une décision » crée une action avec un responsable et une échéance. La direction répond aux 6 questions du débrief général puis « Clôturer le débrief ».
+3. Débrief (après le culte) : chaque responsable remplit la fiche de son département (ce qui a bien marché, ce qui n'a pas marché, pourquoi, besoins, propositions). Chaque ligne de « Besoins » devient une action du plan. « Ajouter une décision » crée une action avec un responsable et une échéance. La direction répond aux 6 questions du débrief général puis « Clôturer le débrief ». Le bouton « Préparer la synthèse avec ${ASSISTANT_NAME} » (direction du culte, dans le débrief général) lit les fiches des départements et le contrôle, puis propose les réponses et des actions : on coche ce qu'on garde, puis on appuie sur « Enregistrer ».
 4. Actions : le « Plan d'actions » liste les actions (département, échéance, responsable). « Démarrer » puis « Terminer » ; le bouton ⋯ permet de modifier, abandonner ou supprimer. « Mes actions » montre celles qui vous sont confiées ; une action dont la date est passée est « En retard ». « À arbitrer » signale ce qui doit être tranché par la direction.
 Le programme récurrent (jours et heures des cultes) est réglé par la direction du culte.
 
@@ -172,6 +175,112 @@ Menu de la personne (les seules pages auxquelles elle a accès) :
 ${menu || '- (menu non transmis)'}`;
 }
 
+
+// ── Synthèse du débrief d'un culte ──────────────────────────────────────────────────────────────────
+const SYNTHESIS_PROMPT = `Tu aides la direction d'un culte de l'église (application « Bergerie ») à préparer le débrief général.
+On te donne les fiches de débrief remplies par les départements, les points « non OK » du contrôle de préparation et les actions déjà ouvertes.
+Rédige une proposition de débrief général, que la direction relira et corrigera :
+- planned : ce qui était prévu (thème, déroulé), d'après le brief si fourni ; sinon une phrase courte ou vide.
+- happened : ce qui s'est réellement passé, d'après les fiches.
+- worked : ce qui a bien fonctionné (points positifs des départements, regroupés).
+- failed : ce qui n'a pas fonctionné (difficultés et points non OK), du plus important au moins important.
+- why : les causes identifiées, sans accuser de personne.
+- decision : les décisions à prendre pour le prochain culte, une par ligne.
+- arbitration : ce qui dépasse un département et doit être tranché par la direction (budget, achat, changement de programme) ; vide s'il n'y en a pas.
+- conclusion : une ou deux phrases d'encouragement et la priorité du prochain culte.
+- actions : 0 à 8 actions concrètes à ajouter au plan, sans reprendre celles déjà ouvertes. departmentName doit être exactement un nom de la liste des départements. description = le constat ; decision = ce qu'il faut faire ; priority = high si c'est à régler avant le prochain culte ; dueInDays = délai en jours (7 = avant le prochain culte) ; needsArbitration = true seulement si la direction doit trancher.
+Règles : français simple et concret, phrases courtes, listes avec « - » quand il y a plusieurs points. N'invente aucun fait absent des fiches. Si une information manque, laisse le champ vide plutôt que d'inventer.`;
+
+const SYNTHESIS_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['planned', 'happened', 'worked', 'failed', 'why', 'decision', 'arbitration', 'conclusion', 'actions'],
+  properties: {
+    planned: { type: 'string' },
+    happened: { type: 'string' },
+    worked: { type: 'string' },
+    failed: { type: 'string' },
+    why: { type: 'string' },
+    decision: { type: 'string' },
+    arbitration: { type: 'string' },
+    conclusion: { type: 'string' },
+    actions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['departmentName', 'description', 'decision', 'priority', 'dueInDays', 'needsArbitration'],
+        properties: {
+          departmentName: { type: 'string' },
+          description: { type: 'string' },
+          decision: { type: 'string' },
+          priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+          dueInDays: { type: 'integer' },
+          needsArbitration: { type: 'boolean' },
+        },
+      },
+    },
+  },
+} as const;
+
+const cut = (v: unknown, max = 1500) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+function debriefText(d: any): { text: string; departments: string[] } {
+  const departments: string[] = Array.isArray(d?.departments) ? d.departments.slice(0, 60).map((x: unknown) => cut(x, 80)).filter(Boolean) : [];
+  const sheets = Array.isArray(d?.sheets) ? d.sheets.slice(0, 40) : [];
+  const nok = Array.isArray(d?.nok) ? d.nok.slice(0, 60) : [];
+  const open = Array.isArray(d?.actions) ? d.actions.slice(0, 60) : [];
+  const parts = [
+    `Culte : ${cut(d?.culte, 120)} — ${cut(d?.date, 40)}`,
+    d?.theme ? `Thème du brief : ${cut(d.theme, 300)}` : '',
+    `Départements (noms exacts) : ${departments.join(' ; ')}`,
+    '',
+    'Fiches de débrief des départements :',
+    sheets.length
+      ? sheets
+          .map(
+            (s: any) =>
+              `## ${cut(s?.departmentName, 80)}\nPoints positifs : ${cut(s?.positives)}\nDifficultés : ${cut(s?.difficulties)}\nCauses : ${cut(s?.causes)}\nBesoins : ${cut(s?.needs)}\nSolutions proposées : ${cut(s?.solutions)}`
+          )
+          .join('\n\n')
+      : '(aucune fiche remplie)',
+    '',
+    'Points non OK au contrôle de préparation :',
+    nok.length ? nok.map((n: any) => `- ${cut(n?.departmentName, 80)} : ${cut(n?.task, 200)}${n?.observation ? ` (${cut(n.observation, 300)})` : ''}`).join('\n') : '(aucun)',
+    '',
+    'Actions déjà ouvertes pour ce culte (ne pas les reproposer) :',
+    open.length ? open.map((a: any) => `- ${cut(a?.departmentName, 80)} : ${cut(a?.text, 300)}`).join('\n') : '(aucune)',
+  ];
+  return { text: parts.filter((p) => p !== undefined).join('\n'), departments };
+}
+
+async function debriefSynthesis(d: any) {
+  const { text, departments } = debriefText(d);
+  const response = await anthropic.beta.messages.create({
+    model: MODEL,
+    max_tokens: 16000,
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: SYNTHESIS_SCHEMA as unknown as Record<string, unknown> } },
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: SYNTHESIS_PROMPT,
+    messages: [{ role: 'user', content: text }],
+  });
+  if (response.stop_reason === 'refusal') throw new Error('refusal');
+  if (response.stop_reason === 'max_tokens') throw new Error('truncated');
+  const raw = response.content
+    .filter((block) => block.type === 'text')
+    .map((block) => (block as { text: string }).text)
+    .join('');
+  const parsed = JSON.parse(raw);
+  // Seuls les départements connus sont gardés (l'IA ne doit pas en inventer)
+  const known = new Map(departments.map((name) => [name.toUpperCase().trim(), name]));
+  parsed.actions = (Array.isArray(parsed.actions) ? parsed.actions : [])
+    .map((a: any) => ({ ...a, departmentName: known.get(String(a?.departmentName ?? '').toUpperCase().trim()) ?? null }))
+    .filter((a: any) => a.departmentName && (String(a.description ?? '').trim() || String(a.decision ?? '').trim()))
+    .slice(0, 8);
+  return { synthesis: parsed, usage: response.usage };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
@@ -185,14 +294,29 @@ serve(async (req) => {
   }
   const churchId = typeof body?.churchId === 'string' ? body.churchId : '';
   const userId = typeof body?.userId === 'string' ? body.userId : '';
-  const messages = cleanMessages(body?.messages);
-  if (!churchId || !userId || !messages) return json({ error: 'Requête invalide' }, 400);
+  const isSynthesis = body?.action === 'debrief-synthesis';
+  const messages = isSynthesis ? null : cleanMessages(body?.messages);
+  if (!churchId || !userId || (!isSynthesis && !messages) || (isSynthesis && typeof body?.debrief !== 'object')) {
+    return json({ error: 'Requête invalide' }, 400);
+  }
 
   try {
     if (!(await userIsActive(churchId, userId))) return json({ error: 'Compte non reconnu.' }, 403);
     const quota = await takeQuota(churchId, userId);
     if (quota === 'user') return json({ error: `Vous avez posé ${MAX_PER_USER_PER_DAY} questions aujourd'hui : ${ASSISTANT_NAME} vous retrouve demain.` }, 429);
     if (quota === 'church') return json({ error: `${ASSISTANT_NAME} a beaucoup travaillé aujourd'hui : réessayez demain.` }, 429);
+
+    if (isSynthesis) {
+      try {
+        const { synthesis, usage } = await debriefSynthesis(body.debrief);
+        void addTokens(churchId, userId, usage).catch(() => undefined);
+        return json({ synthesis });
+      } catch (error) {
+        if (error instanceof Anthropic.APIError) throw error;
+        console.error('Synthèse du débrief :', error);
+        return json({ error: "La synthèse n'a pas pu être préparée. Réessayez, ou remplissez le débrief à la main." }, 502);
+      }
+    }
 
     const response = await anthropic.beta.messages.create({
       model: MODEL,
@@ -206,7 +330,7 @@ serve(async (req) => {
         { type: 'text', text: GUIDE, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: contextText(body?.context) },
       ],
-      messages,
+      messages: messages!,
     });
 
     void addTokens(churchId, userId, response.usage).catch(() => undefined);

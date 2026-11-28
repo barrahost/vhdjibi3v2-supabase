@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronRight, Plus, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { DEBRIEF_QUESTIONS } from '../../data/culteGuide';
-import { addDaysISO, formatDateFr } from '../../lib/culteTiming';
+import { addDaysISO, formatDateFr, formatDayFr, shortServiceLabel, todayISO } from '../../lib/culteTiming';
+import { synthesizeDebrief, type DebriefSynthesis, type SuggestedAction } from '../../services/assistant.service';
+import { ASSISTANT_NAME } from '../../lib/assistant';
+import { DebriefSynthesisModal } from './DebriefSynthesisModal';
 import { CulteMeetingService } from '../../services/culteBrief.service';
 import { CulteActionService } from '../../services/culteAction.service';
 import { CulteChecklistService } from '../../services/culteChecklist.service';
@@ -53,6 +56,9 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [actionEditor, setActionEditor] = useState<{ action?: CulteAction; draft?: ActionDraft } | null>(null);
+  // Synthèse proposée par l'assistant IA (relue avant d'être gardée)
+  const [synthesis, setSynthesis] = useState<DebriefSynthesis | null>(null);
+  const [synthesizing, setSynthesizing] = useState(false);
   // Arrivée depuis « Mon débrief » : la fiche du département demandé est ouverte et amenée à l'écran
   const [searchParams] = useSearchParams();
   const requestedDepartment = searchParams.get('departement');
@@ -176,6 +182,83 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
     onDirtyChange?.(hasUnsaved);
   }, [hasUnsaved, onDirtyChange]);
 
+  // ── Synthèse par l'assistant : les fiches et le contrôle → proposition de débrief général et d'actions
+  const filledSheets = sheets.filter((s) => !isDebriefSheetEmpty(toValues(s)));
+  const nokForSynthesis = items.filter((i) => i.status === 'nok');
+  const canSynthesize = filledSheets.length > 0 || nokForSynthesis.length > 0;
+
+  const prepareSynthesis = async () => {
+    if (!access.userId) return;
+    setSynthesizing(true);
+    try {
+      const brief = await CulteMeetingService.get<{ theme?: string }>(event.id, 'brief').catch(() => null);
+      const result = await synthesizeDebrief(access.userId, {
+        culte: `${shortServiceLabel(event.meetingTypeName)} (${event.meetingTypeName})`,
+        date: formatDayFr(event.serviceDate),
+        theme: brief?.content?.theme || undefined,
+        departments: departments.map((d) => d.name),
+        sheets: filledSheets.map((s) => ({
+          departmentName: s.departmentName,
+          positives: s.positives,
+          difficulties: s.difficulties,
+          causes: s.causes,
+          needs: s.needs,
+          solutions: s.solutions,
+        })),
+        nok: nokForSynthesis.map((i) => ({ departmentName: i.departmentName, task: i.task, observation: i.observation })),
+        actions: actions.filter((a) => !isActionClosed(a.status)).map((a) => ({ departmentName: a.departmentName, text: actionTitle(a) })),
+      });
+      setSynthesis(result);
+    } catch (error: any) {
+      toast.error(error?.message || "La synthèse n'a pas pu être préparée.");
+    } finally {
+      setSynthesizing(false);
+    }
+  };
+
+  /** Échéance d'une action proposée : n jours après le culte, jamais dans le passé. */
+  const dueDateFor = (days: number) => {
+    const n = days > 0 ? days : 7;
+    const fromEvent = addDaysISO(event.serviceDate, n);
+    return fromEvent >= todayISO() ? fromEvent : addDaysISO(todayISO(), n);
+  };
+
+  const applySynthesis = async (fields: Partial<DebriefContent>, chosen: SuggestedAction[]) => {
+    (Object.entries(fields) as [keyof DebriefContent, string][]).forEach(([key, value]) => editGeneral(key, value));
+    let created = 0;
+    for (const a of chosen) {
+      try {
+        await CulteActionService.create(
+          {
+            eventId: event.id,
+            source: 'debrief',
+            departmentName: a.departmentName,
+            description: (a.description || a.decision).trim(),
+            decision: a.decision?.trim() || null,
+            dueDate: dueDateFor(a.dueInDays),
+            priority: a.priority,
+            needsArbitration: a.needsArbitration,
+          },
+          actor
+        );
+        created += 1;
+      } catch (error) {
+        console.error('Action proposée non créée :', error);
+      }
+    }
+    setSynthesis(null);
+    if (created > 0) {
+      await load(true);
+      onChanged?.();
+    }
+    const parts = [
+      Object.keys(fields).length > 0 ? 'Réponses ajoutées au débrief général : relisez puis « Enregistrer »' : '',
+      created > 0 ? `${created} action(s) ajoutée(s) au plan` : '',
+    ].filter(Boolean);
+    toast.success(parts.join(' — ') || 'Rien n’a été gardé', { duration: 6000 });
+    if (created < chosen.length) toast.error(`${chosen.length - created} action(s) n'ont pas pu être ajoutées.`);
+  };
+
   const arbitration = actions.filter((a) => a.needsArbitration && !isActionClosed(a.status));
   const isClosed = meeting?.status === 'done';
   const hasGeneral = Object.values(general).some((v) => v?.trim());
@@ -208,6 +291,19 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
             action={isClosed ? <Pill tone="green"><CheckCircle2 className="w-3 h-3" /> Clôturé</Pill> : <Pill tone="amber">En cours</Pill>}
           />
           <div className="px-4 pb-4 space-y-3">
+            {access.isManager && !isClosed && (
+              <div className="rounded-xl border border-[#0E4D3F]/20 bg-[#E3EEE9]/50 p-3 space-y-2" data-testid="debrief-synthesis-cta">
+                <button type="button" onClick={prepareSynthesis} disabled={synthesizing || !canSynthesize} className={secondaryBtn}>
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  {synthesizing ? `${ASSISTANT_NAME} lit les fiches…` : `Préparer la synthèse avec ${ASSISTANT_NAME}`}
+                </button>
+                <p className="text-xs text-[#3F4744]">
+                  {canSynthesize
+                    ? `${ASSISTANT_NAME} lit les ${filledSheets.length} fiche(s) de débrief et le contrôle, puis propose les réponses et des actions. Vous relisez avant de garder quoi que ce soit.`
+                    : 'Disponible dès qu’une fiche de département est remplie (ou qu’un point du contrôle est non OK).'}
+                </p>
+              </div>
+            )}
             {DEBRIEF_QUESTIONS.map((q) => (
               <div key={q.key}>
                 {access.isManager ? (
@@ -421,6 +517,14 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
           </ul>
         </Card>
       )}
+
+      <DebriefSynthesisModal
+        synthesis={synthesis}
+        current={general}
+        dueDateFor={dueDateFor}
+        onClose={() => setSynthesis(null)}
+        onApply={applySynthesis}
+      />
 
       <ActionEditorModal
         isOpen={!!actionEditor}
