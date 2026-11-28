@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 function BadgeDot({ count }: { count: number }) {
   if (!count || count <= 0) return null;
   return (
-    <span className="absolute -top-0.5 -right-0.5 flex-shrink-0 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[9px] font-bold text-white bg-red-500 rounded-full">
+    <span className="absolute -top-1 right-1 flex-shrink-0 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-[#B42318] rounded-full ring-2 ring-white">
       {count > 99 ? '99+' : count}
     </span>
   );
@@ -39,6 +39,22 @@ function getMobilePrimaryTabs(items: NavItem[]): Array<{ id: string; label: stri
   return tabs;
 }
 
+/** Libellés courts pour la barre (la largeur d'un onglet est d'environ 90 px sur téléphone). */
+const SHORT_LABELS: Record<string, string> = {
+  'Tableau de bord': 'Tableau',
+  'Suivi berger': 'Suivi',
+  'Suivi & Interactions': 'Suivi',
+  'Gestion des Personnes': 'Personnes',
+  'Gestion des Âmes': 'Âmes',
+  'Ma famille de service': 'Famille',
+  'Rapport de mon département': 'Rapport',
+  'Rapports de culte': 'Rapports',
+  'Statistiques': 'Stats',
+  'Évangélisation': 'Évangéliser',
+  'Mes âmes suivies': 'Mes âmes',
+};
+const shortLabel = (label: string) => SHORT_LABELS[label] ?? (label.length > 11 ? label.split(' ')[0] : label);
+
 export function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -61,83 +77,89 @@ export function MobileBottomNav() {
 
   const isTabActive = (href: string) =>
     href === '/' ? location.pathname === '/' : location.pathname.startsWith(href.split('?')[0]);
+  // « Plus » est l'onglet actif quand la page ouverte n'est aucun des raccourcis (on sait où l'on est)
+  const plusActive = moreOpen || !primaryTabs.some((tab) => isTabActive(tab.href));
+
+  const tabClass = (active: boolean) =>
+    `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 pt-2 pb-1.5 min-h-[56px] text-xs transition-colors ${
+      active ? 'text-[#0E4D3F] font-semibold' : 'text-[#5B6461] font-medium'
+    }`;
+  const iconPill = (active: boolean) =>
+    `relative inline-flex items-center justify-center w-14 h-[30px] rounded-full transition-colors ${active ? 'bg-[#E3EEE9]' : ''} [&>svg]:w-[22px] [&>svg]:h-[22px]`;
 
   return (
     <>
-      {/* Bottom bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 flex lg:hidden safe-b">
+      {/* Barre du bas (charte « Pâturage ») */}
+      <nav
+        aria-label="Navigation principale"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E7E1D6] flex lg:hidden px-2"
+        style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
+      >
         {primaryTabs.map(tab => {
           const active = isTabActive(tab.href);
           return (
-            <Link
-              key={tab.id}
-              to={tab.href}
-              className={`relative flex-1 flex flex-col items-center justify-center pt-2 pb-3 gap-0.5 transition-colors ${
-                active ? 'text-brand-700' : 'text-gray-400'
-              }`}
-            >
-              <span className="relative">
+            <Link key={tab.id} to={tab.href} aria-current={active ? 'page' : undefined} className={tabClass(active)}>
+              <span className={iconPill(active)}>
                 {tab.icon}
                 <BadgeDot count={tab.badge} />
               </span>
-              <span className={`text-[10px] font-medium leading-none ${active ? 'text-brand-700' : 'text-gray-400'}`}>
-                {tab.label.length > 8 ? tab.label.split(' ')[0] : tab.label}
-              </span>
+              <span className="max-w-full truncate px-0.5 leading-none">{shortLabel(tab.label)}</span>
             </Link>
           );
         })}
 
-        {/* Plus button */}
         <button
+          type="button"
           onClick={() => setMoreOpen(true)}
-          className="flex-1 flex flex-col items-center justify-center pt-2 pb-3 gap-0.5 text-gray-400"
+          aria-expanded={moreOpen}
+          aria-haspopup="dialog"
+          className={tabClass(plusActive)}
         >
-          <MoreHorizontal className="w-5 h-5" />
-          <span className="text-[10px] font-medium leading-none">Plus</span>
+          <span className={iconPill(plusActive)}>
+            <MoreHorizontal />
+          </span>
+          <span className="leading-none">Plus</span>
         </button>
-      </div>
+      </nav>
 
-      {/* More sheet */}
+      {/* Panneau « Plus » : tout le menu */}
       {moreOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          onClick={() => setMoreOpen(false)}
-        >
-          {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" />
+        <div className="fixed inset-0 z-50 lg:hidden" onClick={() => setMoreOpen(false)}>
+          <div className="absolute inset-0 bg-[#1C2321]/30 backdrop-blur-[2px]" />
 
-          {/* Sheet */}
           <div
-            className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl max-h-[85dvh] flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="absolute bottom-0 left-0 right-0 bg-[#FAF7F1] rounded-t-3xl shadow-2xl max-h-[85dvh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            {/* Handle */}
             <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
-              <div className="w-10 h-1 bg-gray-200 rounded-full" />
+              <div className="w-10 h-1 bg-[#D8D1C4] rounded-full" />
             </div>
 
-            {/* Header */}
             <div className="flex items-center justify-between px-5 pb-3 flex-shrink-0">
-              <p className="text-sm font-semibold text-gray-900">Navigation</p>
+              <p className="font-display text-xl font-semibold text-[#1C2321]">Menu</p>
               <button
+                type="button"
                 onClick={() => setMoreOpen(false)}
-                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
+                aria-label="Fermer le menu"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-xl text-[#5B6461] hover:bg-[#E3EEE9] transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Full nav */}
             <div className="flex-1 overflow-y-auto px-4 pb-4">
               <Navigation onItemClick={() => setMoreOpen(false)} />
             </div>
 
-            {/* Déconnexion */}
-            <div className="flex-shrink-0 px-4 pb-8 pt-2 border-t border-gray-100">
+            <div className="flex-shrink-0 px-4 pt-2 border-t border-[#E7E1D6]" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
               <button
+                type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                className="w-full flex items-center gap-3 px-4 min-h-[48px] text-sm font-semibold text-[#B42318] hover:bg-[#FDE8E6] rounded-xl transition-colors"
               >
                 <LogOut className="w-4 h-4" />
                 {isLoggingOut ? 'Déconnexion...' : 'Se déconnecter'}
