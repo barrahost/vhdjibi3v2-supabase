@@ -46,7 +46,12 @@ function mapEvent(row: any): CulteEvent {
 }
 
 function withTiming(event: CulteEvent, schedules: CulteRecurringSchedule[]): CulteEventInfo {
-  const schedule = schedules.find((s) => s.meetingTypeName === event.meetingTypeName);
+  // Un même type de culte peut figurer plusieurs fois au programme (autre jour, ancienne entrée désactivée) :
+  // on prend celle du jour du culte, active de préférence.
+  const day = new Date(`${event.serviceDate}T00:00:00`).getDay();
+  const sameName = schedules.filter((s) => s.meetingTypeName === event.meetingTypeName);
+  const rank = (s: CulteRecurringSchedule) => (s.dayOfWeek === day ? 0 : 2) + (s.isActive ? 0 : 1);
+  const schedule = [...sameName].sort((a, b) => rank(a) - rank(b))[0];
   return {
     ...event,
     startTime: toHHMM(schedule?.startTime),

@@ -177,7 +177,11 @@ export const CulteChecklistService = {
     const have = new Set(existing.map((item) => item.templateId).filter(Boolean));
     const missing = templates.filter((t) => !have.has(t.id));
     const dayTemplateIds = new Set(templates.filter((t) => t.scope === 'day').map((t) => t.id));
-    const pendingDay = existing.filter((item) => item.templateId && dayTemplateIds.has(item.templateId) && item.status === 'pending' && !item.inherited);
+    // À (re)prendre du culte précédent : les points encore « à vérifier », et ceux déjà repris (sans avoir été
+    // re-cochés ici) dont le résultat a changé depuis, ex. « non OK » corrigé en « OK » au 1er culte.
+    const pendingDay = existing.filter(
+      (item) => item.templateId && dayTemplateIds.has(item.templateId) && (item.inherited || item.status === 'pending')
+    );
     if (missing.length === 0 && pendingDay.length === 0) return;
 
     // Points déjà vérifiés lors d'un culte précédent du même jour (le plus récent l'emporte)
@@ -236,20 +240,21 @@ export const CulteChecklistService = {
     for (const item of pending) {
       const source = item.templateId ? inherited.get(item.templateId) : undefined;
       if (!source || source.status === 'pending') continue;
+      if (item.inherited && item.status === source.status && item.observation === source.observation) continue;
       const { error } = await supabase
         .from('culte_checklist_items')
         .update({
           status: source.status,
           inherited: true,
-          responsible_name: item.responsibleName ?? source.responsibleName,
-          observation: item.observation ?? source.observation,
+          responsible_name: item.inherited ? source.responsibleName : item.responsibleName ?? source.responsibleName,
+          observation: item.inherited ? source.observation : item.observation ?? source.observation,
           checked_by_name: source.checkedByName,
           checked_at: source.checkedAt,
           updated_at: now,
         })
-        // seulement s'il n'a pas été coché entre-temps
+        // seulement s'il n'a pas été coché ici entre-temps
         .eq('id', item.id)
-        .eq('status', 'pending');
+        .eq(item.inherited ? 'inherited' : 'status', item.inherited ? true : 'pending');
       if (error) throw error;
     }
   },

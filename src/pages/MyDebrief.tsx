@@ -8,7 +8,7 @@ import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { CulteCockpitService } from '../services/culteBrief.service';
 import { CulteDebriefService, isDebriefSheetEmpty } from '../services/culteDebrief.service';
-import { capitalize, compareEventsInDay, formatDayFr, formatRangeFr, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
+import { capitalize, compareEventsInDay, formatDayFr, formatRangeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
 import type { CulteEventInfo } from '../types/culteBrief.types';
 import { DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
 
@@ -52,7 +52,7 @@ export default function MyDebrief() {
         }
         // Cultes passés (3 semaines) et du jour, du plus récent au plus ancien
         const today = todayISO();
-        const events = (await CulteCockpitService.listHubEvents(21, 0))
+        const events = (await CulteCockpitService.listHubEvents(21, 1))
           .filter((e) => e.serviceDate <= today)
           .sort((a, b) => b.serviceDate.localeCompare(a.serviceDate) || compareEventsInDay(b, a));
         const names = new Set(depts.map((d) => d.name));
@@ -156,7 +156,7 @@ export default function MyDebrief() {
                           <span className="flex-1 min-w-0">
                             <span className="block text-sm font-medium text-gray-900 break-words">{d.name}</span>
                             <span className={`block text-xs ${isDone ? 'text-green-700' : 'text-[#0E4D3F]'}`}>
-                              {isDone ? 'Fiche remplie — voir ou compléter' : isEventFinished(event) ? 'Remplir la fiche de débrief' : 'Culte en cours — fiche à remplir après le culte'}
+                              {isDone ? 'Fiche remplie — voir ou compléter' : isEventFinished(event) ? 'Remplir la fiche de débrief' : getEventPhase(event) === 'during' ? 'Culte en cours — fiche à remplir après le culte' : 'Culte à venir — fiche à remplir après le culte'}
                             </span>
                           </span>
                           <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" />

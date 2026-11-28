@@ -58,7 +58,7 @@ export function PromptBar({ icon, title, description, actionLabel, onAction, onD
 export function FloatingPrompt({ children }: { children: ReactNode }) {
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-[80px] z-40 px-3 lg:bottom-4 lg:left-64">
+      <div className="pointer-events-none fixed inset-x-0 above-bottom-nav-gap z-40 px-3 lg:left-64">
         <div className="pointer-events-auto mx-auto max-w-lg">{children}</div>
       </div>
       <div aria-hidden className="h-24 lg:h-20" />

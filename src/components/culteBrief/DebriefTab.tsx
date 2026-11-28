@@ -150,6 +150,12 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
         actor
       );
       toast.success(created > 0 ? `Fiche enregistrée — ${created} action(s) ajoutée(s) au plan` : 'Fiche enregistrée');
+      // La fiche enregistrée (champs nettoyés des espaces) devient la référence : sinon elle resterait « non enregistrée »
+      setForms((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
       await load(true);
       onChanged?.();
     } catch (error: any) {
@@ -329,7 +335,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                   {canEdit && (
                     <button
                       type="button"
-                      onClick={() => setActionEditor({ draft: { eventId: event.id, source: 'debrief', departmentName: name } })}
+                      onClick={() => setActionEditor({ draft: { eventId: event.id, source: 'debrief', departmentName: name, requireDecision: true } })}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E4D3F] hover:underline"
                     >
                       <Plus className="w-4 h-4" /> Ajouter une décision (avec responsable et échéance)

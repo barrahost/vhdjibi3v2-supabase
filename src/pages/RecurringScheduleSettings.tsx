@@ -7,6 +7,8 @@ import { useConfirmModal } from '../hooks/useConfirmModal';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { formatRangeFr, toHHMM } from '../lib/culteTiming';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
+import { useAuth } from '../contexts/AuthContext';
+import { useCulteAccess } from '../hooks/useCulteAccess';
 
 const DAY_OPTIONS: DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6];
 
@@ -24,6 +26,13 @@ export default function RecurringScheduleSettings() {
   const { confirm, confirmModalProps } = useConfirmModal();
   // Heure de fin et « Brief & contrôle » n'existent qu'une fois le SQL du module « Cultes » exécuté
   const { enabled: culteModule } = useCulteModule();
+  // Mêmes règles que le menu : les responsables et assistants de département et les stagiaires n'y ont pas
+  // accès, sauf la direction du culte (responsable « Gestion des cultes », pasteurs, administrateurs).
+  const { user, userRole } = useAuth();
+  const access = useCulteAccess();
+  const profileTypes: string[] = (((user as any)?.businessProfiles || []) as any[]).map((p) => p?.type);
+  const restricted = ['department_leader', 'pasteur_assistant', 'intern'].some((t) => userRole === t || profileTypes.includes(t));
+  const allowed = access.isManager || !restricted;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,6 +94,15 @@ export default function RecurringScheduleSettings() {
       }
     }
   };
+
+  if (access.loading) return <div className="text-center py-10 text-sm text-gray-500">Chargement…</div>;
+  if (!allowed) {
+    return (
+      <div className="bg-white rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
+        Seuls les responsables du culte, les pasteurs et les administrateurs peuvent modifier le programme récurrent.
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6">
