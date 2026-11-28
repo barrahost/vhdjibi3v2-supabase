@@ -142,7 +142,7 @@ export default function ChurchOrganization() {
     <div className="space-y-6">
       <div>
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Network className="w-6 h-6 text-[#00665C]" /> Organisation de l'Église
+          <Network className="w-6 h-6 text-[#0E4D3F]" /> Organisation de l'Église
         </h1>
         <p className="text-sm text-gray-500 mt-1">
           Structure vivante — générée automatiquement depuis les profils et responsabilités configurés.
@@ -151,8 +151,8 @@ export default function ChurchOrganization() {
 
       {/* Pasteur */}
       <div className="flex flex-col items-center">
-        <div className="bg-[#00665C] text-white rounded-2xl px-8 py-4 shadow-md text-center">
-          <Church className="w-6 h-6 mx-auto mb-1 text-[#F2B636]" />
+        <div className="bg-[#0E4D3F] text-white rounded-2xl px-8 py-4 shadow-md text-center">
+          <Church className="w-6 h-6 mx-auto mb-1 text-[#C8922A]" />
           <p className="text-xs uppercase tracking-wider text-white/70">Pasteur</p>
           <p className="font-bold">{pastorName || 'Non défini'}</p>
         </div>
@@ -168,13 +168,13 @@ export default function ChurchOrganization() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {assistants.map((a) => (
             <div key={a.id} className="space-y-2">
-              <div className="bg-[#00665C]/90 text-white rounded-xl px-4 py-3 text-center shadow-sm">
+              <div className="bg-[#0E4D3F]/90 text-white rounded-xl px-4 py-3 text-center shadow-sm">
                 <p className="font-semibold text-sm">{a.name}</p>
                 <p className="text-[11px] text-white/70 mt-0.5">
                   {a.departments.length} département{a.departments.length > 1 ? 's' : ''}
                 </p>
               </div>
-              <div className="space-y-1.5 pl-3 border-l-2 border-[#00665C]/20">
+              <div className="space-y-1.5 pl-3 border-l-2 border-[#0E4D3F]/20">
                 {a.departments.map((d) => <DeptCard key={d.id} dept={d} />)}
               </div>
             </div>

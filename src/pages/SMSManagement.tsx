@@ -114,7 +114,7 @@ export default function SMSManagement() {
                 onClick={() => setActiveTab('shepherd')}
                 className={`px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 rounded-md ${
                   activeTab === 'shepherd'
-                    ? 'bg-[#00665C] text-white'
+                    ? 'bg-[#0E4D3F] text-white'
                     : 'text-gray-700 bg-white border border-gray-300'
                 }`}
               >
@@ -124,7 +124,7 @@ export default function SMSManagement() {
                 onClick={() => setActiveTab('undecided')}
                 className={`px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 rounded-md ${
                   activeTab === 'undecided'
-                    ? 'bg-[#00665C] text-white'
+                    ? 'bg-[#0E4D3F] text-white'
                     : 'text-gray-700 bg-white border border-gray-300'
                 }`}
               >
@@ -135,7 +135,7 @@ export default function SMSManagement() {
           <button
             onClick={loadSmsCredit}
             disabled={loadingCredit}
-            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#00665C] hover:bg-[#00665C]/10 border border-[#00665C] rounded-md"
+            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 border border-[#0E4D3F] rounded-md"
           >
             <CreditCard className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
             {loadingCredit ? 'Chargement...' : 'Vérifier le crédit SMS'}
@@ -146,16 +146,16 @@ export default function SMSManagement() {
       {(smsBalance.credits !== null || smsBalance.smsCount !== null) && (
         <div className="bg-white p-4 rounded-lg border">
           <div className="flex items-center space-x-4">
-            <MessageCircle className="w-5 h-5 text-[#00665C]" />
+            <MessageCircle className="w-5 h-5 text-[#0E4D3F]" />
             <div className="flex items-center space-x-2">
               <span className="font-medium">Crédit API: </span>
-              <span className="text-[#00665C] font-bold">{smsBalance.balanceRaw || `XOF ${(smsBalance.credits || 0).toFixed(2)}`}</span>
+              <span className="text-[#0E4D3F] font-bold">{smsBalance.balanceRaw || `XOF ${(smsBalance.credits || 0).toFixed(2)}`}</span>
               <span className="text-gray-500">crédits</span>
             </div>
             <span className="text-gray-400">•</span>
             <div className="flex items-center space-x-2">
               <span className="font-medium">Équivalent: </span>
-              <span className="text-[#00665C] font-bold">{smsBalance.smsCount || 0}</span>
+              <span className="text-[#0E4D3F] font-bold">{smsBalance.smsCount || 0}</span>
               <span className="text-gray-500">SMS</span>
               <span className="text-xs text-gray-400">(~{smsBalance.smsCostXOF} XOF/SMS — Côte d'Ivoire)</span>
             </div>
@@ -169,7 +169,7 @@ export default function SMSManagement() {
         </div>
       ) : shepherdId ? (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <h2 className="text-lg font-semibold text-[#00665C] mb-4">
+          <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">
             Envoyer des SMS à mes âmes
           </h2>
           {assignedSouls.length === 0 ? (
@@ -190,7 +190,7 @@ export default function SMSManagement() {
         </div>
       ) : (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <h2 className="text-lg font-semibold text-[#00665C] mb-4">
+          <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">
             Test d'envoi SMS
           </h2>
           <SMSTest />

@@ -194,8 +194,8 @@ export default function BirthdayList() {
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-[#00665C]/10 flex items-center justify-center flex-shrink-0">
-              <Cake className="w-5 h-5 text-[#00665C]" />
+            <div className="w-11 h-11 rounded-full bg-[#0E4D3F]/10 flex items-center justify-center flex-shrink-0">
+              <Cake className="w-5 h-5 text-[#0E4D3F]" />
             </div>
             <div className="min-w-0">
               <p className="font-semibold text-gray-900 truncate">
@@ -226,7 +226,7 @@ export default function BirthdayList() {
             <a
               href={`tel:${birthday.phone}`}
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#00665C]"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E4D3F]"
             >
               <Phone className="w-4 h-4" />
               {birthday.phone}
@@ -348,7 +348,7 @@ export default function BirthdayList() {
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Anniversaires</h1>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+          className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
         >
           <Plus className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
           Ajouter un anniversaire
@@ -370,7 +370,7 @@ export default function BirthdayList() {
             icon={Users}
             trend={`${stats.total}`}
             trendLabel="anniversaires"
-            className={selectedStat === 'all' ? 'ring-2 ring-[#00665C]' : ''}
+            className={selectedStat === 'all' ? 'ring-2 ring-[#0E4D3F]' : ''}
           />
         </div>
         
@@ -388,7 +388,7 @@ export default function BirthdayList() {
             trend={`${((stats.thisMonth / stats.total) * 100).toFixed(1)}%`}
             trendLabel="du total"
             iconClassName="text-pink-600"
-            className={selectedStat === 'current' ? 'ring-2 ring-[#00665C]' : ''}
+            className={selectedStat === 'current' ? 'ring-2 ring-[#0E4D3F]' : ''}
           />
         </div>
         
@@ -406,7 +406,7 @@ export default function BirthdayList() {
             trend={`${((stats.nextMonth / stats.total) * 100).toFixed(1)}%`}
             trendLabel="du total"
             iconClassName="text-purple-600"
-            className={selectedStat === 'next' ? 'ring-2 ring-[#00665C]' : ''}
+            className={selectedStat === 'next' ? 'ring-2 ring-[#0E4D3F]' : ''}
           />
         </div>
         
@@ -424,7 +424,7 @@ export default function BirthdayList() {
             trend={`${((stats.upcoming / stats.total) * 100).toFixed(1)}%`}
             trendLabel="du total"
             iconClassName="text-amber-600"
-            className={selectedStat === 'upcoming' ? 'ring-2 ring-[#00665C]' : ''}
+            className={selectedStat === 'upcoming' ? 'ring-2 ring-[#0E4D3F]' : ''}
           />
         </div>
       </div>
@@ -435,7 +435,7 @@ export default function BirthdayList() {
           onClick={() => setFilter('all')}
           className={`px-4 py-2 text-sm font-medium rounded-md ${
             filter === 'all'
-              ? 'bg-[#00665C] text-white'
+              ? 'bg-[#0E4D3F] text-white'
               : 'text-gray-700 bg-white border border-gray-300'
           }`}
         >
@@ -445,7 +445,7 @@ export default function BirthdayList() {
           onClick={() => setFilter('current')}
           className={`px-4 py-2 text-sm font-medium rounded-md ${
             filter === 'current'
-              ? 'bg-[#00665C] text-white'
+              ? 'bg-[#0E4D3F] text-white'
               : 'text-gray-700 bg-white border border-gray-300'
           }`}
         >
@@ -455,7 +455,7 @@ export default function BirthdayList() {
           onClick={() => setFilter('next')}
           className={`px-4 py-2 text-sm font-medium rounded-md ${
             filter === 'next'
-              ? 'bg-[#00665C] text-white'
+              ? 'bg-[#0E4D3F] text-white'
               : 'text-gray-700 bg-white border border-gray-300'
           }`}
         >
@@ -471,7 +471,7 @@ export default function BirthdayList() {
           placeholder="Rechercher un anniversaire..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 

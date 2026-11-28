@@ -40,7 +40,7 @@ export default function YoutubeCallback() {
       {error ? (
         <>
           <p className="text-sm text-red-700" data-testid="yt-callback-error">{error}</p>
-          <Link to="/statistiques?tab=directs" className="inline-block text-sm font-medium text-[#00665C] underline">
+          <Link to="/statistiques?tab=directs" className="inline-block text-sm font-medium text-[#0E4D3F] underline">
             Retour aux statistiques
           </Link>
         </>

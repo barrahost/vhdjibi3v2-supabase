@@ -43,14 +43,14 @@ export function ActionPlanDashboardCard({ departmentNames }: ActionPlanCardProps
     <div className={cardCls}>
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-[#00665C]" /> Plan d'actions
+          <ClipboardList className="w-4 h-4 text-[#0E4D3F]" /> Plan d'actions
           {summary && summary.open > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#00665C] rounded-full">
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#0E4D3F] rounded-full">
               {summary.open}
             </span>
           )}
         </h2>
-        <Link to="/plan-actions" className="text-xs text-[#00665C] hover:underline flex items-center">
+        <Link to="/plan-actions" className="text-xs text-[#0E4D3F] hover:underline flex items-center">
           Gérer <ChevronRight className="w-3 h-3" />
         </Link>
       </div>
@@ -59,7 +59,13 @@ export function ActionPlanDashboardCard({ departmentNames }: ActionPlanCardProps
       ) : !summary ? (
         <p className="text-sm text-gray-400">Chargement…</p>
       ) : summary.open === 0 ? (
-        <p className="text-sm text-gray-400">Aucune action en cours. 👍</p>
+        <div className="flex items-center gap-3">
+          <img src="/illustrations/repos.webp" alt="" width={72} height={72} className="w-[72px] h-[72px] object-cover rounded-xl mix-blend-multiply flex-shrink-0" />
+          <div>
+            <p className="font-display text-base font-semibold text-gray-900">Tout est à jour</p>
+            <p className="text-sm text-gray-500">Aucune action en cours. Les décisions du prochain débrief apparaîtront ici.</p>
+          </div>
+        </div>
       ) : (
         <div className="flex items-center gap-2 flex-wrap">
           {summary.overdue > 0 && (
@@ -186,9 +192,9 @@ export function UpcomingCultesDashboardCard() {
     <div className={cardCls}>
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-          <CalendarCheck className="w-4 h-4 text-[#00665C]" /> Prochains cultes
+          <CalendarCheck className="w-4 h-4 text-[#0E4D3F]" /> Prochains cultes
         </h2>
-        <Link to="/cultes" className="text-xs text-[#00665C] hover:underline flex items-center">
+        <Link to="/cultes" className="text-xs text-[#0E4D3F] hover:underline flex items-center">
           Ouvrir <ChevronRight className="w-3 h-3" />
         </Link>
       </div>

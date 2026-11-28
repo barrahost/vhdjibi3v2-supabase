@@ -342,7 +342,7 @@ export default function SMSConfigSettings() {
             type="button"
             onClick={() => setConfig(c => ({ ...c, provider: 'africastalking' }))}
             className={`text-left p-4 rounded-xl border-2 transition-colors ${
-              !isOrange && !isLeTexto ? 'border-[#00665C] bg-[#00665C]/5' : 'border-gray-200 bg-white hover:border-gray-300'
+              !isOrange && !isLeTexto ? 'border-[#0E4D3F] bg-[#0E4D3F]/5' : 'border-gray-200 bg-white hover:border-gray-300'
             }`}
           >
             <p className="font-semibold text-gray-900">Africa's Talking</p>
@@ -352,7 +352,7 @@ export default function SMSConfigSettings() {
             type="button"
             onClick={() => setConfig(c => ({ ...c, provider: 'orange' }))}
             className={`text-left p-4 rounded-xl border-2 transition-colors ${
-              isOrange ? 'border-[#00665C] bg-[#00665C]/5' : 'border-gray-200 bg-white hover:border-gray-300'
+              isOrange ? 'border-[#0E4D3F] bg-[#0E4D3F]/5' : 'border-gray-200 bg-white hover:border-gray-300'
             }`}
           >
             <p className="font-semibold text-gray-900">Orange Côte d'Ivoire</p>
@@ -362,7 +362,7 @@ export default function SMSConfigSettings() {
             type="button"
             onClick={() => setConfig(c => ({ ...c, provider: 'letexto' }))}
             className={`text-left p-4 rounded-xl border-2 transition-colors ${
-              isLeTexto ? 'border-[#00665C] bg-[#00665C]/5' : 'border-gray-200 bg-white hover:border-gray-300'
+              isLeTexto ? 'border-[#0E4D3F] bg-[#0E4D3F]/5' : 'border-gray-200 bg-white hover:border-gray-300'
             }`}
           >
             <p className="font-semibold text-gray-900">LeTexto (Arolitec)</p>
@@ -375,8 +375,8 @@ export default function SMSConfigSettings() {
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-[#00665C]/10 rounded-lg">
-              <MessageSquare className="w-5 h-5 text-[#00665C]" />
+            <div className="p-2 bg-[#0E4D3F]/10 rounded-lg">
+              <MessageSquare className="w-5 h-5 text-[#0E4D3F]" />
             </div>
             <div>
               <h3 className="text-base font-semibold text-gray-900">Statut du service</h3>
@@ -415,7 +415,7 @@ export default function SMSConfigSettings() {
                 <p className="text-lg font-bold text-gray-900">{config.smsCostXOF} XOF</p>
               </div>
             </div>
-            <button onClick={refresh} className="mt-3 text-xs text-[#00665C] hover:underline">
+            <button onClick={refresh} className="mt-3 text-xs text-[#0E4D3F] hover:underline">
               Actualiser le statut
             </button>
           </>
@@ -444,7 +444,7 @@ export default function SMSConfigSettings() {
                 type="text"
                 value={config.africastalking.username}
                 onChange={e => setConfig(c => ({ ...c, africastalking: { ...c.africastalking, username: e.target.value } }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 placeholder="Ex: vhdjibi3"
               />
             </div>
@@ -458,7 +458,7 @@ export default function SMSConfigSettings() {
                   type={showKey ? 'text' : 'password'}
                   value={config.africastalking.apiKey}
                   onChange={e => setConfig(c => ({ ...c, africastalking: { ...c.africastalking, apiKey: e.target.value } }))}
-                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none font-mono"
+                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none font-mono"
                   placeholder="atsk_xxxxxxxxxxxxxxxx"
                 />
                 <button
@@ -480,7 +480,7 @@ export default function SMSConfigSettings() {
                 value={config.africastalking.senderId}
                 onChange={e => setConfig(c => ({ ...c, africastalking: { ...c.africastalking, senderId: e.target.value } }))}
                 maxLength={11}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 placeholder="Ex: VHAGC (max 11 car.)"
               />
               <p className="mt-1 text-xs text-gray-500">
@@ -493,7 +493,7 @@ export default function SMSConfigSettings() {
             <button
               onClick={handleTest}
               disabled={testing || !config.africastalking.apiKey || !config.africastalking.username}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-[#00665C] text-[#00665C] rounded-lg hover:bg-[#00665C]/5 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-[#0E4D3F] text-[#0E4D3F] rounded-lg hover:bg-[#0E4D3F]/5 disabled:opacity-50 transition-colors"
             >
               {testing ? 'Test en cours...' : 'Tester la connexion'}
             </button>
@@ -533,7 +533,7 @@ export default function SMSConfigSettings() {
                 type="text"
                 value={config.orange.clientId}
                 onChange={e => setConfig(c => ({ ...c, orange: { ...c.orange, clientId: e.target.value } }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none font-mono"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none font-mono"
                 placeholder="23dpLUejZ2Ds0JyqEM6w3pH9RxbVFmkg"
               />
             </div>
@@ -547,7 +547,7 @@ export default function SMSConfigSettings() {
                   type={showSecret ? 'text' : 'password'}
                   value={config.orange.clientSecret}
                   onChange={e => setConfig(c => ({ ...c, orange: { ...c.orange, clientSecret: e.target.value } }))}
-                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none font-mono"
+                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none font-mono"
                   placeholder="••••••••••••••••••••"
                 />
                 <button
@@ -568,7 +568,7 @@ export default function SMSConfigSettings() {
                 type="text"
                 value={config.orange.senderNumber}
                 onChange={e => setConfig(c => ({ ...c, orange: { ...c.orange, senderNumber: e.target.value } }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none font-mono"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none font-mono"
                 placeholder="225XXXXXXXXX"
               />
               <p className="mt-1 text-xs text-gray-500">
@@ -585,7 +585,7 @@ export default function SMSConfigSettings() {
                 value={config.orange.senderName}
                 onChange={e => setConfig(c => ({ ...c, orange: { ...c.orange, senderName: e.target.value } }))}
                 maxLength={11}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 placeholder="Ex: AGCDJIBI3 (max 11 car.)"
               />
               <p className="mt-1 text-xs text-gray-500">
@@ -623,7 +623,7 @@ export default function SMSConfigSettings() {
                   type={showKey ? 'text' : 'password'}
                   value={config.letexto.apiKey}
                   onChange={e => setConfig(c => ({ ...c, letexto: { ...c.letexto, apiKey: e.target.value } }))}
-                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none font-mono"
+                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none font-mono"
                   placeholder="••••••••••••••••••••"
                 />
                 <button
@@ -645,7 +645,7 @@ export default function SMSConfigSettings() {
                 value={config.letexto.senderId}
                 onChange={e => setConfig(c => ({ ...c, letexto: { ...c.letexto, senderId: e.target.value } }))}
                 maxLength={11}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 placeholder="Ex: VHAGC (max 11 car.)"
               />
               <p className="mt-1 text-xs text-gray-500">
@@ -658,7 +658,7 @@ export default function SMSConfigSettings() {
             <button
               onClick={handleTest}
               disabled={testing || !config.letexto.apiKey}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-[#00665C] text-[#00665C] rounded-lg hover:bg-[#00665C]/5 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-[#0E4D3F] text-[#0E4D3F] rounded-lg hover:bg-[#0E4D3F]/5 disabled:opacity-50 transition-colors"
             >
               {testing ? 'Test en cours...' : 'Tester la connexion'}
             </button>
@@ -698,7 +698,7 @@ export default function SMSConfigSettings() {
               type="checkbox"
               checked={config.shepherdReminders.enabled}
               onChange={e => setConfig(c => ({ ...c, shepherdReminders: { ...c.shepherdReminders, enabled: e.target.checked } }))}
-              className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+              className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm font-medium text-gray-700">Activer</span>
           </label>
@@ -712,7 +712,7 @@ export default function SMSConfigSettings() {
                 <select
                   value={config.shepherdReminders.dayOfWeek}
                   onChange={e => setConfig(c => ({ ...c, shepherdReminders: { ...c.shepherdReminders, dayOfWeek: parseInt(e.target.value) } }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 >
                   {DAYS_OF_WEEK.map(d => (
                     <option key={d.value} value={d.value}>{d.label}</option>
@@ -724,7 +724,7 @@ export default function SMSConfigSettings() {
                 <select
                   value={config.shepherdReminders.hour}
                   onChange={e => setConfig(c => ({ ...c, shepherdReminders: { ...c.shepherdReminders, hour: parseInt(e.target.value) } }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 >
                   {Array.from({ length: 24 }, (_, h) => (
                     <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>
@@ -738,7 +738,7 @@ export default function SMSConfigSettings() {
                   min={1}
                   value={config.shepherdReminders.thresholdDays}
                   onChange={e => setConfig(c => ({ ...c, shepherdReminders: { ...c.shepherdReminders, thresholdDays: parseInt(e.target.value) || 5 } }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500">Jours sans interaction avant rappel</p>
               </div>
@@ -749,7 +749,7 @@ export default function SMSConfigSettings() {
                   min={1}
                   value={config.shepherdReminders.cooldownDays}
                   onChange={e => setConfig(c => ({ ...c, shepherdReminders: { ...c.shepherdReminders, cooldownDays: parseInt(e.target.value) || 7 } }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500">Délai minimum entre 2 rappels au même berger</p>
               </div>
@@ -762,7 +762,7 @@ export default function SMSConfigSettings() {
                 onChange={e => setConfig(c => ({ ...c, shepherdReminders: { ...c.shepherdReminders, message: e.target.value } }))}
                 rows={3}
                 maxLength={160}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
               />
               <div className="mt-1 flex items-center justify-between text-xs text-gray-500">
                 <span>Variables : <code className="bg-gray-100 px-1 rounded">[surnom]</code> = prénom du berger, <code className="bg-gray-100 px-1 rounded">[nombre]</code> = nombre d'âmes en retard</span>
@@ -794,7 +794,7 @@ export default function SMSConfigSettings() {
               type="checkbox"
               checked={config.familyLeaderReminders.enabled}
               onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, enabled: e.target.checked } }))}
-              className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+              className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm font-medium text-gray-700">Activer</span>
           </label>
@@ -811,7 +811,7 @@ export default function SMSConfigSettings() {
                   <select
                     value={config.familyLeaderReminders.dayOfWeek}
                     onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, dayOfWeek: parseInt(e.target.value) } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   >
                     {DAYS_OF_WEEK.map(d => (
                       <option key={d.value} value={d.value}>{d.label}</option>
@@ -823,7 +823,7 @@ export default function SMSConfigSettings() {
                   <select
                     value={config.familyLeaderReminders.hour}
                     onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, hour: parseInt(e.target.value) } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   >
                     {Array.from({ length: 24 }, (_, h) => (
                       <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>
@@ -837,7 +837,7 @@ export default function SMSConfigSettings() {
                     min={1}
                     value={config.familyLeaderReminders.escalationDays}
                     onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, escalationDays: parseInt(e.target.value) || 14 } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   />
                   <p className="mt-1 text-xs text-gray-500">Retard d'un berger avant escalade</p>
                 </div>
@@ -848,7 +848,7 @@ export default function SMSConfigSettings() {
                     min={1}
                     value={config.familyLeaderReminders.cooldownDays}
                     onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, cooldownDays: parseInt(e.target.value) || 7 } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   />
                 </div>
               </div>
@@ -860,7 +860,7 @@ export default function SMSConfigSettings() {
                   onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, unassignedMessage: e.target.value } }))}
                   rows={2}
                   maxLength={160}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500 text-right">{config.familyLeaderReminders.unassignedMessage.length}/160</p>
               </div>
@@ -871,7 +871,7 @@ export default function SMSConfigSettings() {
                   onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, escalationMessage: e.target.value } }))}
                   rows={2}
                   maxLength={160}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500 text-right">{config.familyLeaderReminders.escalationMessage.length}/160</p>
               </div>
@@ -885,7 +885,7 @@ export default function SMSConfigSettings() {
                   type="checkbox"
                   checked={config.familyLeaderReminders.recapEnabled}
                   onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, recapEnabled: e.target.checked } }))}
-                  className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                  className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                 />
               </label>
 
@@ -897,7 +897,7 @@ export default function SMSConfigSettings() {
                       <select
                         value={config.familyLeaderReminders.recapDayOfWeek}
                         onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, recapDayOfWeek: parseInt(e.target.value) } }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                       >
                         {DAYS_OF_WEEK.map(d => (
                           <option key={d.value} value={d.value}>{d.label}</option>
@@ -909,7 +909,7 @@ export default function SMSConfigSettings() {
                       <select
                         value={config.familyLeaderReminders.recapHour}
                         onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, recapHour: parseInt(e.target.value) } }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                       >
                         {Array.from({ length: 24 }, (_, h) => (
                           <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>
@@ -924,7 +924,7 @@ export default function SMSConfigSettings() {
                       onChange={e => setConfig(c => ({ ...c, familyLeaderReminders: { ...c.familyLeaderReminders, recapMessage: e.target.value } }))}
                       rows={2}
                       maxLength={160}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                     />
                     <p className="mt-1 text-xs text-gray-500 text-right">{config.familyLeaderReminders.recapMessage.length}/160</p>
                   </div>
@@ -959,7 +959,7 @@ export default function SMSConfigSettings() {
               type="checkbox"
               checked={config.evangelistReminders.enabled}
               onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, enabled: e.target.checked } }))}
-              className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+              className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm font-medium text-gray-700">Activer</span>
           </label>
@@ -976,7 +976,7 @@ export default function SMSConfigSettings() {
                   <select
                     value={config.evangelistReminders.dayOfWeek}
                     onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, dayOfWeek: parseInt(e.target.value) } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   >
                     {DAYS_OF_WEEK.map(d => (
                       <option key={d.value} value={d.value}>{d.label}</option>
@@ -988,7 +988,7 @@ export default function SMSConfigSettings() {
                   <select
                     value={config.evangelistReminders.hour}
                     onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, hour: parseInt(e.target.value) } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   >
                     {Array.from({ length: 24 }, (_, h) => (
                       <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>
@@ -1002,7 +1002,7 @@ export default function SMSConfigSettings() {
                     min={1}
                     value={config.evangelistReminders.thresholdDays}
                     onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, thresholdDays: parseInt(e.target.value) || 7 } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   />
                   <p className="mt-1 text-xs text-gray-500">Jours sans contact avant relance</p>
                 </div>
@@ -1013,7 +1013,7 @@ export default function SMSConfigSettings() {
                     min={1}
                     value={config.evangelistReminders.cooldownDays}
                     onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, cooldownDays: parseInt(e.target.value) || 7 } }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                   />
                 </div>
               </div>
@@ -1024,7 +1024,7 @@ export default function SMSConfigSettings() {
                   onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, relanceMessage: e.target.value } }))}
                   rows={2}
                   maxLength={160}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500 text-right">{config.evangelistReminders.relanceMessage.length}/160</p>
               </div>
@@ -1038,7 +1038,7 @@ export default function SMSConfigSettings() {
                   type="checkbox"
                   checked={config.evangelistReminders.attendusEnabled}
                   onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, attendusEnabled: e.target.checked } }))}
-                  className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                  className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                 />
               </label>
 
@@ -1050,7 +1050,7 @@ export default function SMSConfigSettings() {
                       <select
                         value={config.evangelistReminders.attendusHour}
                         onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, attendusHour: parseInt(e.target.value) } }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                       >
                         {Array.from({ length: 24 }, (_, h) => (
                           <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>
@@ -1068,7 +1068,7 @@ export default function SMSConfigSettings() {
                       onChange={e => setConfig(c => ({ ...c, evangelistReminders: { ...c.evangelistReminders, attendusMessage: e.target.value } }))}
                       rows={2}
                       maxLength={160}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                     />
                     <p className="mt-1 text-xs text-gray-500 text-right">{config.evangelistReminders.attendusMessage.length}/160</p>
                   </div>
@@ -1104,7 +1104,7 @@ export default function SMSConfigSettings() {
               type="checkbox"
               checked={config.leaveRequestSms.enabled}
               onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, enabled: e.target.checked } }))}
-              className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+              className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm font-medium text-gray-700">Activer</span>
           </label>
@@ -1122,7 +1122,7 @@ export default function SMSConfigSettings() {
                   onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, submittedMessage: e.target.value } }))}
                   rows={2}
                   maxLength={160}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <div className="mt-1 flex items-center justify-between text-xs text-gray-500">
                   <span>
@@ -1145,7 +1145,7 @@ export default function SMSConfigSettings() {
                   onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, approvedMessage: e.target.value } }))}
                   rows={2}
                   maxLength={160}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500 text-right">{config.leaveRequestSms.approvedMessage.length}/160</p>
               </div>
@@ -1156,7 +1156,7 @@ export default function SMSConfigSettings() {
                   onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, rejectedMessage: e.target.value } }))}
                   rows={2}
                   maxLength={160}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                 />
                 <p className="mt-1 text-xs text-gray-500 text-right">{config.leaveRequestSms.rejectedMessage.length}/160</p>
               </div>
@@ -1175,7 +1175,7 @@ export default function SMSConfigSettings() {
                   type="checkbox"
                   checked={config.leaveRequestSms.reminderEnabled}
                   onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, reminderEnabled: e.target.checked } }))}
-                  className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                  className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                 />
               </label>
 
@@ -1187,7 +1187,7 @@ export default function SMSConfigSettings() {
                       <select
                         value={config.leaveRequestSms.reminderDayOfWeek}
                         onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, reminderDayOfWeek: parseInt(e.target.value) } }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                       >
                         {DAYS_OF_WEEK.map(d => (
                           <option key={d.value} value={d.value}>{d.label}</option>
@@ -1199,7 +1199,7 @@ export default function SMSConfigSettings() {
                       <select
                         value={config.leaveRequestSms.reminderHour}
                         onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, reminderHour: parseInt(e.target.value) } }))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                       >
                         {Array.from({ length: 24 }, (_, h) => (
                           <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>
@@ -1214,7 +1214,7 @@ export default function SMSConfigSettings() {
                       onChange={e => setConfig(c => ({ ...c, leaveRequestSms: { ...c.leaveRequestSms, reminderMessage: e.target.value } }))}
                       rows={2}
                       maxLength={160}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
                     />
                     <div className="mt-1 flex items-center justify-between text-xs text-gray-500">
                       <span>
@@ -1260,7 +1260,7 @@ export default function SMSConfigSettings() {
               onChange={e => setConfig(c => ({ ...c, smsCostXOF: parseFloat(e.target.value) || 24 }))}
               min={1}
               step={0.5}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
             />
             <p className="mt-1 text-xs text-gray-500">
               Sert à estimer le nombre de SMS restants depuis votre solde.
@@ -1276,7 +1276,7 @@ export default function SMSConfigSettings() {
               value={config.lowCreditThreshold}
               onChange={e => setConfig(c => ({ ...c, lowCreditThreshold: parseInt(e.target.value) || 10 }))}
               min={1}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
             />
             <p className="mt-1 text-xs text-gray-500">
               Une bannière d'alerte s'affiche dès que le solde passe sous ce seuil.
@@ -1290,7 +1290,7 @@ export default function SMSConfigSettings() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00665C] text-white text-sm font-medium rounded-lg hover:bg-[#00665C]/90 disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E4D3F] text-white text-sm font-medium rounded-lg hover:bg-[#0E4D3F]/90 disabled:opacity-60 transition-colors"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Sauvegarde...' : 'Sauvegarder'}

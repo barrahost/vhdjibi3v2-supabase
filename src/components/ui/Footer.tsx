@@ -21,19 +21,19 @@ export function Footer({ className = '' }: { className?: string }) {
           © {new Date().getFullYear()} {copyrightName}. Tous droits réservés.
           <button
             onClick={() => setIsChangelogOpen(true)}
-            className="mt-1 text-xs text-gray-400 hover:text-[#00665C] transition-colors"
+            className="mt-1 text-xs text-gray-400 hover:text-[#0E4D3F] transition-colors"
           >
             Version 1.7.79
           </button>
         </div>
         <div className="mt-2 flex items-center justify-center space-x-4 text-sm">
-          <a href="/legal-notice" className="text-gray-500 hover:text-[#00665C]">
+          <a href="/legal-notice" className="text-gray-500 hover:text-[#0E4D3F]">
             Mentions légales
           </a>
-          <a href="/privacy-policy" className="text-gray-500 hover:text-[#00665C]">
+          <a href="/privacy-policy" className="text-gray-500 hover:text-[#0E4D3F]">
             Politique de confidentialité
           </a>
-          <a href="/replay" className="text-gray-500 hover:text-[#00665C]">
+          <a href="/replay" className="text-gray-500 hover:text-[#0E4D3F]">
             Replay Audios de cultes
           </a>
         </div>

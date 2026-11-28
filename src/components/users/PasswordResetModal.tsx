@@ -90,7 +90,7 @@ export default function PasswordResetModal({ isOpen, onClose, user }: PasswordRe
               type={showPassword ? 'text' : 'password'}
               value={formData.newPassword}
               onChange={(e) => setFormData(prev => ({ ...prev, newPassword: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               required
               minLength={6}
             />
@@ -117,7 +117,7 @@ export default function PasswordResetModal({ isOpen, onClose, user }: PasswordRe
               type={showPassword ? 'text' : 'password'}
               value={formData.confirmPassword}
               onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               required
               minLength={6}
             />
@@ -136,7 +136,7 @@ export default function PasswordResetModal({ isOpen, onClose, user }: PasswordRe
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             {isSubmitting ? 'Réinitialisation...' : 'Réinitialiser le mot de passe'}
           </button>

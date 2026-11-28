@@ -123,7 +123,7 @@ export default function LeaveManagement() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <CalendarDays className="w-5 h-5 text-[#00665C]" />
+            <CalendarDays className="w-5 h-5 text-[#0E4D3F]" />
             Absences
           </h1>
           <p className="text-sm text-gray-400 mt-0.5">
@@ -146,7 +146,7 @@ export default function LeaveManagement() {
           </button>
           <button
             onClick={copyLink}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#00665C] text-white text-sm font-medium rounded-xl hover:bg-[#00665C]/90 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/90 transition-colors"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Copié !' : 'Copier le lien'}
@@ -209,7 +209,7 @@ export default function LeaveManagement() {
       {/* Contenu */}
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 text-[#00665C] animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#0E4D3F] animate-spin" />
         </div>
       ) : requestType === 'conge' ? (
         <>

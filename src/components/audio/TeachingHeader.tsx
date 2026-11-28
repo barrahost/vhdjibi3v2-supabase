@@ -10,7 +10,7 @@ export function TeachingHeader() {
             <Logo className="h-12 w-auto" />
             <div className="hidden sm:block">
               <h1 className="text-2xl font-bold text-gray-900 flex items-center">
-                <Headphones className="w-6 h-6 mr-2 text-[#00665C]" />
+                <Headphones className="w-6 h-6 mr-2 text-[#0E4D3F]" />
                 Replay Audios
               </h1>
               <p className="text-sm text-gray-500">Écoutez les moments forts de la cellule : adoration, louange, prédication, sainte cène et plus encore</p>

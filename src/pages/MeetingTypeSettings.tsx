@@ -83,18 +83,18 @@ export default function MeetingTypeSettings() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-        <CalendarClock className="w-6 h-6 text-[#00665C]" /> Types de rencontre
+        <CalendarClock className="w-6 h-6 text-[#0E4D3F]" /> Types de rencontre
       </h1>
 
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-sm border space-y-4">
         <h2 className="text-sm font-semibold text-gray-700">{editingId ? 'Modifier' : 'Ajouter'} un type de rencontre</h2>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Nom</label>
-          <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+          <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-          <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+          <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Départements éligibles au rapport</label>
@@ -105,7 +105,7 @@ export default function MeetingTypeSettings() {
                   type="checkbox"
                   checked={eligible.includes(type)}
                   onChange={() => toggleEligible(type)}
-                  className="h-4 w-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                  className="h-4 w-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                 />
                 {deptName}
               </label>
@@ -117,7 +117,7 @@ export default function MeetingTypeSettings() {
           </p>
         </div>
         <div className="flex gap-3">
-          <button type="submit" disabled={isSubmitting} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50">
+          <button type="submit" disabled={isSubmitting} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50">
             <Plus className="w-4 h-4" /> {editingId ? 'Enregistrer' : 'Ajouter'}
           </button>
           {editingId && (

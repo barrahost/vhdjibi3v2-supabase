@@ -29,7 +29,7 @@ export default function InteractionModal({
         <div className="flex-1 overflow-y-auto p-4">
           <div className="space-y-6">
             <div className="bg-white p-4 rounded-lg border">
-              <h3 className="text-lg font-medium text-[#00665C] mb-4">
+              <h3 className="text-lg font-medium text-[#0E4D3F] mb-4">
                 Nouvelle interaction
               </h3>
               <InteractionForm
@@ -42,7 +42,7 @@ export default function InteractionModal({
             </div>
 
             <div>
-              <h3 className="text-lg font-medium text-[#00665C] mb-4">
+              <h3 className="text-lg font-medium text-[#0E4D3F] mb-4">
                 Historique des interactions
               </h3>
               <InteractionHistory soulId={soulId} />

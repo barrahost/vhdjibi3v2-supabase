@@ -315,7 +315,7 @@ export default function ImportUsersFromExcel({ onSuccess }: ImportUsersFromExcel
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center px-3 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+        className="flex items-center px-3 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
       >
         <FileSpreadsheet className="w-4 h-4 mr-1.5" />
         Importer Excel
@@ -324,7 +324,7 @@ export default function ImportUsersFromExcel({ onSuccess }: ImportUsersFromExcel
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent className="max-w-5xl w-full max-h-[90vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-[#00665C]">
+            <DialogTitle className="flex items-center gap-2 text-[#0E4D3F]">
               <FileSpreadsheet className="w-5 h-5" />
               Importer des utilisateurs depuis Excel
             </DialogTitle>
@@ -340,12 +340,12 @@ export default function ImportUsersFromExcel({ onSuccess }: ImportUsersFromExcel
                   <p className="text-amber-600"><strong>{done.skipped}</strong> ligne{done.skipped > 1 ? 's' : ''} ignorée{done.skipped > 1 ? 's' : ''} (doublon détecté à l'import)</p>
                 )}
               </div>
-              <button onClick={handleClose} className="mt-2 px-6 py-2 bg-[#00665C] text-white rounded-md hover:bg-[#00665C]/90 text-sm font-medium">
+              <button onClick={handleClose} className="mt-2 px-6 py-2 bg-[#0E4D3F] text-white rounded-md hover:bg-[#0E4D3F]/90 text-sm font-medium">
                 Fermer
               </button>
             </div>
           ) : rows.length === 0 ? (
-            <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-10 cursor-pointer hover:border-[#00665C] hover:bg-[#00665C]/5 transition-colors">
+            <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-10 cursor-pointer hover:border-[#0E4D3F] hover:bg-[#0E4D3F]/5 transition-colors">
               <Upload className="w-10 h-10 text-gray-400 mb-3" />
               <p className="text-sm font-medium text-gray-700">Cliquer pour sélectionner un fichier Excel</p>
               <p className="text-xs text-gray-400 mt-1">.xlsx ou .xls</p>
@@ -420,7 +420,7 @@ export default function ImportUsersFromExcel({ onSuccess }: ImportUsersFromExcel
                           <td className="px-3 py-2 text-gray-500">{row.email || <span className="text-gray-300">—</span>}</td>
                           <td className="px-3 py-2">
                             {row.profileType ? (
-                              <span className="bg-[#00665C]/10 text-[#00665C] px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
+                              <span className="bg-[#0E4D3F]/10 text-[#0E4D3F] px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
                                 {PROFILE_LABELS[row.profileType]}
                               </span>
                             ) : (
@@ -452,7 +452,7 @@ export default function ImportUsersFromExcel({ onSuccess }: ImportUsersFromExcel
                 <button
                   onClick={handleImport}
                   disabled={validRows.length === 0 || importing || checkingDuplicates}
-                  className="flex-1 px-4 py-2 bg-[#00665C] text-white rounded-md text-sm font-medium hover:bg-[#00665C]/90 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-[#0E4D3F] text-white rounded-md text-sm font-medium hover:bg-[#0E4D3F]/90 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {importing ? (
                     <><Loader2 className="w-4 h-4 animate-spin" /> Import en cours…</>

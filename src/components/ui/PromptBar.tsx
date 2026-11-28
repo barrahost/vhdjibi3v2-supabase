@@ -29,7 +29,7 @@ export function PromptBar({ icon, title, description, actionLabel, onAction, onD
           type="button"
           onClick={onAction}
           disabled={busy}
-          className="flex-shrink-0 rounded-lg bg-[#00665C] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#00665C]/90 active:bg-[#00524A] disabled:opacity-60"
+          className="flex-shrink-0 rounded-lg bg-[#0E4D3F] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#0E4D3F]/90 active:bg-[#0A3A30] disabled:opacity-60"
         >
           {actionLabel}
         </button>
@@ -44,7 +44,7 @@ export function PromptBar({ icon, title, description, actionLabel, onAction, onD
         </button>
       </div>
       {/* Barre de couleurs signature */}
-      <div className="h-1 bg-gradient-to-r from-[#00665C] via-[#F2B636] to-[#A32035]" />
+      <div className="h-1 bg-gradient-to-r from-[#0E4D3F] via-[#C8922A] to-[#A32035]" />
     </div>
   );
 }

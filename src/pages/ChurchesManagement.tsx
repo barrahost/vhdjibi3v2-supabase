@@ -30,7 +30,7 @@ const EMPTY_FORM = {
   slug: '',
   short_name: '',
   copyright_name: '',
-  primary_color: '#00665C',
+  primary_color: '#0E4D3F',
   address: '',
   phone: '',
   email: '',
@@ -96,7 +96,7 @@ export default function ChurchesManagement() {
       slug: c.slug,
       short_name: (c as any).short_name || '',
       copyright_name: (c as any).copyright_name || '',
-      primary_color: c.primary_color || '#00665C',
+      primary_color: c.primary_color || '#0E4D3F',
       address: c.address || '',
       phone: c.phone || '',
       email: c.email || '',
@@ -242,7 +242,7 @@ const handleDelete = (church: Church) => {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Building2 className="w-7 h-7 text-[#00665C]" />
+          <Building2 className="w-7 h-7 text-[#0E4D3F]" />
           <div>
             <h1 className="text-xl font-bold text-gray-900">Gestion des Églises</h1>
             <p className="text-sm text-gray-500">{churches.length} église{churches.length > 1 ? 's' : ''} enregistrée{churches.length > 1 ? 's' : ''}</p>
@@ -250,7 +250,7 @@ const handleDelete = (church: Church) => {
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 bg-[#00665C] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#005249] transition"
+          className="flex items-center gap-2 bg-[#0E4D3F] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#005249] transition"
         >
           <Plus className="w-4 h-4" />
           Nouvelle église
@@ -260,7 +260,7 @@ const handleDelete = (church: Church) => {
       {/* List */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#00665C]" />
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#0E4D3F]" />
         </div>
       ) : (
         <div className="grid gap-4">
@@ -271,7 +271,7 @@ const handleDelete = (church: Church) => {
                   {/* Color dot */}
                   <div
                     className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
-                    style={{ backgroundColor: church.primary_color || '#00665C' }}
+                    style={{ backgroundColor: church.primary_color || '#0E4D3F' }}
                   >
                     {church.name.charAt(0)}
                   </div>
@@ -291,7 +291,7 @@ const handleDelete = (church: Church) => {
                     {/* URL */}
                     <div className="flex items-center gap-1.5 mt-1">
                       <Globe className="w-3.5 h-3.5 text-gray-400" />
-                      <span className="text-sm text-[#00665C] font-mono">{church.slug}.evdh.org</span>
+                      <span className="text-sm text-[#0E4D3F] font-mono">{church.slug}.evdh.org</span>
                     </div>
                     {/* Contact info */}
                     <div className="flex flex-wrap gap-3 mt-1.5">
@@ -317,7 +317,7 @@ const handleDelete = (church: Church) => {
                 <div className="flex items-center gap-2 ml-4">
                   <button
                     onClick={() => openEdit(church)}
-                    className="p-2 text-gray-400 hover:text-[#00665C] hover:bg-gray-100 rounded-lg transition"
+                    className="p-2 text-gray-400 hover:text-[#0E4D3F] hover:bg-gray-100 rounded-lg transition"
                     title="Modifier"
                   >
                     <Edit2 className="w-4 h-4" />
@@ -360,7 +360,7 @@ const handleDelete = (church: Church) => {
                     if (!editingChurch) handleSlugChange(e.target.value);
                   }}
                   placeholder="ex: Assemblée Grâce Confondante"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                 />
               </div>
 
@@ -376,12 +376,12 @@ const handleDelete = (church: Church) => {
                     onChange={e => handleSlugChange(e.target.value)}
                     disabled={editingChurch?.slug === 'agc'}
                     placeholder="ex: grace-paris"
-                    className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#00665C] disabled:bg-gray-50"
+                    className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0E4D3F] disabled:bg-gray-50"
                   />
                   <span className="text-sm text-gray-500 whitespace-nowrap">.evdh.org</span>
                 </div>
                 {form.slug && (
-                  <p className="mt-1 text-xs text-[#00665C]">→ {form.slug}.evdh.org</p>
+                  <p className="mt-1 text-xs text-[#0E4D3F]">→ {form.slug}.evdh.org</p>
                 )}
               </div>
 
@@ -396,7 +396,7 @@ const handleDelete = (church: Church) => {
                   placeholder="ex: AGC Bergerie"
                   value={(form as any).short_name || ''}
                   onChange={e => setForm(prev => ({ ...prev, short_name: e.target.value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                 />
               </div>
 
@@ -410,7 +410,7 @@ const handleDelete = (church: Church) => {
                   placeholder="ex: Vases d'Honneur Assemblée Grâce Confondante"
                   value={(form as any).copyright_name || ''}
                   onChange={e => setForm(prev => ({ ...prev, copyright_name: e.target.value }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                 />
               </div>
 
@@ -435,7 +435,7 @@ const handleDelete = (church: Church) => {
                   value={form.address}
                   onChange={e => setForm(prev => ({ ...prev, address: e.target.value }))}
                   placeholder="ex: 15 rue de la Paix, Paris"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                 />
               </div>
 
@@ -455,7 +455,7 @@ const handleDelete = (church: Church) => {
                     value={form.email}
                     onChange={e => setForm(prev => ({ ...prev, email: e.target.value }))}
                     placeholder="contact@eglise.org"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                   />
                 </div>
               </div>
@@ -466,7 +466,7 @@ const handleDelete = (church: Church) => {
                 <select
                   value={form.status}
                   onChange={e => setForm(prev => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -482,7 +482,7 @@ const handleDelete = (church: Church) => {
                 className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition text-sm font-medium text-gray-700"
               >
                 <span className="flex items-center gap-2">
-                  <Puzzle className="w-4 h-4 text-[#00665C]" />
+                  <Puzzle className="w-4 h-4 text-[#0E4D3F]" />
                   Modules activés
                   <span className="text-xs text-gray-400 font-normal">
                     ({Object.values(form.modules).filter(Boolean).length}/{Object.keys(form.modules).length} actifs)
@@ -512,7 +512,7 @@ const handleDelete = (church: Church) => {
                                   }))}
                                   className="sr-only"
                                 />
-                                <div className={`w-9 h-5 rounded-full transition-colors ${form.modules[mod.key] !== false ? 'bg-[#00665C]' : 'bg-gray-200'}`}>
+                                <div className={`w-9 h-5 rounded-full transition-colors ${form.modules[mod.key] !== false ? 'bg-[#0E4D3F]' : 'bg-gray-200'}`}>
                                   <div className={`w-3.5 h-3.5 bg-white rounded-full shadow transform transition-transform mt-0.75 ${form.modules[mod.key] !== false ? 'translate-x-4' : 'translate-x-0.5'}`} style={{marginTop:'3px', marginLeft: form.modules[mod.key] !== false ? '18px' : '2px'}} />
                                 </div>
                               </div>
@@ -541,7 +541,7 @@ const handleDelete = (church: Church) => {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-4 py-2 text-sm bg-[#00665C] text-white rounded-lg hover:bg-[#005249] disabled:opacity-50 transition font-medium"
+                className="px-4 py-2 text-sm bg-[#0E4D3F] text-white rounded-lg hover:bg-[#005249] disabled:opacity-50 transition font-medium"
               >
                 {saving ? 'Enregistrement...' : editingChurch ? 'Mettre à jour' : 'Créer l\'église'}
               </button>

@@ -66,7 +66,7 @@ export function AccordionMenu({ items, onItemClick }: AccordionMenuProps) {
             <span className="mr-3 flex-shrink-0 text-gray-500">{item.icon}</span>
           )}
           <span className={`text-base font-medium truncate ${
-            active ? 'text-[#00665C]' : 'text-gray-700'
+            active ? 'text-[#0E4D3F]' : 'text-gray-700'
           }`}>
             {item.label}
           </span>
@@ -89,7 +89,7 @@ export function AccordionMenu({ items, onItemClick }: AccordionMenuProps) {
             onClick={onItemClick}
             className={`flex items-center w-full px-3 py-2 rounded-lg transition-colors ${
               active
-                ? 'bg-[#00665C]/10 text-[#00665C]'
+                ? 'bg-[#0E4D3F]/10 text-[#0E4D3F]'
                 : 'hover:bg-gray-100'
             }`}
           >

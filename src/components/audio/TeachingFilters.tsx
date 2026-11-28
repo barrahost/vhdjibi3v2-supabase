@@ -22,7 +22,7 @@ interface ChipsRowProps {
 function ChipsRow({ options, selected, onChange, allLabel }: ChipsRowProps) {
   const baseChip =
     'flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors whitespace-nowrap';
-  const activeChip = 'bg-[#00665C] text-white border-[#00665C]';
+  const activeChip = 'bg-[#0E4D3F] text-white border-[#0E4D3F]';
   const idleChip = 'bg-white text-gray-600 border-gray-200 hover:border-gray-300';
 
   return (
@@ -72,7 +72,7 @@ function VerticalList({ label, options, selected, onChange, allLabel }: Vertical
                 onClick={() => onChange(opt)}
                 className={`w-full text-left px-3 py-1.5 rounded-lg text-sm transition-colors truncate ${
                   isActive
-                    ? 'bg-[#00665C]/10 text-[#00665C] font-medium'
+                    ? 'bg-[#0E4D3F]/10 text-[#0E4D3F] font-medium'
                     : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
@@ -128,7 +128,7 @@ export function TeachingFilters({
             placeholder="Rechercher..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -161,7 +161,7 @@ export function TeachingFilters({
           placeholder="Rechercher un audio..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -191,7 +191,7 @@ export function TeachingFilters({
           <select
             value={selectedCategory}
             onChange={(e) => onCategoryChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="">Toutes les catégories</option>
             {categories.map(category => (
@@ -203,7 +203,7 @@ export function TeachingFilters({
           <select
             value={selectedSpeaker}
             onChange={(e) => onSpeakerChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="">Tous les orateurs</option>
             {speakers.map(speaker => (

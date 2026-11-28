@@ -128,7 +128,7 @@ export default function EditDepartmentModal({ department, isOpen, onClose, onSuc
             required
             value={formData.name}
             onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -140,7 +140,7 @@ export default function EditDepartmentModal({ department, isOpen, onClose, onSuc
             value={formData.leaderId}
             onChange={(e) => setFormData(prev => ({ ...prev, leaderId: e.target.value }))}
             disabled={loadingLeaders}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="">-- Sélectionner un responsable --</option>
             {leaderCandidates.map(u => (
@@ -164,7 +164,7 @@ export default function EditDepartmentModal({ department, isOpen, onClose, onSuc
             rows={3}
             value={formData.description}
             onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -180,7 +180,7 @@ export default function EditDepartmentModal({ department, isOpen, onClose, onSuc
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
           </button>

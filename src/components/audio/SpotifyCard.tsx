@@ -58,11 +58,11 @@ export function SpotifyCard({
     textM:   '#64748b',
     badge:   'rgba(0,0,0,0.65)',
     badgeT:  '#ffffff',
-    dot:     '#F2B636',
-    btn:     '#F2B636',
+    dot:     '#C8922A',
+    btn:     '#C8922A',
     btnI:    '#111827',
     pgBg:    'rgba(255,255,255,0.12)',
-    pgFill:  '#F2B636',
+    pgFill:  '#C8922A',
     border:  'none',
     shadow:  'none',
   } : {
@@ -73,13 +73,13 @@ export function SpotifyCard({
     textM:   '#9ca3af',
     badge:   'rgba(0,0,0,0.55)',
     badgeT:  '#ffffff',
-    dot:     '#00665C',
-    btn:     '#00665C',
+    dot:     '#0E4D3F',
+    btn:     '#0E4D3F',
     btnI:    '#ffffff',
     pgBg:    'rgba(0,0,0,0.12)',
-    pgFill:  '#00665C',
-    border:  `1px solid ${isSelected ? '#00665C' : '#e5e7eb'}`,
-    shadow:  isSelected ? '0 0 0 2px #00665C' : '0 1px 3px rgba(0,0,0,0.07)',
+    pgFill:  '#0E4D3F',
+    border:  `1px solid ${isSelected ? '#0E4D3F' : '#e5e7eb'}`,
+    shadow:  isSelected ? '0 0 0 2px #0E4D3F' : '0 1px 3px rgba(0,0,0,0.07)',
   };
 
   const { initials, gradient } = getSpeakerAvatar(speaker || '');

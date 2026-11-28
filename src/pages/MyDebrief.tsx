@@ -89,13 +89,16 @@ export default function MyDebrief() {
   return (
     <div className="space-y-4 sm:space-y-6 max-w-3xl">
       <div className="flex items-center gap-2">
-        <ClipboardCheck className="w-6 h-6 text-[#00665C]" />
+        <ClipboardCheck className="w-6 h-6 text-[#0E4D3F]" />
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Mon débrief</h1>
       </div>
-      <p className="text-sm text-gray-600">
-        Après chaque culte, remplissez la fiche de débrief de votre département : ce qui a bien marché, les difficultés et leurs
-        causes, vos besoins et les solutions. Chaque besoin devient une action du plan, suivie jusqu’au prochain culte.
-      </p>
+      <div className="flex items-center gap-4">
+        <p className="text-sm text-gray-600 flex-1">
+          Après chaque culte, remplissez la fiche de débrief de votre département : ce qui a bien marché, les difficultés et leurs
+          causes, vos besoins et les solutions. Chaque besoin devient une action du plan, suivie jusqu’au prochain culte.
+        </p>
+        <img src="/illustrations/debrief.webp" alt="" width={900} height={672} className="hidden sm:block w-40 rounded-2xl mix-blend-multiply flex-shrink-0" />
+      </div>
 
       {(state === 'loading' || moduleLoading) && <p className="text-center py-8 text-gray-500">Chargement des cultes…</p>}
 
@@ -103,7 +106,7 @@ export default function MyDebrief() {
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
           <p className="text-sm text-red-800 flex-1">Impossible de charger les cultes. Vérifiez votre connexion internet.</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] rounded-md">
+          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] rounded-md">
             Réessayer
           </button>
         </div>
@@ -146,13 +149,13 @@ export default function MyDebrief() {
                           key={d.id}
                           to={`/cultes/${event.id}?tab=debrief&departement=${encodeURIComponent(d.name)}`}
                           className={`flex items-center gap-3 rounded-md border px-3 py-2.5 ${
-                            isDone ? 'border-green-200 bg-green-50' : 'border-[#00665C]/40 bg-[#00665C]/5 hover:bg-[#00665C]/10'
+                            isDone ? 'border-green-200 bg-green-50' : 'border-[#0E4D3F]/40 bg-[#0E4D3F]/5 hover:bg-[#0E4D3F]/10'
                           }`}
                         >
-                          {isDone ? <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" /> : <ClipboardCheck className="w-5 h-5 text-[#00665C] flex-shrink-0" />}
+                          {isDone ? <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" /> : <ClipboardCheck className="w-5 h-5 text-[#0E4D3F] flex-shrink-0" />}
                           <span className="flex-1 min-w-0">
                             <span className="block text-sm font-medium text-gray-900 break-words">{d.name}</span>
-                            <span className={`block text-xs ${isDone ? 'text-green-700' : 'text-[#00665C]'}`}>
+                            <span className={`block text-xs ${isDone ? 'text-green-700' : 'text-[#0E4D3F]'}`}>
                               {isDone ? 'Fiche remplie — voir ou compléter' : isEventFinished(event) ? 'Remplir la fiche de débrief' : 'Culte en cours — fiche à remplir après le culte'}
                             </span>
                           </span>

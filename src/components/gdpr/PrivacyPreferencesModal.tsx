@@ -60,7 +60,7 @@ export function PrivacyPreferencesModal({ isOpen, onClose, onSave }: PrivacyPref
                 type="checkbox"
                 checked={preferences.necessary}
                 disabled
-                className="h-4 w-4 text-[#00665C] border-gray-300 rounded"
+                className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded"
               />
             </div>
           </div>
@@ -82,7 +82,7 @@ export function PrivacyPreferencesModal({ isOpen, onClose, onSave }: PrivacyPref
                   ...prev,
                   analytics: e.target.checked
                 }))}
-                className="h-4 w-4 text-[#00665C] border-gray-300 rounded"
+                className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded"
               />
             </div>
           </div>
@@ -104,7 +104,7 @@ export function PrivacyPreferencesModal({ isOpen, onClose, onSave }: PrivacyPref
                   ...prev,
                   preferences: e.target.checked
                 }))}
-                className="h-4 w-4 text-[#00665C] border-gray-300 rounded"
+                className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded"
               />
             </div>
           </div>
@@ -126,7 +126,7 @@ export function PrivacyPreferencesModal({ isOpen, onClose, onSave }: PrivacyPref
                   ...prev,
                   marketing: e.target.checked
                 }))}
-                className="h-4 w-4 text-[#00665C] border-gray-300 rounded"
+                className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded"
               />
             </div>
           </div>
@@ -142,7 +142,7 @@ export function PrivacyPreferencesModal({ isOpen, onClose, onSave }: PrivacyPref
           </button>
           <button
             onClick={handleSave}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md flex items-center"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md flex items-center"
           >
             <Save className="w-4 h-4 mr-2" />
             Enregistrer les préférences

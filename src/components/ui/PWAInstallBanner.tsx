@@ -191,14 +191,14 @@ function InstallCard({
           <button
             type="button"
             onClick={onInstall}
-            className="mt-4 w-full rounded-xl bg-[#00665C] py-2.5 text-sm font-medium text-white hover:bg-[#00665C]/90 active:bg-[#00524A]"
+            className="mt-4 w-full rounded-xl bg-[#0E4D3F] py-2.5 text-sm font-medium text-white hover:bg-[#0E4D3F]/90 active:bg-[#0A3A30]"
           >
             Installer
           </button>
         )}
       </div>
       {/* Barre de couleurs signature */}
-      <div className="h-1 bg-gradient-to-r from-[#00665C] via-[#F2B636] to-[#A32035]" />
+      <div className="h-1 bg-gradient-to-r from-[#0E4D3F] via-[#C8922A] to-[#A32035]" />
     </div>
   );
 }
@@ -235,7 +235,7 @@ function IosInstallSteps({ needsSafari }: { needsSafari: boolean }) {
       <ol className="space-y-3">
         {steps.map((step, index) => (
           <li key={index} className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#00665C] text-xs font-bold text-white">
+            <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#0E4D3F] text-xs font-bold text-white">
               {index + 1}
             </span>
             <p className="text-sm text-gray-700">{step}</p>
@@ -301,7 +301,7 @@ function IosInstallGuide({
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full rounded-lg border border-[#00665C] py-2.5 text-sm font-medium text-[#00665C] hover:bg-[#00665C]/5 active:bg-[#00665C]/10"
+          className="mt-4 w-full rounded-lg border border-[#0E4D3F] py-2.5 text-sm font-medium text-[#0E4D3F] hover:bg-[#0E4D3F]/5 active:bg-[#0E4D3F]/10"
         >
           J'ai compris
         </button>

@@ -29,7 +29,7 @@ export function BackToTop() {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 p-3 bg-[#00665C] hover:bg-[#00665C]/90 text-white rounded-full shadow-lg transition-all duration-300 z-50"
+      className="fixed bottom-6 right-6 p-3 bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white rounded-full shadow-lg transition-all duration-300 z-50"
       aria-label="Retour en haut"
     >
       <ArrowUp className="w-5 h-5" />

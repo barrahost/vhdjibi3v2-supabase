@@ -21,7 +21,7 @@ const STEPS: Record<TourRole, TourStep[]> = {
       title: 'Bienvenue dans {church} ! 🙏',
       body: 'Cette application vous permet de suivre vos âmes évangélisées et d\'enregistrer vos interactions. Nous allons vous guider en quelques étapes.',
       position: 'center',
-      icon: <Megaphone className="w-10 h-10 text-[#F2B636]" />,
+      icon: <Megaphone className="w-10 h-10 text-[#C8922A]" />,
     },
     {
       target: '[data-tour="nav-evangelized-souls"]',
@@ -51,7 +51,7 @@ const STEPS: Record<TourRole, TourStep[]> = {
       title: 'Vous êtes prêt(e) ! ✅',
       body: 'Vous pouvez retrouver ce tutoriel à tout moment depuis votre profil utilisateur. Bonne évangélisation !',
       position: 'center',
-      icon: <CheckCircle className="w-10 h-10 text-[#00665C]" />,
+      icon: <CheckCircle className="w-10 h-10 text-[#0E4D3F]" />,
     },
   ],
 
@@ -60,7 +60,7 @@ const STEPS: Record<TourRole, TourStep[]> = {
       title: 'Bienvenue dans {church} ! 🙏',
       body: 'Cette application vous aide à prendre soin de vos âmes. Nous allons vous guider en quelques étapes pour que vous soyez opérationnel rapidement.',
       position: 'center',
-      icon: <Heart className="w-10 h-10 text-[#00665C]" />,
+      icon: <Heart className="w-10 h-10 text-[#0E4D3F]" />,
     },
     {
       target: '[data-tour="nav-assigned-souls"]',
@@ -99,7 +99,7 @@ const STEPS: Record<TourRole, TourStep[]> = {
       title: 'Vous êtes prêt(e) ! ✅',
       body: 'Ce tutoriel est accessible à tout moment depuis votre profil. Que Dieu guide chacun de vos suivis !',
       position: 'center',
-      icon: <BookOpen className="w-10 h-10 text-[#00665C]" />,
+      icon: <BookOpen className="w-10 h-10 text-[#0E4D3F]" />,
     },
   ],
 };
@@ -297,7 +297,7 @@ export function OnboardingTour({ role, step, onAdvance, onSkip }: OnboardingTour
         {rect && !isCenter && (
           <rect
             x={rect.x} y={rect.y} width={rect.w} height={rect.h}
-            rx="8" fill="none" stroke="#F2B636" strokeWidth="2.5" opacity="0.9"
+            rx="8" fill="none" stroke="#C8922A" strokeWidth="2.5" opacity="0.9"
           />
         )}
       </svg>
@@ -314,7 +314,7 @@ export function OnboardingTour({ role, step, onAdvance, onSkip }: OnboardingTour
         aria-label={displayTitle}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#00665C] to-[#00865C] px-5 py-4 flex items-start justify-between">
+        <div className="bg-gradient-to-r from-[#0E4D3F] to-[#00865C] px-5 py-4 flex items-start justify-between">
           <div className="flex items-center gap-3">
             {current.icon && (
               <span className="flex-shrink-0 flex items-center justify-center">
@@ -347,9 +347,9 @@ export function OnboardingTour({ role, step, onAdvance, onSkip }: OnboardingTour
                 key={i}
                 className={`rounded-full transition-all duration-300 ${
                   i === step
-                    ? 'w-5 h-2 bg-[#00665C]'
+                    ? 'w-5 h-2 bg-[#0E4D3F]'
                     : i < step
-                    ? 'w-2 h-2 bg-[#00665C]/40'
+                    ? 'w-2 h-2 bg-[#0E4D3F]/40'
                     : 'w-2 h-2 bg-gray-200'
                 }`}
               />
@@ -367,7 +367,7 @@ export function OnboardingTour({ role, step, onAdvance, onSkip }: OnboardingTour
             )}
             <button
               onClick={isLast ? onSkip : onAdvance}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#00665C] hover:bg-[#00665C]/90 text-white text-xs font-semibold rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white text-xs font-semibold rounded-lg transition-colors"
             >
               {isLast ? 'Terminer' : 'Suivant'}
               {!isLast && <ArrowRight className="w-3.5 h-3.5" />}

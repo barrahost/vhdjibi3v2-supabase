@@ -237,7 +237,7 @@ export default function DistributeEvangelizedSoulsModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl w-full max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#00665C]">
+          <DialogTitle className="flex items-center gap-2 text-[#0E4D3F]">
             <Shuffle className="w-5 h-5" />
             Répartir les âmes non attribuées
           </DialogTitle>
@@ -245,7 +245,7 @@ export default function DistributeEvangelizedSoulsModal({
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <div className="w-8 h-8 border-4 border-[#00665C] border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 border-[#0E4D3F] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : done ? (
           <div className="flex flex-col items-center gap-4 py-10">
@@ -255,7 +255,7 @@ export default function DistributeEvangelizedSoulsModal({
               {unassignedCount} âmes réparties équitablement entre {selectedIds.size} évangéliste{selectedIds.size > 1 ? 's' : ''}.
             </p>
             <button onClick={onClose}
-              className="mt-2 px-6 py-2 bg-[#00665C] text-white rounded-md hover:bg-[#00665C]/90 text-sm font-medium">
+              className="mt-2 px-6 py-2 bg-[#0E4D3F] text-white rounded-md hover:bg-[#0E4D3F]/90 text-sm font-medium">
               Fermer
             </button>
           </div>
@@ -283,7 +283,7 @@ export default function DistributeEvangelizedSoulsModal({
                         <Users className="w-4 h-4" /> Sélectionner les évangélistes
                       </span>
                       <button onClick={toggleAll}
-                        className="flex items-center gap-1 text-xs text-[#00665C] hover:underline">
+                        className="flex items-center gap-1 text-xs text-[#0E4D3F] hover:underline">
                         {allSelected
                           ? <><CheckSquare className="w-3.5 h-3.5" /> Tout désélectionner</>
                           : <><Square className="w-3.5 h-3.5" /> Tout sélectionner</>}
@@ -299,14 +299,14 @@ export default function DistributeEvangelizedSoulsModal({
                           <label key={ev.id}
                             className="flex items-center gap-3 px-3 py-2.5 hover:bg-gray-50 cursor-pointer">
                             <input type="checkbox" checked={checked} onChange={() => toggleOne(ev.id)}
-                              className="w-4 h-4 text-[#00665C] rounded border-gray-300 focus:ring-[#00665C]" />
+                              className="w-4 h-4 text-[#0E4D3F] rounded border-gray-300 focus:ring-[#0E4D3F]" />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-gray-900 truncate">{ev.fullName}</p>
                               <p className="text-xs text-gray-400">{ev.currentCount} âme{ev.currentCount !== 1 ? 's' : ''} actuellement</p>
                             </div>
                             {checked && allocationMap && (
                               <div className="text-right shrink-0">
-                                <span className="text-xs font-medium text-[#00665C]">+{receives}</span>
+                                <span className="text-xs font-medium text-[#0E4D3F]">+{receives}</span>
                                 <span className="text-xs text-gray-400 ml-1">→ {finalCount}</span>
                               </div>
                             )}
@@ -318,9 +318,9 @@ export default function DistributeEvangelizedSoulsModal({
 
                   {/* Aperçu de la répartition */}
                   {previewStats && (
-                    <div className="border border-[#00665C]/20 rounded-md overflow-hidden">
-                      <div className="bg-[#00665C]/5 px-3 py-2 flex items-center justify-between">
-                        <span className="text-sm font-semibold text-[#00665C] flex items-center gap-1.5">
+                    <div className="border border-[#0E4D3F]/20 rounded-md overflow-hidden">
+                      <div className="bg-[#0E4D3F]/5 px-3 py-2 flex items-center justify-between">
+                        <span className="text-sm font-semibold text-[#0E4D3F] flex items-center gap-1.5">
                           <TrendingUp className="w-4 h-4" /> Aperçu de la répartition équitable
                         </span>
                         <span className="text-xs text-gray-500">
@@ -339,12 +339,12 @@ export default function DistributeEvangelizedSoulsModal({
                                 <span className="text-xs text-gray-500 shrink-0">
                                   {row.currentCount}
                                   {row.receives > 0 && (
-                                    <span className="text-[#00665C] font-semibold"> +{row.receives}</span>
+                                    <span className="text-[#0E4D3F] font-semibold"> +{row.receives}</span>
                                   )} → <strong>{row.finalCount}</strong>
                                 </span>
                               </div>
                               <div className="w-full bg-gray-100 rounded-full h-1.5">
-                                <div className="bg-[#00665C] h-1.5 rounded-full transition-all duration-300"
+                                <div className="bg-[#0E4D3F] h-1.5 rounded-full transition-all duration-300"
                                   style={{ width: `${barWidth}%` }} />
                               </div>
                             </div>
@@ -366,7 +366,7 @@ export default function DistributeEvangelizedSoulsModal({
                   </button>
                   <button onClick={handleDistribute}
                     disabled={selectedIds.size === 0 || distributing}
-                    className="flex-1 px-4 py-2 bg-[#00665C] text-white rounded-md text-sm font-medium hover:bg-[#00665C]/90 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="flex-1 px-4 py-2 bg-[#0E4D3F] text-white rounded-md text-sm font-medium hover:bg-[#0E4D3F]/90 disabled:opacity-50 flex items-center justify-center gap-2">
                     {distributing ? (
                       <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Distribution…</>
                     ) : (

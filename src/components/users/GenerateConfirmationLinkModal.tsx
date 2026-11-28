@@ -132,7 +132,7 @@ export function GenerateConfirmationLinkModal({ isOpen, onClose, shepherdId, she
             <div className="flex gap-2">
               <button
                 onClick={copyLink}
-                className="flex-1 flex items-center justify-center gap-2 h-10 bg-[#00665C] text-white text-sm font-medium rounded-xl hover:bg-[#00665C]/90 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 h-10 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/90 transition-colors"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'Copié !' : 'Copier le lien'}
@@ -155,7 +155,7 @@ export function GenerateConfirmationLinkModal({ isOpen, onClose, shepherdId, she
           <button
             onClick={generate}
             disabled={generating}
-            className="w-full flex items-center justify-center gap-2 h-10 bg-[#00665C] text-white text-sm font-medium rounded-xl hover:bg-[#00665C]/90 disabled:opacity-50 transition-colors"
+            className="w-full flex items-center justify-center gap-2 h-10 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-50 transition-colors"
           >
             <Link2 className="w-4 h-4" />
             {generating ? 'Génération...' : isValidated ? 'Nouveau lien (re-confirmation)' : 'Générer le lien'}

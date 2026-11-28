@@ -24,7 +24,7 @@ export default function ShepherdFilter({ value, onChange }: ShepherdFilterProps)
               onChange(value);
             }
           }}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C] appearance-none"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F] appearance-none"
         >
           <option value="">Tous les berger(e)s</option>
           <option value="unassigned">Non assigné(e)s</option>

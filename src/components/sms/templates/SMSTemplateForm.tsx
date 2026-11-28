@@ -89,7 +89,7 @@ export default function SMSTemplateForm() {
           type="text"
           value={formData.title}
           onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           placeholder="ex: Rappel de culte"
         />
       </div>
@@ -101,7 +101,7 @@ export default function SMSTemplateForm() {
         <select
           value={formData.category}
           onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           disabled={loading}
         >
           <option value="">Sélectionner une catégorie</option>
@@ -135,7 +135,7 @@ export default function SMSTemplateForm() {
             onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
             maxLength={MAX_LENGTH}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             placeholder="Contenu du message..."
           />
           <div className={`flex items-center space-x-2 text-sm ${
@@ -170,7 +170,7 @@ export default function SMSTemplateForm() {
         <select
           value={formData.status}
           onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="active">Actif</option>
           <option value="inactive">Inactif</option>
@@ -180,7 +180,7 @@ export default function SMSTemplateForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] disabled:opacity-50"
+        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] disabled:opacity-50"
       >
         {isSubmitting ? 'Ajout en cours...' : 'Ajouter le modèle'}
       </button>

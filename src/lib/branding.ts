@@ -2,7 +2,7 @@ import type { Church } from '../contexts/ChurchContext';
 
 // Nom du produit (commun à tous les tenants)
 const PRODUCT = 'Bergerie';
-const DEFAULT_COLOR = '#00665C';
+const DEFAULT_COLOR = '#0E4D3F';
 
 // Conserve le dernier blob de manifest pour le révoquer au changement d'église
 let manifestBlobUrl: string | null = null;

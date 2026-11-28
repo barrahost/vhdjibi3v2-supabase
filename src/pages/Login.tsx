@@ -92,8 +92,8 @@ export default function Login() {
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           {/* Header super admin */}
           <div className="flex flex-col items-center mb-8">
-            <div className="bg-[#00665C]/20 border border-[#00665C]/40 rounded-2xl p-4 mb-4">
-              <ShieldCheck className="w-12 h-12 text-[#00665C]" />
+            <div className="bg-[#0E4D3F]/20 border border-[#0E4D3F]/40 rounded-2xl p-4 mb-4">
+              <ShieldCheck className="w-12 h-12 text-[#0E4D3F]" />
             </div>
             <h1 className="text-2xl font-bold text-white tracking-wide">
               Administration Centrale
@@ -101,9 +101,9 @@ export default function Login() {
             <p className="text-gray-400 text-sm mt-1">
               Gestion multi-églises — Accès restreint
             </p>
-            <div className="flex items-center gap-2 mt-3 bg-[#00665C]/10 border border-[#00665C]/30 rounded-full px-4 py-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[#00665C]" />
-              <span className="text-xs text-[#00665C] font-medium">bergerie-adm.evdh.org</span>
+            <div className="flex items-center gap-2 mt-3 bg-[#0E4D3F]/10 border border-[#0E4D3F]/30 rounded-full px-4 py-1.5">
+              <Building2 className="w-3.5 h-3.5 text-[#0E4D3F]" />
+              <span className="text-xs text-[#0E4D3F] font-medium">bergerie-adm.evdh.org</span>
             </div>
           </div>
 
@@ -121,7 +121,7 @@ export default function Login() {
                   placeholder="+33 6 00 00 00 00"
                   autoComplete="tel"
                   required
-                  className={`appearance-none block w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] text-base transition-colors ${
+                  className={`appearance-none block w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] text-base transition-colors ${
                     error ? 'border-red-500 bg-red-900/20' : 'border-gray-700'
                   }`}
                 />
@@ -139,7 +139,7 @@ export default function Login() {
                     autoComplete="current-password"
                     required
                     placeholder="••••••••"
-                    className={`appearance-none block w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] text-base transition-colors ${
+                    className={`appearance-none block w-full px-4 py-3 bg-gray-800 border rounded-lg text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] text-base transition-colors ${
                       error ? 'border-red-500 bg-red-900/20' : 'border-gray-700'
                     }`}
                   />
@@ -167,7 +167,7 @@ export default function Login() {
                 className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg text-base font-medium transition-all duration-200 ${
                   !selectedPhone || !password || isLoading
                     ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                    : 'bg-[#00665C] hover:bg-[#00665C]/80 text-white shadow-lg shadow-[#00665C]/20'
+                    : 'bg-[#0E4D3F] hover:bg-[#0E4D3F]/80 text-white shadow-lg shadow-[#0E4D3F]/20'
                 }`}
               >
                 {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -188,7 +188,7 @@ export default function Login() {
   // CHURCH LOGIN PAGE (normale)
   // ============================================================
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#00665C]/10 to-[#F2B636]/10">
+    <div className="min-h-screen bg-laine">
       <div className="flex min-h-screen flex-col justify-center py-8 px-4 sm:px-6 lg:px-8">
 
         {/* Proposition d'installer l'appli (mobile uniquement, dès l'arrivée) */}
@@ -200,20 +200,19 @@ export default function Login() {
             <Logo className="h-36 w-auto" />
 
             <h1
-              className="mt-3 text-3xl font-bold text-[#00665C] tracking-wide text-center"
-              style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+              className="mt-3 text-3xl font-bold text-[#0E4D3F] tracking-wide text-center"
             >
               {church?.shortName || church?.name || 'AGC Bergerie'}
             </h1>
 
             <div className="flex items-center gap-2 my-2 w-48">
-              <div className="flex-1 h-px bg-[#F2B636] opacity-70" />
-              <div className="w-2 h-2 rounded-full bg-[#F2B636]" />
-              <div className="flex-1 h-px bg-[#F2B636] opacity-70" />
+              <div className="flex-1 h-px bg-[#C8922A] opacity-70" />
+              <div className="w-2 h-2 rounded-full bg-[#C8922A]" />
+              <div className="flex-1 h-px bg-[#C8922A] opacity-70" />
             </div>
 
             <p
-              className="text-[11px] tracking-[3px] text-[#C4A020] uppercase text-center"
+              className="text-[11px] tracking-[3px] text-[#8A5A0B] uppercase text-center"
               style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
             >
               {church?.name || 'Assemblée Grâce Confondante'}
@@ -222,15 +221,23 @@ export default function Login() {
             <div className="mt-1 self-end mr-6 w-12 h-1 bg-[#A32035] rounded" />
 
             <blockquote className="mt-5 text-center">
-              <p className="text-sm italic text-[#00665C]/80">« {verse.text} »</p>
-              <cite className="text-xs text-gray-400 not-italic mt-1 block">{verse.ref}</cite>
+              <p className="text-sm italic text-[#0E4D3F]/80">« {verse.text} »</p>
+              <cite className="text-xs text-gray-500 not-italic mt-1 block">{verse.ref}</cite>
             </blockquote>
+            {/* Illustration de la charte (écrans assez hauts seulement : le formulaire reste visible sur téléphone) */}
+            <img
+              src="/illustrations/accueil.webp"
+              alt="Une responsable accueille des nouveaux venus"
+              width={900}
+              height={672}
+              className="hidden sm:block mt-6 w-full max-w-md rounded-3xl mix-blend-multiply"
+            />
           </div>
         </div>
 
         {/* Formulaire */}
         <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-xl">
-          <div className="bg-white py-10 px-6 sm:px-12 shadow-2xl rounded-xl border border-gray-100">
+          <div className="bg-white py-10 px-6 sm:px-12 shadow-sm rounded-3xl border border-[#E7E1D6]">
             <form onSubmit={handleSubmit} className="space-y-6">
 
               <div>
@@ -246,7 +253,7 @@ export default function Login() {
                     placeholder="07 57 00 02 03"
                     autoComplete="tel"
                     required
-                    className={`appearance-none block w-full pl-12 pr-4 py-3 border rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-[#00665C] focus:border-[#00665C] text-base transition-colors ${
+                    className={`appearance-none block w-full pl-12 pr-4 py-3 border rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-[#0E4D3F] focus:border-[#0E4D3F] text-base transition-colors ${
                       error ? 'border-red-400 bg-red-50' : 'border-gray-300'
                     }`}
                   />
@@ -265,7 +272,7 @@ export default function Login() {
                     autoComplete="current-password"
                     required
                     placeholder="Saisissez votre mot de passe"
-                    className={`appearance-none block w-full px-4 py-3 border rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-[#00665C] focus:border-[#00665C] text-base transition-colors ${
+                    className={`appearance-none block w-full px-4 py-3 border rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-[#0E4D3F] focus:border-[#0E4D3F] text-base transition-colors ${
                       error ? 'border-red-400 bg-red-50' : 'border-gray-300'
                     }`}
                   />
@@ -294,7 +301,7 @@ export default function Login() {
                   className={`w-full flex items-center justify-center gap-2 py-3 px-6 border border-transparent rounded-lg shadow-lg text-base font-medium text-white transition-all duration-200 ${
                     !selectedPhone || !password || isLoading
                       ? 'bg-gray-400 cursor-not-allowed'
-                      : 'bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] hover:shadow-xl'
+                      : 'bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] hover:shadow-xl'
                   }`}
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -304,7 +311,7 @@ export default function Login() {
 
               <p className="text-center text-xs text-gray-400">
                 Problème de connexion ? Contactez l'administrateur au{' '}
-                <a href={SUPPORT_PHONE_HREF} className="text-[#00665C] hover:underline">
+                <a href={SUPPORT_PHONE_HREF} className="text-[#0E4D3F] hover:underline">
                   {SUPPORT_PHONE}
                 </a>
                 .
@@ -318,16 +325,16 @@ export default function Login() {
           <p>© {new Date().getFullYear()} {church?.copyrightName || church?.name || "Vases d'Honneur Assemblée Grâce Confondante"}. Tous droits réservés.</p>
           <button
             onClick={() => setIsChangelogOpen(true)}
-            className="mt-1 text-xs text-gray-400 hover:text-[#00665C] transition-colors flex items-center justify-center mx-auto"
+            className="mt-1 text-xs text-gray-400 hover:text-[#0E4D3F] transition-colors flex items-center justify-center mx-auto"
           >
             <FileText className="w-3 h-3 mr-1" />
             Version 1.7.79
           </button>
           <div className="mt-2 space-x-4">
-            <a href="/legal-notice" className="text-[#00665C] hover:text-[#00665C]/80">
+            <a href="/legal-notice" className="text-[#0E4D3F] hover:text-[#0E4D3F]/80">
               Mentions légales
             </a>
-            <a href="/privacy-policy" className="text-[#00665C] hover:text-[#00665C]/80">
+            <a href="/privacy-policy" className="text-[#0E4D3F] hover:text-[#0E4D3F]/80">
               Politique de confidentialité
             </a>
           </div>

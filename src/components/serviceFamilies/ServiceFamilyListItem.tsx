@@ -45,7 +45,7 @@ export default function ServiceFamilyListItem({ family, onEdit, onDeleted }: Ser
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-medium text-gray-900">{family.name}</h3>
             {family.leader && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
                 <UserCheck className="w-3 h-3 mr-1" />
                 {family.leader}
               </span>

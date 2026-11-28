@@ -88,8 +88,8 @@ export default function GeneralSettings() {
       {/* Nom de l'église */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="p-2 bg-[#00665C]/10 rounded-lg">
-            <Building2 className="w-5 h-5 text-[#00665C]" />
+          <div className="p-2 bg-[#0E4D3F]/10 rounded-lg">
+            <Building2 className="w-5 h-5 text-[#0E4D3F]" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-gray-900">Identité de l'église</h3>
@@ -104,7 +104,7 @@ export default function GeneralSettings() {
             type="text"
             value={config.churchName}
             onChange={e => setConfig(c => ({ ...c, churchName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none"
             placeholder="Ex: Assemblée de Dieu - Abidjan"
           />
         </div>
@@ -128,7 +128,7 @@ export default function GeneralSettings() {
           <select
             value={config.timezone}
             onChange={e => setConfig(c => ({ ...c, timezone: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C] outline-none bg-white"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F] outline-none bg-white"
           >
             {TIMEZONES.map(tz => (
               <option key={tz.value} value={tz.value}>{tz.label}</option>
@@ -184,7 +184,7 @@ export default function GeneralSettings() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00665C] text-white text-sm font-medium rounded-lg hover:bg-[#00665C]/90 disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E4D3F] text-white text-sm font-medium rounded-lg hover:bg-[#0E4D3F]/90 disabled:opacity-60 transition-colors"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Sauvegarde...' : 'Sauvegarder'}

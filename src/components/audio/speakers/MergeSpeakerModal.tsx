@@ -90,7 +90,7 @@ export function MergeSpeakerModal({ sources, targetOptions, isOpen, onClose }: M
                 key={s.id}
                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${
                   target && s.id === target.id
-                    ? 'bg-[#00665C]/10 text-[#00665C] border-[#00665C]/30'
+                    ? 'bg-[#0E4D3F]/10 text-[#0E4D3F] border-[#0E4D3F]/30'
                     : 'bg-gray-100 text-gray-700 border-gray-200'
                 }`}
               >
@@ -113,7 +113,7 @@ export function MergeSpeakerModal({ sources, targetOptions, isOpen, onClose }: M
             <select
               value={targetName}
               onChange={(e) => setTargetName(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionner l'orateur à conserver</option>
               {targetOptions.map(t => (
@@ -148,7 +148,7 @@ export function MergeSpeakerModal({ sources, targetOptions, isOpen, onClose }: M
             type="button"
             onClick={handleMerge}
             disabled={isSubmitting || !target || toMerge.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             <GitMerge className="w-4 h-4" />
             {isSubmitting ? 'Fusion...' : 'Fusionner'}

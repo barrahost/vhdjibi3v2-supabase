@@ -88,7 +88,7 @@ export function RemindersList({ souls, interactions }: RemindersListProps) {
             </div>
             <button
               onClick={() => setSelectedSoul(soul)}
-              className="p-2 text-[#00665C] hover:bg-[#00665C]/10 rounded-full"
+              className="p-2 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-full"
             >
               <MessageCircle className="w-5 h-5" />
             </button>

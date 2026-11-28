@@ -220,7 +220,7 @@ export default function FamilyLeaderDashboard() {
           value={member.shepherdId || ''}
           onChange={(e) => handleAssign(member, e.target.value)}
           disabled={savingId === member.id || shepherds.length === 0}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="">-- Non assigné --</option>
           {shepherds.map(sh => (
@@ -263,7 +263,7 @@ export default function FamilyLeaderDashboard() {
           icon={Heart}
           trend={`${stats.total}`}
           trendLabel="membres dans la famille"
-          iconClassName="text-[#00665C]"
+          iconClassName="text-[#0E4D3F]"
         />
         <StatCard
           title="Assignées à un berger"
@@ -287,7 +287,7 @@ export default function FamilyLeaderDashboard() {
       {shepherds.length > 0 && (
         <div className="bg-white border rounded-lg overflow-hidden">
           <div className="px-4 py-3 border-b bg-gray-50 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-[#00665C]" />
+            <BarChart3 className="w-4 h-4 text-[#0E4D3F]" />
             <h2 className="font-semibold text-gray-900">Répartition des bergers</h2>
           </div>
           <div className="divide-y">
@@ -306,7 +306,7 @@ export default function FamilyLeaderDashboard() {
                   <div className="w-16 text-sm text-gray-600 tabular-nums">{r.count} membre{r.count > 1 ? 's' : ''}</div>
                   <div className="flex-1 h-2 bg-gray-100 rounded overflow-hidden">
                     <div
-                      className="h-full bg-[#00665C] transition-all"
+                      className="h-full bg-[#0E4D3F] transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -345,7 +345,7 @@ export default function FamilyLeaderDashboard() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher par nom ou téléphone..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-1 focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-1 focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
           )}

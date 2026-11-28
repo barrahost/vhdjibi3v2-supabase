@@ -47,7 +47,7 @@ export default function Settings() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-[#00665C] text-[#00665C]'
+                  ? 'border-[#0E4D3F] text-[#0E4D3F]'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >

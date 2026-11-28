@@ -20,7 +20,7 @@ export default function InteractionStatsPage({ scope }: { scope: Exclude<StatsSc
     <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <BarChart2 className="w-6 h-6 text-[#00665C]" />
+          <BarChart2 className="w-6 h-6 text-[#0E4D3F]" />
           {title}
         </h1>
         <p className="text-sm text-gray-500 mt-1">{description}</p>

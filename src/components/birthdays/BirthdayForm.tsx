@@ -115,7 +115,7 @@ export default function BirthdayForm({ onSuccess, onClose, isModal = false }: Bi
             required
             value={formData.fullName}
             onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-            className="pl-10 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="pl-10 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             placeholder="Ex: Jean Kouassi"
           />
         </div>
@@ -139,7 +139,7 @@ export default function BirthdayForm({ onSuccess, onClose, isModal = false }: Bi
                   ? '' 
                   : prev.birthDay
               }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionner</option>
               <option value="01">Janvier</option>
@@ -162,7 +162,7 @@ export default function BirthdayForm({ onSuccess, onClose, isModal = false }: Bi
               required
               value={formData.birthDay}
               onChange={(e) => setFormData(prev => ({ ...prev, birthDay: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               disabled={!formData.birthMonth}
             >
               <option value="">Sélectionner</option>
@@ -204,7 +204,7 @@ export default function BirthdayForm({ onSuccess, onClose, isModal = false }: Bi
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] disabled:opacity-50 transition-all duration-200 hover:shadow-xl"
+          className="flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] disabled:opacity-50 transition-all duration-200 hover:shadow-xl"
         >
           {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
         </button>
@@ -217,12 +217,12 @@ export default function BirthdayForm({ onSuccess, onClose, isModal = false }: Bi
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#00665C]/10 to-[#F2B636]/10 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-[#0E4D3F]/10 to-[#C8922A]/10 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-xl mx-auto">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
-            <div className="p-3 bg-[#00665C]/10 rounded-full">
-              <Cake className="w-12 h-12 text-[#00665C]" />
+            <div className="p-3 bg-[#0E4D3F]/10 rounded-full">
+              <Cake className="w-12 h-12 text-[#0E4D3F]" />
             </div>
           </div>
           <h1 className="text-3xl font-bold text-gray-900">
@@ -233,10 +233,10 @@ export default function BirthdayForm({ onSuccess, onClose, isModal = false }: Bi
           </p>
         </div>
 
-        <div className="bg-blue-50 border-l-4 border-[#00665C] p-4 mb-6 rounded-lg">
+        <div className="bg-blue-50 border-l-4 border-[#0E4D3F] p-4 mb-6 rounded-lg">
           <div className="flex items-start">
             <div className="flex-shrink-0">
-              <svg className="w-5 h-5 text-[#00665C] mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-5 h-5 text-[#0E4D3F] mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
               </svg>
             </div>

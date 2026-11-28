@@ -33,8 +33,8 @@ export function TeachingDetails({ teaching }: TeachingDetailsProps) {
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-16 rounded-full bg-[#00665C]/10 flex items-center justify-center">
-              <Play className="w-8 h-8 text-[#00665C]" />
+            <div className="w-16 h-16 rounded-full bg-[#0E4D3F]/10 flex items-center justify-center">
+              <Play className="w-8 h-8 text-[#0E4D3F]" />
             </div>
           </div>
         )}
@@ -62,7 +62,7 @@ export function TeachingDetails({ teaching }: TeachingDetailsProps) {
         <div>
           <h3 className="text-sm font-medium text-gray-500">Catégorie</h3>
           <p className="mt-1">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
               {teaching.category}
             </span>
           </p>
@@ -70,7 +70,7 @@ export function TeachingDetails({ teaching }: TeachingDetailsProps) {
         <div>
           <h3 className="text-sm font-medium text-gray-500">Écoutes</h3>
           <p className="mt-1 flex items-center text-gray-700">
-            <BarChart className="w-4 h-4 mr-1 text-[#00665C]" />
+            <BarChart className="w-4 h-4 mr-1 text-[#0E4D3F]" />
             <span>{teaching.plays || 0}</span>
           </p>
         </div>

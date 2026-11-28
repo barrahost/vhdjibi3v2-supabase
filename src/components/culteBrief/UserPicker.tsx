@@ -135,7 +135,7 @@ export function UserPicker({ value, onChange, placeholder = 'Choisir une personn
                 <span className="min-w-0 truncate">{user.fullName}</span>
                 <span className="flex items-center gap-1 text-xs text-gray-400 flex-shrink-0">
                   {roleLabel(user)}
-                  {value.id === user.id && <Check className="w-3 h-3 text-[#00665C]" />}
+                  {value.id === user.id && <Check className="w-3 h-3 text-[#0E4D3F]" />}
                 </span>
               </button>
             </li>

@@ -81,11 +81,11 @@ interface ReportDebriefSectionProps {
 
 export function ReportDebriefSection({ values, onChange, preloaded }: ReportDebriefSectionProps) {
   return (
-    <fieldset className="rounded-lg border border-[#00665C]/25 bg-[#00665C]/5 p-4 space-y-3">
-      <legend className="px-2 text-sm font-semibold text-[#00665C]">Débrief de votre département</legend>
+    <fieldset className="rounded-lg border border-[#0E4D3F]/25 bg-[#0E4D3F]/5 p-4 space-y-3">
+      <legend className="px-2 text-sm font-semibold text-[#0E4D3F]">Débrief de votre département</legend>
       <p className="text-xs text-gray-600">
         Ce qui a bien marché, ce qui a posé problème et pourquoi. Chaque besoin saisi devient une action du plan, suivie jusqu'au prochain culte.
-        {preloaded && <span className="block mt-1 font-medium text-[#00665C]">Une fiche était déjà commencée pour ce culte : elle est reprise ci-dessous.</span>}
+        {preloaded && <span className="block mt-1 font-medium text-[#0E4D3F]">Une fiche était déjà commencée pour ce culte : elle est reprise ci-dessous.</span>}
       </p>
       <DebriefSheetFields values={values} onChange={onChange} idPrefix="report-debrief" />
     </fieldset>

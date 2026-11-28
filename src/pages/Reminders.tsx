@@ -97,7 +97,7 @@ export default function Reminders() {
             onClick={() => setActiveTab('list')}
             className={`px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium rounded-md ${
               activeTab === 'list'
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'text-gray-700 bg-white border border-gray-300'
             }`}
           >
@@ -107,7 +107,7 @@ export default function Reminders() {
             onClick={() => setActiveTab('calendar')}
             className={`px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium rounded-md ${
               activeTab === 'calendar'
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'text-gray-700 bg-white border border-gray-300'
             }`}
           >
@@ -117,7 +117,7 @@ export default function Reminders() {
             onClick={() => setActiveTab('stats')}
             className={`px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium rounded-md ${
               activeTab === 'stats'
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'text-gray-700 bg-white border border-gray-300'
             }`}
           >

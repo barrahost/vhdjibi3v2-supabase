@@ -312,8 +312,8 @@ export function AudioPlayer({
           <div className="w-10 h-10 flex-shrink-0 rounded-md overflow-hidden bg-gray-100">
             {thumbnailUrl
               ? <img src={thumbnailUrl} alt={title} className="w-full h-full object-cover" />
-              : <div className="w-full h-full flex items-center justify-center bg-[#00665C]/10">
-                  <Play className="w-5 h-5 text-[#00665C]" /></div>}
+              : <div className="w-full h-full flex items-center justify-center bg-[#0E4D3F]/10">
+                  <Play className="w-5 h-5 text-[#0E4D3F]" /></div>}
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-semibold text-gray-900 truncate">{title}</h3>
@@ -322,12 +322,12 @@ export function AudioPlayer({
           <button onClick={e => { e.stopPropagation(); handleSkip(-10); }}
             className="p-2 text-gray-600 disabled:opacity-50" disabled={!!error}><Rewind className="w-5 h-5" /></button>
           <button onClick={e => { e.stopPropagation(); togglePlayPause(); }}
-            className="p-2 bg-[#00665C] text-white rounded-full disabled:opacity-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="p-2 bg-[#0E4D3F] text-white rounded-full disabled:opacity-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
             disabled={isLoading || !!error}>
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
           </button>
         </div>
-        <div className="absolute bottom-0 left-0 h-0.5 bg-[#00665C]" style={{ width: `${progressPercent}%` }} />
+        <div className="absolute bottom-0 left-0 h-0.5 bg-[#0E4D3F]" style={{ width: `${progressPercent}%` }} />
       </div>
     );
   }
@@ -349,8 +349,8 @@ export function AudioPlayer({
               <div className="w-52 h-52 rounded-2xl overflow-hidden bg-gray-100 shadow-xl">
                 {thumbnailUrl
                   ? <img src={thumbnailUrl} alt={title} className="w-full h-full object-cover" />
-                  : <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#00665C]/10 to-[#F2B636]/10">
-                      <Play className="w-16 h-16 text-[#00665C]" /></div>}
+                  : <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0E4D3F]/10 to-[#C8922A]/10">
+                      <Play className="w-16 h-16 text-[#0E4D3F]" /></div>}
               </div>
             </div>
             <div className="px-6 pt-6 text-center">
@@ -364,7 +364,7 @@ export function AudioPlayer({
             )}
             <div className="px-6 pt-6">
               <div className="h-2 bg-gray-200 rounded-full cursor-pointer relative overflow-hidden" onClick={handleProgressClick}>
-                <div className="absolute top-0 left-0 h-full bg-[#00665C] rounded-full" style={{ width: `${progressPercent}%` }} />
+                <div className="absolute top-0 left-0 h-full bg-[#0E4D3F] rounded-full" style={{ width: `${progressPercent}%` }} />
               </div>
               <div className="flex justify-between text-xs font-mono text-gray-500 mt-2">
                 <span>{formatDuration(Math.floor(currentTime))}</span>
@@ -375,7 +375,7 @@ export function AudioPlayer({
               <button onClick={onPrevious} disabled={!onPrevious || !!error} className="p-2 text-gray-700 disabled:opacity-30"><PrevIcon /></button>
               <button onClick={() => handleSkip(-10)} disabled={!!error} className="p-3 text-gray-700 disabled:opacity-30"><Rewind className="w-8 h-8" /></button>
               <button onClick={togglePlayPause} disabled={isLoading || !!error}
-                className="p-5 bg-[#00665C] text-white rounded-full shadow-lg disabled:opacity-50 min-w-[64px] min-h-[64px] flex items-center justify-center">
+                className="p-5 bg-[#0E4D3F] text-white rounded-full shadow-lg disabled:opacity-50 min-w-[64px] min-h-[64px] flex items-center justify-center">
                 {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-1" />}
               </button>
               <button onClick={() => handleSkip(10)} disabled={!!error} className="p-3 text-gray-700 disabled:opacity-30"><FastForward className="w-8 h-8" /></button>
@@ -384,7 +384,7 @@ export function AudioPlayer({
             <div className="flex items-center justify-center gap-2 pt-6 px-6">
               {[1, 1.25, 1.5, 2].map(s => (
                 <button key={s} onClick={() => handleSpeedChange(s)}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-full border ${playbackSpeed === s ? 'bg-[#00665C] text-white border-[#00665C]' : 'bg-white text-gray-700 border-gray-200'}`}>
+                  className={`px-3 py-1.5 text-sm font-medium rounded-full border ${playbackSpeed === s ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]' : 'bg-white text-gray-700 border-gray-200'}`}>
                   {s}x</button>
               ))}
             </div>
@@ -413,7 +413,7 @@ export function AudioPlayer({
                 <button onClick={onQueueOpen} className="flex flex-col items-center gap-1 text-gray-600 relative">
                   <ListMusic className="w-6 h-6" />
                   {queueCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#F2B636] text-gray-900 rounded-full text-[9px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#C8922A] text-gray-900 rounded-full text-[9px] font-bold flex items-center justify-center">
                       {queueCount}</span>
                   )}
                   <span className="text-xs">File</span>
@@ -456,7 +456,7 @@ export function AudioPlayer({
             onClick={handleProgressClick}
           >
             <div
-              style={{ height: '100%', background: '#F2B636', transition: 'width 0.3s linear', width: `${progressPercent}%` }}
+              style={{ height: '100%', background: '#C8922A', transition: 'width 0.3s linear', width: `${progressPercent}%` }}
             />
           </div>
 
@@ -469,7 +469,7 @@ export function AudioPlayer({
                 {thumbnailUrl
                   ? <img src={thumbnailUrl} alt={title} className="w-full h-full object-cover" />
                   : <div className="w-full h-full flex items-center justify-center">
-                      <Play className="w-6 h-6" style={{ color: '#F2B636' }} /></div>}
+                      <Play className="w-6 h-6" style={{ color: '#C8922A' }} /></div>}
               </div>
 
               {/* Title + speaker + inline progress */}
@@ -483,7 +483,7 @@ export function AudioPlayer({
                     style={{ background: 'rgba(255,255,255,0.12)' }}
                     onClick={handleProgressClick}
                   >
-                    <div style={{ height: '100%', width: `${progressPercent}%`, background: '#F2B636', borderRadius: '9999px', transition: 'width 0.3s linear' }} />
+                    <div style={{ height: '100%', width: `${progressPercent}%`, background: '#C8922A', borderRadius: '9999px', transition: 'width 0.3s linear' }} />
                   </div>
                   <span className="text-[11px] font-mono flex-shrink-0" style={{ color: '#6B7280' }}>
                     {formatDuration(Math.floor(currentTime))} / {formatDuration(Math.floor(duration))}
@@ -527,7 +527,7 @@ export function AudioPlayer({
                 </button>
                 <button onClick={togglePlayPause} disabled={isLoading || !!error}
                   className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-50 shadow-lg"
-                  style={{ background: '#F2B636', color: '#111827' }} title={isPlaying ? 'Pause' : 'Lecture'}>
+                  style={{ background: '#C8922A', color: '#111827' }} title={isPlaying ? 'Pause' : 'Lecture'}>
                   {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                 </button>
                 <button onClick={() => handleSkip(10)} disabled={!!error}
@@ -558,7 +558,7 @@ export function AudioPlayer({
                 <div className="relative">
                   <button onClick={() => setShowSleepMenu(s => !s)}
                     className="p-1.5 rounded-full flex items-center gap-0.5 transition-colors"
-                    style={{ color: (sleepEndAt !== null || sleepOnEnd) ? '#F2B636' : '#9CA3AF' }}
+                    style={{ color: (sleepEndAt !== null || sleepOnEnd) ? '#C8922A' : '#9CA3AF' }}
                     title="Minuterie d'arrêt">
                     <Timer className="w-4 h-4" />
                     {sleepCountdown && <span className="text-[10px] font-mono">{sleepCountdown}</span>}
@@ -573,7 +573,7 @@ export function AudioPlayer({
                       <ListMusic className="w-4 h-4" />
                       {queueCount > 0 && (
                         <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full text-[9px] font-bold flex items-center justify-center"
-                              style={{ background: '#F2B636', color: '#111827' }}>
+                              style={{ background: '#C8922A', color: '#111827' }}>
                           {queueCount}
                         </span>
                       )}

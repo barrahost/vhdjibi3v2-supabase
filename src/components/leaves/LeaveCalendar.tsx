@@ -117,7 +117,7 @@ export function LeaveCalendar({ requests, onApprove, onReject }: Props) {
               >
                 <div className={`text-right text-xs mb-1 px-1 ${
                   isToday
-                    ? 'font-bold text-[#00665C]'
+                    ? 'font-bold text-[#0E4D3F]'
                     : inMonth ? 'text-gray-700' : 'text-gray-300'
                 }`}>
                   {date.getDate()}

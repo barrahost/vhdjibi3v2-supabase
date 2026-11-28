@@ -252,7 +252,7 @@ export default function ShepherdReminders() {
                         }`}>
                           {daysWithoutInteraction} jours
                         </span>
-                        <button className="mt-2 flex items-center text-[#00665C] hover:text-[#00665C]/80">
+                        <button className="mt-2 flex items-center text-[#0E4D3F] hover:text-[#0E4D3F]/80">
                           <MessageCircle className="w-4 h-4 mr-1" />
                           <span className="text-sm">Contacter</span>
                         </button>

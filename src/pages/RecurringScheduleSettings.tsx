@@ -90,7 +90,7 @@ export default function RecurringScheduleSettings() {
     <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <CalendarRange className="w-6 h-6 text-[#00665C]" /> Programme récurrent
+          <CalendarRange className="w-6 h-6 text-[#0E4D3F]" /> Programme récurrent
         </h1>
         <p className="text-sm text-gray-500 mt-1">
           Les cultes listés ici sont créés automatiquement chaque semaine (le jour indiqué), pour que les responsables de département puissent y rattacher leur rapport sans attendre "Gestion des Cultes".
@@ -102,23 +102,23 @@ export default function RecurringScheduleSettings() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Type de rencontre</label>
-            <input type="text" required value={meetingTypeName} onChange={(e) => setMeetingTypeName(e.target.value)} placeholder="ex: Rendez-Vous des Champions" className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+            <input type="text" required value={meetingTypeName} onChange={(e) => setMeetingTypeName(e.target.value)} placeholder="ex: Rendez-Vous des Champions" className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Jour de la semaine</label>
-            <select value={dayOfWeek} onChange={(e) => setDayOfWeek(Number(e.target.value) as DayOfWeek)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+            <select value={dayOfWeek} onChange={(e) => setDayOfWeek(Number(e.target.value) as DayOfWeek)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
               {DAY_OPTIONS.map((d) => <option key={d} value={d}>{DAY_OF_WEEK_LABELS[d]}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Heure de début (optionnel)</label>
-            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
             <p className="mt-1 text-xs text-gray-400">Utilisée pour les liens de réception d'âmes ADN (disponibles 30 min après ce début).</p>
           </div>
           {culteModule && (
             <div>
               <label htmlFor="schedule-end-time" className="block text-sm font-medium text-gray-700 mb-1">Heure de fin (optionnel)</label>
-              <input id="schedule-end-time" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              <input id="schedule-end-time" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
               <p className="mt-1 text-xs text-gray-400">Sert à proposer le « point entre les deux cultes » (de la fin du 1er culte au début du 2e).</p>
             </div>
           )}
@@ -139,7 +139,7 @@ export default function RecurringScheduleSettings() {
           </label>
         )}
         <div className="flex gap-3">
-          <button type="submit" disabled={isSubmitting} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50">
+          <button type="submit" disabled={isSubmitting} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50">
             <Plus className="w-4 h-4" /> {editingId ? 'Enregistrer' : 'Ajouter'}
           </button>
           {editingId && (
@@ -163,7 +163,7 @@ export default function RecurringScheduleSettings() {
                 <p className="text-sm text-gray-500">
                   {DAY_OF_WEEK_LABELS[item.dayOfWeek]}
                   {item.startTime && <span className="ml-1">· {culteModule ? formatRangeFr(toHHMM(item.startTime), toHHMM(item.endTime)) : item.startTime.slice(0, 5)}</span>}
-                  {culteModule && item.briefEnabled && <span className="ml-2 inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">Brief &amp; contrôle</span>}
+                  {culteModule && item.briefEnabled && <span className="ml-2 inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">Brief &amp; contrôle</span>}
                   {!item.isActive && <span className="ml-2 text-amber-600">(inactif)</span>}
                 </p>
               </div>

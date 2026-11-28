@@ -9,8 +9,8 @@ import {
   AcademieReportData,
 } from '../types/culteReport.types';
 
-const GREEN = [0, 102, 92] as [number, number, number]; // #00665C
-const GOLD = [242, 182, 54] as [number, number, number]; // #F2B636
+const GREEN = [0, 102, 92] as [number, number, number]; // #0E4D3F
+const GOLD = [242, 182, 54] as [number, number, number]; // #C8922A
 const DARK = [31, 41, 55] as [number, number, number];
 const GRAY = [107, 114, 128] as [number, number, number];
 const LGRAY = [243, 244, 246] as [number, number, number];

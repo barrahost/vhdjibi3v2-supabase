@@ -54,7 +54,7 @@ export function EditSoulTabs({ data, onChange, isShepherd, currentShepherdId, so
             onClick={(e) => handleTabChange('general', e)}
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'general'
-                ? 'border-[#00665C] text-[#00665C]'
+                ? 'border-[#0E4D3F] text-[#0E4D3F]'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
@@ -65,7 +65,7 @@ export function EditSoulTabs({ data, onChange, isShepherd, currentShepherdId, so
             onClick={(e) => handleTabChange('spiritual', e)}
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'spiritual'
-                ? 'border-[#00665C] text-[#00665C]'
+                ? 'border-[#0E4D3F] text-[#0E4D3F]'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >

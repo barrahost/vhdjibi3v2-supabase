@@ -31,8 +31,8 @@ export function ChangelogModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
         <div className="prose prose-sm max-w-none">
           <div className="space-y-6">
-            <div className="bg-[#00665C]/5 p-4 rounded-lg border border-[#00665C]/10">
-              <h3 className="text-lg font-semibold text-[#00665C] mb-2">Dernières mises à jour</h3>
+            <div className="bg-[#0E4D3F]/5 p-4 rounded-lg border border-[#0E4D3F]/10">
+              <h3 className="text-lg font-semibold text-[#0E4D3F] mb-2">Dernières mises à jour</h3>
               <p className="text-sm font-medium">Version 1.7.17</p>
               <ul className="mt-2 space-y-1 text-sm">
                 <li>Ajout de filtres de statut pour la gestion des âmes (Actives/Inactives/Toutes)</li>

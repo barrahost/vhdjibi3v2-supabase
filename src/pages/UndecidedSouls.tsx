@@ -96,7 +96,7 @@ export default function UndecidedSouls({ embedded = false }: UndecidedSoulsProps
               e.stopPropagation();
               setMessagingSoul(soul);
             }}
-            className="p-1 text-[#00665C] hover:bg-[#00665C]/10 rounded"
+            className="p-1 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded"
             title="Envoyer un message"
           >
             <MessageCircle className="w-4 h-4" />
@@ -248,7 +248,7 @@ export default function UndecidedSouls({ embedded = false }: UndecidedSoulsProps
           resetButton={
             <button
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[#00665C] bg-white border border-[#00665C] rounded-lg hover:bg-[#00665C] hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-lg hover:bg-[#0E4D3F] hover:text-white transition-colors"
             >
               <RotateCcw className="h-4 w-4" />
               Réinitialiser les filtres
@@ -267,7 +267,7 @@ export default function UndecidedSouls({ embedded = false }: UndecidedSoulsProps
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               >
                 <option value="active">Actives uniquement</option>
                 <option value="inactive">Inactives uniquement</option>
@@ -279,7 +279,7 @@ export default function UndecidedSouls({ embedded = false }: UndecidedSoulsProps
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'recent' | 'name')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               >
                 <option value="recent">Plus récentes d'abord</option>
                 <option value="name">Nom (A → Z)</option>
@@ -295,7 +295,7 @@ export default function UndecidedSouls({ embedded = false }: UndecidedSoulsProps
                 placeholder="Rechercher une âme indécise par nom, téléphone ou lieu d'habitation..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
             <p className="mt-1 text-sm text-gray-500">
@@ -327,7 +327,7 @@ export default function UndecidedSouls({ embedded = false }: UndecidedSoulsProps
               </div>
               <button
                 onClick={e => { e.stopPropagation(); setMessagingSoul(soul); }}
-                className="flex-shrink-0 p-1.5 text-[#00665C] hover:bg-[#00665C]/10 rounded"
+                className="flex-shrink-0 p-1.5 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded"
               >
                 <MessageCircle className="w-4 h-4" />
               </button>

@@ -72,7 +72,7 @@ export default function CulteReportForm() {
   return (
     <div className="space-y-4 sm:space-y-6 max-w-3xl">
       <div className="flex items-center gap-2">
-        <FileText className="w-6 h-6 text-[#00665C]" />
+        <FileText className="w-6 h-6 text-[#0E4D3F]" />
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900">
           Rapport de culte{selectedDept ? ` — ${selectedDept.name}` : ''}
         </h1>
@@ -89,7 +89,7 @@ export default function CulteReportForm() {
                 key={d.id}
                 onClick={() => setSelectedDeptId(d.id)}
                 className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                  selectedDeptId === d.id ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  selectedDeptId === d.id ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
                 {d.name}

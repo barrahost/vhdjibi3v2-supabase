@@ -134,7 +134,7 @@ export default function PendingActionsWidget(props: Props) {
   return (
     <div className="bg-white border rounded-lg overflow-hidden">
       <div className="px-4 py-3 border-b bg-gray-50 flex items-center gap-2">
-        <ListTodo className="w-4 h-4 text-[#00665C]" />
+        <ListTodo className="w-4 h-4 text-[#0E4D3F]" />
         <h2 className="font-semibold text-gray-900">Actions en attente</h2>
       </div>
 
@@ -158,7 +158,7 @@ export default function PendingActionsWidget(props: Props) {
                 <button
                   type="button"
                   onClick={a.onClick}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#00665C] hover:bg-[#00665C]/10 border border-[#00665C] rounded"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0E4D3F] hover:bg-[#0E4D3F]/10 border border-[#0E4D3F] rounded"
                 >
                   {a.ctaLabel || 'Voir'}
                   <ArrowRight className="w-3 h-3" />

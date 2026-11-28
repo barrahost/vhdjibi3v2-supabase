@@ -41,14 +41,14 @@ export function CollapsibleFilters({
           <SlidersHorizontal className="w-4 h-4 text-gray-500" />
           <span className="text-base font-medium text-gray-900">Filtres</span>
           {activeCount > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#00665C] rounded-full">
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#0E4D3F] rounded-full">
               {activeCount}
             </span>
           )}
         </div>
         <div className="flex items-center gap-3">
           {!isOpen && activeCount > 0 && (
-            <span className="text-xs text-[#00665C] font-medium hidden sm:block">
+            <span className="text-xs text-[#0E4D3F] font-medium hidden sm:block">
               {activeCount} filtre{activeCount > 1 ? 's' : ''} actif{activeCount > 1 ? 's' : ''}
             </span>
           )}

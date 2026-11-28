@@ -96,7 +96,7 @@ export default function SMSTemplateList() {
           <p className="font-semibold text-gray-900 break-words">{template.title}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {template.category && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
                 {template.category}
               </span>
             )}
@@ -123,7 +123,7 @@ export default function SMSTemplateList() {
           placeholder="Rechercher un modèle..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 

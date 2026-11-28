@@ -201,7 +201,7 @@ export default function ImportToSoulModal({ soul, isOpen, onClose, onImported, e
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}
               disabled={loadingTemplates}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionner un modèle</option>
               {templates.map((t) => (
@@ -218,13 +218,13 @@ export default function ImportToSoulModal({ soul, isOpen, onClose, onImported, e
               <label className="block text-sm font-medium text-gray-700 mb-1">Nom et Prénoms *</label>
               <input type="text" required value={data.fullName}
                 onChange={(e) => setData({ ...data, fullName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Surnom</label>
               <input type="text" value={data.nickname}
                 onChange={(e) => setData({ ...data, nickname: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
             </div>
           </div>
 
@@ -237,7 +237,7 @@ export default function ImportToSoulModal({ soul, isOpen, onClose, onImported, e
               <label className="block text-sm font-medium text-gray-700 mb-1">Lieu d'habitation *</label>
               <input type="text" required value={data.location}
                 onChange={(e) => setData({ ...data, location: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
             </div>
           </div>
 
@@ -246,14 +246,14 @@ export default function ImportToSoulModal({ soul, isOpen, onClose, onImported, e
               <label className="block text-sm font-medium text-gray-700 mb-1">Date de 1ʳᵉ visite *</label>
               <input type="date" required value={data.firstVisitDate}
                 onChange={(e) => setData({ ...data, firstVisitDate: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Famille de service</label>
               <select
                 value={data.serviceFamilyId || ''}
                 onChange={(e) => setData({ ...data, serviceFamilyId: e.target.value || undefined })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               >
                 <option value="">Non assignée</option>
                 {families.map((f) => (
@@ -282,13 +282,13 @@ export default function ImportToSoulModal({ soul, isOpen, onClose, onImported, e
                 const value = data[key];
                 return (
                   <div key={key} className="flex items-center gap-2.5 px-3 py-2 rounded-md border border-gray-300 bg-white">
-                    <Icon className={`w-4 h-4 flex-shrink-0 ${value ? 'text-[#00665C]' : 'text-gray-300'}`} />
+                    <Icon className={`w-4 h-4 flex-shrink-0 ${value ? 'text-[#0E4D3F]' : 'text-gray-300'}`} />
                     <span className="text-sm text-gray-700 flex-1">{label}</span>
                     <div className="flex rounded-md border border-gray-200 overflow-hidden flex-shrink-0">
                       <button
                         type="button"
                         onClick={() => setData({ ...data, [key]: true })}
-                        className={`px-3 py-1 text-xs font-semibold transition-colors ${value === true ? 'bg-[#00665C] text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                        className={`px-3 py-1 text-xs font-semibold transition-colors ${value === true ? 'bg-[#0E4D3F] text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
                       >
                         Oui
                       </button>
@@ -321,7 +321,7 @@ export default function ImportToSoulModal({ soul, isOpen, onClose, onImported, e
               Annuler
             </button>
             <button type="submit" disabled={submitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-60">
+              className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-60">
               {submitting ? 'Réception en cours...' : "Recevoir dans l'église"}
             </button>
           </div>

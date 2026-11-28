@@ -136,8 +136,8 @@ export default function TestimonyForm() {
 
   if (churchLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#00665C] animate-spin" aria-label="Chargement" />
+      <div className="min-h-screen bg-laine flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-[#0E4D3F] animate-spin" aria-label="Chargement" />
       </div>
     );
   }
@@ -154,8 +154,8 @@ export default function TestimonyForm() {
     return (
       <>
         {animations}
-        <div className="min-h-screen bg-gray-50 flex flex-col">
-          <div className="bg-[#00665C] text-white px-4 pt-10 pb-8 text-center tf-animate">
+        <div className="min-h-screen bg-laine flex flex-col">
+          <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-8 text-center tf-animate">
             <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-white/15 flex items-center justify-center">
               <Check className="w-8 h-8" strokeWidth={2.5} aria-hidden="true" />
             </div>
@@ -168,7 +168,7 @@ export default function TestimonyForm() {
             </p>
             <button
               onClick={handleReset}
-              className="w-full min-h-[44px] border-2 border-gray-200 text-gray-600 font-medium rounded-xl hover:border-[#00665C]/50 hover:text-[#00665C] transition-colors active:scale-[0.98] tf-animate"
+              className="w-full min-h-[44px] border-2 border-gray-200 text-gray-600 font-medium rounded-xl hover:border-[#0E4D3F]/50 hover:text-[#0E4D3F] transition-colors active:scale-[0.98] tf-animate"
               style={{ animationDelay: '140ms' }}
             >
               Partager un autre témoignage
@@ -180,7 +180,7 @@ export default function TestimonyForm() {
   }
 
   const banner = (
-    <div className="bg-[#00665C] text-white px-4 pt-10 pb-8">
+    <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-8">
       <div className="max-w-md mx-auto text-center">
         <p className="text-xs text-amber-300 mb-1 uppercase tracking-widest font-semibold">
           Vases d'Honneur — Assemblée Grâce Confondante (AGC)
@@ -208,7 +208,7 @@ export default function TestimonyForm() {
     return (
       <>
         {animations}
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-laine flex flex-col">
           {banner}
           <div className="flex-1 max-w-md mx-auto w-full px-4 py-6 space-y-4">
             <form
@@ -220,7 +220,7 @@ export default function TestimonyForm() {
               data-testid="identity-step"
             >
               <h2 className="text-base font-semibold text-gray-800 flex items-center gap-2">
-                <UserCircle2 className="w-5 h-5 text-[#00665C]" aria-hidden="true" />
+                <UserCircle2 className="w-5 h-5 text-[#0E4D3F]" aria-hidden="true" />
                 D'abord, qui es-tu ?
               </h2>
               <p className="text-xs text-gray-500 leading-relaxed">
@@ -234,14 +234,14 @@ export default function TestimonyForm() {
                 placeholder="Ton nom et prénoms"
                 autoComplete="name"
                 aria-label="Nom et prénoms"
-                className="w-full h-12 px-3 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                className="w-full h-12 px-3 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
               />
               <PhoneInput value={phone} onChange={setPhone} placeholder="Ton numéro de téléphone" />
               {phone.trim().length > 0 && phoneCheck && !phoneCheck.isValid && <p className="text-xs text-red-500">{phoneCheck.error}</p>}
               <button
                 type="submit"
                 disabled={!identityOk}
-                className="w-full h-12 bg-[#00665C] text-white font-semibold rounded-xl disabled:opacity-40 active:scale-[0.98] text-sm flex items-center justify-center gap-2"
+                className="w-full h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl disabled:opacity-40 active:scale-[0.98] text-sm flex items-center justify-center gap-2"
               >
                 Continuer <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -255,17 +255,17 @@ export default function TestimonyForm() {
   return (
     <>
       {animations}
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="min-h-screen bg-laine flex flex-col">
         {/* Bandeau (même que l'étape 1) */}
         {banner}
 
         <div className="flex-1 max-w-md mx-auto w-full px-4 py-6 space-y-5 pb-36">
           <div className="flex items-center gap-2 rounded-xl bg-white border px-3 py-2 text-sm tf-animate" data-testid="identity-summary">
-            <UserCircle2 className="w-4 h-4 text-[#00665C] flex-shrink-0" aria-hidden="true" />
+            <UserCircle2 className="w-4 h-4 text-[#0E4D3F] flex-shrink-0" aria-hidden="true" />
             <span className="flex-1 min-w-0 truncate text-gray-700">
               Tu témoignes en tant que <span className="font-semibold">{fullName.trim()}</span>
             </span>
-            <button type="button" onClick={() => setPageState('identify')} className="text-xs font-medium text-[#00665C] hover:underline flex-shrink-0">
+            <button type="button" onClick={() => setPageState('identify')} className="text-xs font-medium text-[#0E4D3F] hover:underline flex-shrink-0">
               Modifier
             </button>
           </div>
@@ -286,11 +286,11 @@ export default function TestimonyForm() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setCategory(cat)}
-                    className={`flex flex-col items-center justify-center gap-1.5 text-center px-3 py-3.5 min-h-[84px] rounded-xl border-2 transition-all active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00665C]/40 ${
-                      selected ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                    className={`flex flex-col items-center justify-center gap-1.5 text-center px-3 py-3.5 min-h-[84px] rounded-xl border-2 transition-all active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E4D3F]/40 ${
+                      selected ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                     }`}
                   >
-                    <Icon className={`w-5 h-5 ${selected ? 'text-[#00665C]' : 'text-gray-400'}`} aria-hidden="true" />
+                    <Icon className={`w-5 h-5 ${selected ? 'text-[#0E4D3F]' : 'text-gray-400'}`} aria-hidden="true" />
                     <span className={`text-xs leading-tight font-medium ${selected ? 'font-semibold' : ''}`}>{cat}</span>
                   </button>
                 );
@@ -302,7 +302,7 @@ export default function TestimonyForm() {
           <div className="bg-white rounded-2xl shadow-sm p-4 space-y-3 tf-animate" style={{ animationDelay: '60ms' }}>
             <div>
               <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-1.5">
-                <Mic className="w-4 h-4 text-[#00665C]" aria-hidden="true" />
+                <Mic className="w-4 h-4 text-[#0E4D3F]" aria-hidden="true" />
                 Raconte-le en audio
               </h2>
               <p className="text-xs text-gray-400 mt-0.5">
@@ -329,7 +329,7 @@ export default function TestimonyForm() {
               onChange={(e) => setContent(e.target.value.slice(0, TESTIMONY_CONTENT_MAX))}
               rows={6}
               placeholder="Raconte ce que le Seigneur a fait..."
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] resize-none"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] resize-none"
             />
           </div>
 
@@ -340,11 +340,11 @@ export default function TestimonyForm() {
                 type="checkbox"
                 checked={publicAnonymous}
                 onChange={(e) => setPublicAnonymous(e.target.checked)}
-                className="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]/40"
+                className="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]/40"
               />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-gray-700">
-                  <EyeOff className="w-4 h-4 text-[#00665C]" aria-hidden="true" />
+                  <EyeOff className="w-4 h-4 text-[#0E4D3F]" aria-hidden="true" />
                   Je souhaite que mon témoignage reste anonyme
                 </span>
                 <span className="block text-xs text-gray-400 mt-0.5 leading-relaxed">
@@ -361,11 +361,11 @@ export default function TestimonyForm() {
                 type="checkbox"
                 checked={shareConsent}
                 onChange={(e) => setShareConsent(e.target.checked)}
-                className="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]/40"
+                className="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]/40"
               />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-gray-700">
-                  <Megaphone className="w-4 h-4 text-[#00665C]" aria-hidden="true" />
+                  <Megaphone className="w-4 h-4 text-[#0E4D3F]" aria-hidden="true" />
                   J'accepte que mon témoignage soit partagé
                 </span>
                 <span className="block text-xs text-gray-400 mt-0.5 leading-relaxed">
@@ -387,14 +387,14 @@ export default function TestimonyForm() {
             )}
             {pageState === 'submitting' && audio && (
               <div className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden" aria-hidden="true">
-                <div className="h-full bg-[#00665C] transition-all" style={{ width: `${Math.max(3, progress)}%` }} />
+                <div className="h-full bg-[#0E4D3F] transition-all" style={{ width: `${Math.max(3, progress)}%` }} />
               </div>
             )}
             {missing && <p className="text-xs text-gray-400 text-center">{missing}</p>}
             <button
               onClick={() => setReviewing(true)}
               disabled={!canSubmit || pageState === 'submitting'}
-              className="w-full h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-40 transition-all active:scale-[0.98] text-sm flex items-center justify-center gap-2"
+              className="w-full h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-40 transition-all active:scale-[0.98] text-sm flex items-center justify-center gap-2"
             >
               {pageState === 'submitting' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               {pageState === 'submitting'
@@ -454,7 +454,7 @@ export default function TestimonyForm() {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="min-h-[48px] rounded-xl bg-[#00665C] text-white text-sm font-semibold"
+                  className="min-h-[48px] rounded-xl bg-[#0E4D3F] text-white text-sm font-semibold"
                 >
                   Confirmer l'envoi
                 </button>

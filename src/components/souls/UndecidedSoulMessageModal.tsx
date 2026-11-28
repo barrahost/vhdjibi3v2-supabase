@@ -165,7 +165,7 @@ export default function UndecidedSoulMessageModal({
           <select
             value={template}
             onChange={(e) => handleTemplateChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="">Sélectionnez un modèle</option>
             {templates.map(template => (
@@ -184,7 +184,7 @@ export default function UndecidedSoulMessageModal({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             placeholder="Votre message..."
           />
           <p className="mt-1 text-sm text-gray-500">
@@ -219,7 +219,7 @@ export default function UndecidedSoulMessageModal({
           <button
             type="submit"
             disabled={isSending || !message.trim() || previewCharCount > SMS_HARD_LIMIT}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             {isSending ? 'Envoi...' : 'Envoyer'}
           </button>

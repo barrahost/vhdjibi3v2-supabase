@@ -6,16 +6,16 @@ import type { ChecklistProgress } from '../../types/culteBrief.types';
 /** Apparence d'un champ, sans largeur : à utiliser dans une ligne flex avec sa propre largeur
  * (un `w-full` en plus d'un `w-28` l'emporterait et ferait déborder la ligne sur mobile). */
 export const inputBaseCls =
-  'px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-[#00665C] focus:border-[#00665C] disabled:bg-gray-50 disabled:text-gray-500';
+  'px-3 py-2 border border-[#D8D1C4] rounded-[10px] bg-white text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F] disabled:bg-gray-50 disabled:text-gray-500';
 export const inputCls = `w-full ${inputBaseCls}`;
 export const labelCls = 'block text-sm font-medium text-gray-700 mb-1';
 export const primaryBtn =
-  'inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold text-white bg-[#0E4D3F] hover:bg-[#0A3A30] rounded-xl disabled:opacity-50';
 export const secondaryBtn =
-  'inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold text-[#0E4D3F] bg-white border-[1.5px] border-[#0E4D3F] hover:bg-[#E3EEE9] rounded-xl disabled:opacity-50';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`bg-white rounded-xl border border-gray-200 shadow-sm ${className}`}>{children}</section>;
+  return <section className={`bg-white rounded-2xl border border-[#E7E1D6] shadow-sm ${className}`}>{children}</section>;
 }
 
 export function CardHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
@@ -33,12 +33,13 @@ export function CardHeader({ title, subtitle, action }: { title: ReactNode; subt
 type Tone = 'gray' | 'green' | 'red' | 'amber' | 'blue' | 'brand';
 
 const TONES: Record<Tone, string> = {
-  gray: 'bg-gray-100 text-gray-600',
-  green: 'bg-green-100 text-green-700',
-  red: 'bg-red-100 text-red-700',
-  amber: 'bg-amber-100 text-amber-700',
-  blue: 'bg-blue-100 text-blue-700',
-  brand: 'bg-[#00665C]/10 text-[#00665C]',
+  // Statuts de la charte : à faire, terminé/prêt, en retard, à arbitrer, en cours
+  gray: 'bg-[#F1EEE8] text-[#3F4744]',
+  green: 'bg-[#E3F3E9] text-[#1E6B3F]',
+  red: 'bg-[#FDE8E6] text-[#B42318]',
+  amber: 'bg-[#FBF1DC] text-[#8A5A0B]',
+  blue: 'bg-[#E6EEF9] text-[#1F5FAD]',
+  brand: 'bg-[#E3EEE9] text-[#0E4D3F]',
 };
 
 export function Pill({ tone = 'gray', children, title }: { tone?: Tone; children: ReactNode; title?: string }) {

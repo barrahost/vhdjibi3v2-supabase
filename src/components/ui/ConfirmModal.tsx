@@ -27,7 +27,7 @@ export function ConfirmModal({
   const confirmColors = {
     danger:  'bg-red-600 hover:bg-red-700 text-white',
     warning: 'bg-yellow-500 hover:bg-yellow-600 text-white',
-    default: 'bg-[#00665C] hover:bg-[#004d45] text-white',
+    default: 'bg-[#0E4D3F] hover:bg-[#0A3A30] text-white',
   };
 
   const modal = (

@@ -89,7 +89,7 @@ export default function ShepherdFamilyManagement() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Users className="w-6 h-6 text-[#00665C]" /> Bergers &amp; Familles
+          <Users className="w-6 h-6 text-[#0E4D3F]" /> Bergers &amp; Familles
         </h1>
         <p className="text-sm text-gray-400">{shepherds.length} berger{shepherds.length !== 1 ? 's' : ''}</p>
       </div>
@@ -109,7 +109,7 @@ export default function ShepherdFamilyManagement() {
           placeholder="Rechercher un berger..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -130,7 +130,7 @@ export default function ShepherdFamilyManagement() {
                   value={familyByShepherd[s.id] || ''}
                   onChange={(e) => handleAssign(s.id, e.target.value)}
                   disabled={savingId === s.id}
-                  className="flex-shrink-0 w-48 px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-[#00665C] focus:border-[#00665C] disabled:opacity-50"
+                  className="flex-shrink-0 w-48 px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F] disabled:opacity-50"
                 >
                   <option value="">Aucune famille</option>
                   {families.map(f => (

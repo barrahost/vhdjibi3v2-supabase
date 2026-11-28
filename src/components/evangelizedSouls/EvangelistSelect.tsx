@@ -61,7 +61,7 @@ export default function EvangelistSelect({ value, onChange, disabled = false }: 
       value={value || ''}
       onChange={handleChange}
       disabled={disabled}
-      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+      className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
     >
       <option value="">Non assigné(e)</option>
       <Options />

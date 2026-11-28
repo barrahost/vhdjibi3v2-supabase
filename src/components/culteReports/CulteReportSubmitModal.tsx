@@ -35,7 +35,7 @@ function todayISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]';
+const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
 const labelCls = 'block text-sm font-medium text-gray-700 mb-1';
 
 type StepKey = 'event' | 'data-before' | 'data-during' | 'data-after' | 'data' | 'notes';
@@ -340,12 +340,12 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           <div key={s.key} className="flex items-center flex-1 last:flex-none">
             <div
               className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold flex-shrink-0 ${
-                i < stepIndex ? 'bg-[#00665C] text-white' : i === stepIndex ? 'bg-[#00665C]/15 text-[#00665C] border-2 border-[#00665C]' : 'bg-gray-100 text-gray-400'
+                i < stepIndex ? 'bg-[#0E4D3F] text-white' : i === stepIndex ? 'bg-[#0E4D3F]/15 text-[#0E4D3F] border-2 border-[#0E4D3F]' : 'bg-gray-100 text-gray-400'
               }`}
             >
               {i < stepIndex ? <Check className="w-4 h-4" /> : i + 1}
             </div>
-            {i < steps.length - 1 && <div className={`flex-1 h-0.5 mx-1 ${i < stepIndex ? 'bg-[#00665C]' : 'bg-gray-100'}`} />}
+            {i < steps.length - 1 && <div className={`flex-1 h-0.5 mx-1 ${i < stepIndex ? 'bg-[#0E4D3F]' : 'bg-gray-100'}`} />}
           </div>
         ))}
       </div>
@@ -382,7 +382,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                   <button
                     type="button"
                     onClick={() => setShowCreateEvent(true)}
-                    className="text-xs font-medium text-[#00665C] hover:underline"
+                    className="text-xs font-medium text-[#0E4D3F] hover:underline"
                   >
                     + Créer ce culte (s'il n'apparaît pas dans la liste)
                   </button>
@@ -390,7 +390,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                     <button
                       type="button"
                       onClick={openEditEvent}
-                      className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#00665C]"
+                      className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#0E4D3F]"
                     >
                       <Pencil className="w-3 h-3" /> Corriger la date ou le nom de ce culte
                     </button>
@@ -455,7 +455,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                       type="button"
                       onClick={handleCreateEvent}
                       disabled={isCreatingEvent}
-                      className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+                      className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
                     >
                       {isCreatingEvent ? 'Création...' : 'Créer et sélectionner'}
                     </button>
@@ -516,7 +516,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                       type="button"
                       onClick={handleSaveEditEvent}
                       disabled={isSavingEdit}
-                      className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+                      className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
                     >
                       {isSavingEdit ? 'Enregistrement...' : 'Enregistrer la correction'}
                     </button>
@@ -601,7 +601,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg disabled:opacity-50"
           >
             {isSubmitting ? 'Enregistrement...' : savedReport ? 'Réessayer la fiche de débrief' : 'Enregistrer le rapport'}
           </button>
@@ -609,7 +609,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           <button
             type="button"
             onClick={goNext}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
           >
             Suivant
           </button>

@@ -43,7 +43,7 @@ const VIEWS: Record<string, Pick<BaptismFilters, 'baptism' | 'bornAgain'>> = {
 };
 
 const TONES = {
-  teal: 'text-[#00665C] bg-[#00665C]/10',
+  teal: 'text-[#0E4D3F] bg-[#0E4D3F]/10',
   rose: 'text-rose-600 bg-rose-50',
   blue: 'text-blue-600 bg-blue-50',
   amber: 'text-amber-600 bg-amber-50',
@@ -68,8 +68,8 @@ function Kpi({ label, value, hint, icon: Icon, tone, active, onClick }: KpiProps
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`snap-start flex-shrink-0 w-[9.25rem] xl:w-auto text-left bg-white p-3 rounded-2xl border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#00665C]/40 ${
-        active ? 'border-[#00665C] ring-2 ring-[#00665C]' : 'border-gray-100 hover:shadow-md'
+      className={`snap-start flex-shrink-0 w-[9.25rem] xl:w-auto text-left bg-white p-3 rounded-2xl border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/40 ${
+        active ? 'border-[#0E4D3F] ring-2 ring-[#0E4D3F]' : 'border-gray-100 hover:shadow-md'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -98,7 +98,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             className={`flex-1 px-2 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors ${
-              value === option.value ? 'bg-white text-[#00665C] shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              value === option.value ? 'bg-white text-[#0E4D3F] shadow-sm' : 'text-gray-500 hover:text-gray-700'
             }`}
           >
             {option.label}
@@ -138,7 +138,7 @@ function ContactButtons({ phone, name, large = false }: { phone: string; name: s
           href={tel}
           aria-label={`Appeler ${name}`}
           title="Appeler"
-          className={`inline-flex items-center justify-center ${size} text-[#00665C] border border-[#00665C]/40 rounded-lg hover:bg-[#00665C]/10 transition-colors`}
+          className={`inline-flex items-center justify-center ${size} text-[#0E4D3F] border border-[#0E4D3F]/40 rounded-lg hover:bg-[#0E4D3F]/10 transition-colors`}
         >
           <Phone className={icon} />
         </a>
@@ -169,7 +169,7 @@ function Badges({ row }: { row: BaptismRow }) {
   );
 }
 
-const SELECT_CLS = 'w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:ring-[#00665C] focus:border-[#00665C]';
+const SELECT_CLS = 'w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
 
 function BaptismFollowUpContent() {
   const [searchParams] = useSearchParams();
@@ -319,7 +319,7 @@ function BaptismFollowUpContent() {
             placeholder="Nom, téléphone, lieu ou berger…"
             value={filters.search}
             onChange={(e) => patch({ search: e.target.value })}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -333,14 +333,14 @@ function BaptismFollowUpContent() {
             type="button"
             onClick={() => setShowMore((v) => !v)}
             aria-expanded={showMore}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#00665C] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E4D3F] hover:underline"
           >
             <SlidersHorizontal className="w-4 h-4" />
             Plus de filtres
-            {moreCount > 0 && <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#00665C] rounded-full">{moreCount}</span>}
+            {moreCount > 0 && <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#0E4D3F] rounded-full">{moreCount}</span>}
           </button>
           {filtersActive && (
-            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#00665C]">
+            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#0E4D3F]">
               <RotateCcw className="w-4 h-4" />
               Réinitialiser
             </button>
@@ -393,13 +393,13 @@ function BaptismFollowUpContent() {
       {failed && !loading && rows.length === 0 ? (
         <div className="text-center py-8 bg-white rounded-lg border">
           <p className="text-gray-600">Les âmes n’ont pas pu être chargées.</p>
-          <button type="button" onClick={() => load()} className="mt-3 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md">
+          <button type="button" onClick={() => load()} className="mt-3 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md">
             Réessayer
           </button>
         </div>
       ) : loading ? (
         <div className="flex items-center justify-center min-h-[200px] bg-white rounded-lg border">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#00665C]" />
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#0E4D3F]" />
         </div>
       ) : visible.length === 0 ? (
         <div className="text-center py-8 bg-white rounded-lg border">
@@ -468,7 +468,7 @@ function BaptismFollowUpContent() {
                     <tr key={row.id} onClick={() => open(row)} className="cursor-pointer hover:bg-gray-50">
                       <td className="px-3 py-2.5">
                         <div>
-                          <button type="button" onClick={() => open(row)} className="text-left font-medium text-gray-900 hover:text-[#00665C]">
+                          <button type="button" onClick={() => open(row)} className="text-left font-medium text-gray-900 hover:text-[#0E4D3F]">
                             {row.fullName}
                           </button>
                           {row.nickname && <span className="ml-2 text-gray-500">({row.nickname})</span>}
@@ -546,7 +546,7 @@ export default function BaptismFollowUp() {
   if (access.loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#00665C]" />
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#0E4D3F]" />
       </div>
     );
   }
@@ -554,7 +554,7 @@ export default function BaptismFollowUp() {
     return (
       <div className="text-center py-12 bg-white rounded-lg border">
         <p className="text-gray-600">Impossible de vérifier votre accès pour le moment.</p>
-        <button type="button" onClick={access.retry} className="mt-3 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md">
+        <button type="button" onClick={access.retry} className="mt-3 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md">
           Réessayer
         </button>
       </div>

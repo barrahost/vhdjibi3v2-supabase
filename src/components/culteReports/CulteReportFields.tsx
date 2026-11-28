@@ -10,7 +10,7 @@ interface CulteReportFieldsProps {
   sonoSection?: 'before' | 'during' | 'after';
 }
 
-const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]';
+const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
 const labelCls = 'block text-sm font-medium text-gray-700 mb-1';
 
 /** Selects the field's current content on focus so typing immediately replaces the default "0" instead of appending to it. */

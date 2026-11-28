@@ -166,7 +166,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
           placeholder="ex: Jean Kouassi"
           value={formData.fullName}
           onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -179,7 +179,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
           placeholder="ex: Jean"
           value={formData.nickname}
           onChange={(e) => setFormData(prev => ({ ...prev, nickname: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -209,7 +209,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
           placeholder="ex: jean.kouassi@example.com"
           value={formData.email}
           onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -238,7 +238,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
                         : prev.departmentIds.filter(id => id !== dept.id),
                     }));
                   }}
-                  className="h-4 w-4 text-[#00665C] focus:ring-[#00665C] border-gray-300 rounded"
+                  className="h-4 w-4 text-[#0E4D3F] focus:ring-[#0E4D3F] border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">{dept.name}</span>
               </label>
@@ -257,7 +257,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
           <select
             value={formData.familyId}
             onChange={(e) => setFormData(prev => ({ ...prev, familyId: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="">-- Aucune --</option>
             {families.map(f => (
@@ -273,7 +273,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
           id="isHead"
           checked={formData.isHead}
           onChange={(e) => setFormData(prev => ({ ...prev, isHead: e.target.checked }))}
-          className="h-4 w-4 text-[#00665C] focus:ring-[#00665C] border-gray-300 rounded"
+          className="h-4 w-4 text-[#0E4D3F] focus:ring-[#0E4D3F] border-gray-300 rounded"
         />
         <label htmlFor="isHead" className="ml-2 block text-sm text-gray-900">
           Responsable de département
@@ -294,7 +294,7 @@ export default function ServantForm({ onSuccess }: { onSuccess?: () => void }) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] disabled:opacity-50"
+        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] disabled:opacity-50"
       >
         {isSubmitting ? 'Ajout en cours...' : 'Ajouter le B.O.S.S'}
       </button>

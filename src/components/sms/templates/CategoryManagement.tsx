@@ -120,13 +120,13 @@ export function CategoryManagement() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-[#00665C]">
+        <h2 className="text-lg font-semibold text-[#0E4D3F]">
           Catégories de modèles
         </h2>
         {!showAddForm && (
           <button
             onClick={() => setShowAddForm(true)}
-            className="flex items-center px-3 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+            className="flex items-center px-3 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Ajouter une catégorie
@@ -145,12 +145,12 @@ export function CategoryManagement() {
                   value={formData.name}
                   onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="Nom de la catégorie"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 />
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))}
-                  className="w-32 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-32 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -158,7 +158,7 @@ export function CategoryManagement() {
                 <div className="flex space-x-2">
                   <button
                     type="submit"
-                    className="p-2 text-[#00665C] hover:bg-[#00665C]/10 rounded-md"
+                    className="p-2 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-md"
                     title="Enregistrer"
                   >
                     <Check className="w-5 h-5" />
@@ -177,7 +177,7 @@ export function CategoryManagement() {
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Description de la catégorie (optionnel)"
-                className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 rows={2}
               />
             </form>
@@ -198,12 +198,12 @@ export function CategoryManagement() {
                         value={formData.name}
                         onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                         placeholder="Nom de la catégorie"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                       />
                       <select
                         value={formData.status}
                         onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))}
-                        className="w-32 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                        className="w-32 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                       >
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
@@ -211,7 +211,7 @@ export function CategoryManagement() {
                       <div className="flex space-x-2">
                         <button
                           type="submit"
-                          className="p-2 text-[#00665C] hover:bg-[#00665C]/10 rounded-md"
+                          className="p-2 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-md"
                           title="Enregistrer"
                         >
                           <Check className="w-5 h-5" />
@@ -230,7 +230,7 @@ export function CategoryManagement() {
                       value={formData.description}
                       onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                       placeholder="Description de la catégorie (optionnel)"
-                      className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                      className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                       rows={2}
                     />
                   </form>

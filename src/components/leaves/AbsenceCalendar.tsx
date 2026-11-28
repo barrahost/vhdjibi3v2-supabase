@@ -113,7 +113,7 @@ export function AbsenceCalendar({ requests, onApprove, onReject }: Props) {
               >
                 <div className={`text-right text-xs mb-1 px-1 ${
                   isToday
-                    ? 'font-bold text-[#00665C]'
+                    ? 'font-bold text-[#0E4D3F]'
                     : inMonth ? 'text-gray-700' : 'text-gray-300'
                 }`}>
                   {date.getDate()}
@@ -182,7 +182,7 @@ export function AbsenceCalendar({ requests, onApprove, onReject }: Props) {
               </p>
               <p className="text-xs">
                 <span className="text-gray-400">Motif : </span>
-                <span className="font-medium text-[#00665C]">{selected.reason}</span>
+                <span className="font-medium text-[#0E4D3F]">{selected.reason}</span>
               </p>
             </div>
             <div className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex ${

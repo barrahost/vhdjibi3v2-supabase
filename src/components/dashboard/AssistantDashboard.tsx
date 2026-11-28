@@ -113,7 +113,7 @@ export function AssistantDashboard() {
           {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
         </p>
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5 flex items-center gap-2">
-          <Eye className="w-6 h-6 text-[#00665C]" /> Mes départements supervisés
+          <Eye className="w-6 h-6 text-[#0E4D3F]" /> Mes départements supervisés
         </h1>
       </div>
 
@@ -171,7 +171,7 @@ export function AssistantDashboard() {
               {dept.reportType && (
                 <button
                   onClick={() => navigate(`/rapports/${dept.reportType}`)}
-                  className="mt-2.5 text-xs text-[#00665C] hover:underline flex items-center"
+                  className="mt-2.5 text-xs text-[#0E4D3F] hover:underline flex items-center"
                 >
                   Voir les rapports <ChevronRight className="w-3 h-3" />
                 </button>
@@ -184,7 +184,7 @@ export function AssistantDashboard() {
       {totalNeeds > 0 && (
         <button
           onClick={() => navigate(needsPath)}
-          className="w-full py-3 bg-[#00665C] text-white text-sm font-medium rounded-xl hover:bg-[#00665C]/90 transition-colors"
+          className="w-full py-3 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/90 transition-colors"
         >
           Traiter les {totalNeeds} {needLabel}{totalNeeds > 1 ? 's' : ''} en attente
         </button>

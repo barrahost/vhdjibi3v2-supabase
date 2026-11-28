@@ -115,9 +115,9 @@ export function DateRangePicker({ value, onChange, label }: DateRangePickerProps
     <div>
       {label && (
         <div className="flex items-center gap-2 mb-2">
-          <Calendar className="w-4 h-4 text-[#00665C]" />
+          <Calendar className="w-4 h-4 text-[#0E4D3F]" />
           <span className="text-sm font-medium text-gray-700">{label}</span>
-          <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+          <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
             {activeLabel}
           </span>
         </div>
@@ -131,8 +131,8 @@ export function DateRangePicker({ value, onChange, label }: DateRangePickerProps
             onClick={() => handlePreset(preset)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               activeKey === preset.key
-                ? 'bg-[#00665C] text-white border-[#00665C]'
-                : 'bg-white text-gray-600 border-gray-300 hover:border-[#00665C] hover:text-[#00665C]'
+                ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]'
+                : 'bg-white text-gray-600 border-gray-300 hover:border-[#0E4D3F] hover:text-[#0E4D3F]'
             }`}
           >
             {preset.label}
@@ -143,8 +143,8 @@ export function DateRangePicker({ value, onChange, label }: DateRangePickerProps
           onClick={handleCustom}
           className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
             activeKey === 'custom'
-              ? 'bg-[#00665C] text-white border-[#00665C]'
-              : 'bg-white text-gray-600 border-gray-300 hover:border-[#00665C] hover:text-[#00665C]'
+              ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]'
+              : 'bg-white text-gray-600 border-gray-300 hover:border-[#0E4D3F] hover:text-[#0E4D3F]'
           }`}
         >
           Personnalisé
@@ -159,7 +159,7 @@ export function DateRangePicker({ value, onChange, label }: DateRangePickerProps
               type="date"
               value={value.startDate}
               onChange={e => onChange({ ...value, startDate: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             />
           </div>
           <div>
@@ -168,7 +168,7 @@ export function DateRangePicker({ value, onChange, label }: DateRangePickerProps
               type="date"
               value={value.endDate}
               onChange={e => onChange({ ...value, endDate: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             />
           </div>
         </div>

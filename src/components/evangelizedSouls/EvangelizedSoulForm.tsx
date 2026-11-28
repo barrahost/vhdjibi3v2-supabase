@@ -124,14 +124,14 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
           <button
             type="button"
             onClick={() => setSuccess(null)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
           >
             <Plus className="w-4 h-4" /> Enregistrer une autre âme
           </button>
           <button
             type="button"
             onClick={() => navigate('/ames-evangelisees')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-[#00665C] bg-white border border-[#00665C] hover:bg-[#00665C]/10 rounded-md"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-md"
           >
             <List className="w-4 h-4" /> Voir la liste
           </button>
@@ -150,7 +150,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
             required
             value={data.fullName}
             onChange={(e) => setData({ ...data, fullName: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
         <div>
@@ -159,7 +159,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
             type="text"
             value={data.nickname}
             onChange={(e) => setData({ ...data, nickname: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
       </div>
@@ -184,7 +184,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
             required
             value={data.location}
             onChange={(e) => setData({ ...data, location: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
       </div>
@@ -197,7 +197,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
             required
             value={data.evangelizationDate}
             onChange={(e) => setData({ ...data, evangelizationDate: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
         <div>
@@ -207,7 +207,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
             value={data.evangelizationLocation}
             onChange={(e) => setData({ ...data, evangelizationLocation: e.target.value })}
             placeholder="Optionnel"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
       </div>
@@ -219,7 +219,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
           value={data.attendedCommunity}
           onChange={(e) => setData({ ...data, attendedCommunity: e.target.value })}
           placeholder="Église ou communauté actuelle (optionnel)"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -234,7 +234,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
                 value={opt.value}
                 checked={data.gaveLifeToJesus === opt.value}
                 onChange={() => setData({ ...data, gaveLifeToJesus: opt.value })}
-                className="text-[#00665C] focus:ring-[#00665C]"
+                className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
               />
               {opt.label}
             </label>
@@ -253,7 +253,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
                 value={opt.value}
                 checked={data.willJoinVH === opt.value}
                 onChange={() => setData({ ...data, willJoinVH: opt.value })}
-                className="text-[#00665C] focus:ring-[#00665C]"
+                className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
               />
               {opt.label}
             </label>
@@ -266,7 +266,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
         <select
           value={data.plannedService}
           onChange={(e) => setData({ ...data, plannedService: e.target.value as PlannedService | '' })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="">— Sélectionner —</option>
           {plannedServiceChoices(data.plannedService).map((o) => (
@@ -281,7 +281,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
           <select
             value={data.serviceFamilyId}
             onChange={(e) => setData({ ...data, serviceFamilyId: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="">-- Sélectionner --</option>
             {families.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
@@ -296,7 +296,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
           value={data.interviewerName}
           onChange={(e) => setData({ ...data, interviewerName: e.target.value })}
           placeholder="Nom de l'étudiant (optionnel)"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -307,7 +307,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
           value={data.prayerTopics}
           onChange={(e) => setData({ ...data, prayerTopics: e.target.value })}
           placeholder="Sujets de prière partagés par l'âme"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -317,7 +317,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
           rows={3}
           value={data.notes}
           onChange={(e) => setData({ ...data, notes: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -335,7 +335,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
       <button
         type="submit"
         disabled={submitting}
-        className="w-full flex justify-center py-2 px-4 rounded-md text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 disabled:opacity-60"
+        className="w-full flex justify-center py-2 px-4 rounded-md text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 disabled:opacity-60"
       >
         {submitting ? 'Enregistrement...' : 'Enregistrer l\'âme évangélisée'}
       </button>

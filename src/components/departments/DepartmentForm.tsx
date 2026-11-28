@@ -106,7 +106,7 @@ export default function DepartmentForm({ onSuccess }: DepartmentFormProps) {
           placeholder="ex: Accueil"
           value={formData.name}
           onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           disabled={isSubmitting}
         />
       </div>
@@ -119,7 +119,7 @@ export default function DepartmentForm({ onSuccess }: DepartmentFormProps) {
           value={formData.leaderId}
           onChange={(e) => setFormData(prev => ({ ...prev, leaderId: e.target.value }))}
           disabled={isSubmitting || loadingLeaders}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="">-- Sélectionner un responsable --</option>
           {leaderCandidates.map(u => (
@@ -139,7 +139,7 @@ export default function DepartmentForm({ onSuccess }: DepartmentFormProps) {
           placeholder="Description du département..."
           value={formData.description}
           onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           disabled={isSubmitting}
         />
       </div>
@@ -147,7 +147,7 @@ export default function DepartmentForm({ onSuccess }: DepartmentFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] disabled:opacity-50"
+        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] disabled:opacity-50"
       >
         {isSubmitting ? 'Ajout en cours...' : 'Ajouter le département'}
       </button>

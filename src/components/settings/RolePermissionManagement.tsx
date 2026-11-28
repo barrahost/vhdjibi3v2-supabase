@@ -111,8 +111,8 @@ export default function RolePermissionManagement() {
     <div className="space-y-6">
       <div className="bg-white p-6 rounded-lg shadow-sm border">
         <div className="flex items-center space-x-2 mb-6">
-          <Shield className="w-6 h-6 text-[#00665C]" />
-          <h2 className="text-xl font-semibold text-[#00665C]">
+          <Shield className="w-6 h-6 text-[#0E4D3F]" />
+          <h2 className="text-xl font-semibold text-[#0E4D3F]">
             Gestion des Rôles et Permissions
           </h2>
         </div>
@@ -195,7 +195,7 @@ export default function RolePermissionManagement() {
                             key={permission}
                             className="flex items-center space-x-2 p-2 bg-gray-50 rounded-lg"
                           >
-                            <div className="w-2 h-2 bg-[#00665C] rounded-full"></div>
+                            <div className="w-2 h-2 bg-[#0E4D3F] rounded-full"></div>
                             <span className="text-sm text-gray-700">
                               {PERMISSION_LABELS[permission] || permission}
                             </span>
@@ -214,23 +214,23 @@ export default function RolePermissionManagement() {
           <h3 className="font-medium text-gray-900 mb-2">Statistiques des rôles</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div className="text-center">
-              <div className="font-semibold text-[#00665C]">{Object.keys(ROLE_INFO).length}</div>
+              <div className="font-semibold text-[#0E4D3F]">{Object.keys(ROLE_INFO).length}</div>
               <div className="text-gray-600">Rôles total</div>
             </div>
             <div className="text-center">
-              <div className="font-semibold text-[#00665C]">
+              <div className="font-semibold text-[#0E4D3F]">
                 {Object.keys(PERMISSIONS).filter(k => k !== 'ALL').length}
               </div>
               <div className="text-gray-600">Permissions définies</div>
             </div>
             <div className="text-center">
-              <div className="font-semibold text-[#00665C]">
+              <div className="font-semibold text-[#0E4D3F]">
                 {Object.values(ROLE_PERMISSIONS).filter(perms => (perms as readonly string[]).includes(PERMISSIONS.ALL)).length}
               </div>
               <div className="text-gray-600">Rôle avec accès total</div>
             </div>
             <div className="text-center">
-              <div className="font-semibold text-[#00665C]">
+              <div className="font-semibold text-[#0E4D3F]">
                 {Object.values(ROLE_PERMISSIONS).filter(perms => !(perms as readonly string[]).includes(PERMISSIONS.ALL)).length}
               </div>
               <div className="text-gray-600">Rôles opérationnels</div>

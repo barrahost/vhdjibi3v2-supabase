@@ -84,7 +84,7 @@ export default function PromoteShepherdModal({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* User Info */}
           <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
-            <UserCircle className="w-8 h-8 text-[#00665C]" />
+            <UserCircle className="w-8 h-8 text-[#0E4D3F]" />
             <div>
               <p className="font-medium text-gray-900">{userName}</p>
               <p className="text-sm text-gray-500">Sera promu responsable de département</p>
@@ -103,7 +103,7 @@ export default function PromoteShepherdModal({
               <select
                 value={selectedDepartmentId}
                 onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 required
                 disabled={isLoading}
               >
@@ -138,7 +138,7 @@ export default function PromoteShepherdModal({
             <button
               type="submit"
               disabled={isLoading || !selectedDepartmentId}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? 'Promotion en cours...' : 'Confirmer la promotion'}
             </button>

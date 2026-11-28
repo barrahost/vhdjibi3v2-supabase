@@ -97,7 +97,7 @@ export default function InteractionsManagement() {
         const soul = souls[value];
         const name = soul?.fullName || row.soul_snapshot_name;
         return name ? (
-          <span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " + (soul ? "bg-[#F2B636]/10 text-[#F2B636]" : "bg-gray-100 text-gray-500 italic")}>
+          <span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " + (soul ? "bg-[#FBF1DC] text-[#8A5A0B]" : "bg-gray-100 text-gray-500 italic")}>
             {name}{!soul && ' (supprimé)'}
           </span>
         ) : (
@@ -112,7 +112,7 @@ export default function InteractionsManagement() {
         const actor = actors[value];
         const name = actor?.fullName || row.actor_snapshot_name;
         return name ? (
-          <span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " + (actor ? "bg-[#00665C]/10 text-[#00665C]" : "bg-gray-100 text-gray-500 italic")}>
+          <span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " + (actor ? "bg-[#0E4D3F]/10 text-[#0E4D3F]" : "bg-gray-100 text-gray-500 italic")}>
             {name}{!actor && ' (supprimé)'}
           </span>
         ) : (

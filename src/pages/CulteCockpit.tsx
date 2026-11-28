@@ -155,7 +155,7 @@ export default function CulteCockpit() {
             e.preventDefault();
             void guardedNavigate('/cultes');
           }}
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#00665C]"
+          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#0E4D3F]"
         >
           <ArrowLeft className="w-4 h-4" /> Cultes
         </Link>
@@ -179,7 +179,7 @@ export default function CulteCockpit() {
                 role="tab"
                 aria-selected={e.id === event.id}
                 className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-                  e.id === event.id ? 'bg-white shadow-sm font-semibold text-[#00665C]' : 'text-gray-600 hover:text-gray-900'
+                  e.id === event.id ? 'bg-white shadow-sm font-semibold text-[#0E4D3F]' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 {shortServiceLabel(e.meetingTypeName)}
@@ -201,7 +201,7 @@ export default function CulteCockpit() {
               aria-selected={tab === t.key}
               onClick={() => selectTab(t.key)}
               className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
-                tab === t.key ? 'border-[#00665C] text-[#00665C]' : 'border-transparent text-gray-500 hover:text-gray-800'
+                tab === t.key ? 'border-[#0E4D3F] text-[#0E4D3F]' : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
               {t.label}

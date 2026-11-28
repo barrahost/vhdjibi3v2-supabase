@@ -230,7 +230,7 @@ export function LocationField({
           placeholder="ex: Angré 8e Tranche"
           value={location}
           onChange={(e) => onLocationChange(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -245,7 +245,7 @@ export function LocationField({
               type="button"
               onClick={getCurrentPosition}
               disabled={loading}
-              className="flex items-center px-3 py-1.5 text-sm text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+              className="flex items-center px-3 py-1.5 text-sm text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
             >
               <Crosshair className="w-4 h-4 mr-1.5" />
               {loading ? 'Obtention...' : 'Obtenir ma position actuelle'}
@@ -271,14 +271,14 @@ export function LocationField({
                 value={googleMapsUrl}
                 onChange={(e) => setGoogleMapsUrl(e.target.value)}
                 placeholder="https://maps.google.com/?q=5.348103,-4.008256"
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
               <Link className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
             </div>
             <button
               type="button"
               onClick={handleExtractCoordinates}
-              className="flex items-center px-3 py-2 text-sm text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+              className="flex items-center px-3 py-2 text-sm text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
               disabled={extractingCoordinates || !googleMapsUrl.trim() || extractSuccess}
             >
               {extractingCoordinates ? (
@@ -313,7 +313,7 @@ export function LocationField({
               <button
                 type="button"
                 onClick={openInMaps}
-                className="flex items-center px-3 py-1 text-sm text-[#00665C] hover:bg-[#00665C]/10 rounded-md"
+                className="flex items-center px-3 py-1 text-sm text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-md"
               >
                 <MapPin className="w-4 h-4 mr-1" />
                 Voir sur la carte

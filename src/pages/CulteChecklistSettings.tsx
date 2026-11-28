@@ -80,7 +80,7 @@ function TemplateRow({ template, index, total, onSave, onMove, onDelete }: Templ
             type="checkbox"
             checked={template.scope === 'day'}
             onChange={(e) => onSave({ scope: e.target.checked ? 'day' : 'service' })}
-            className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+            className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
           />
           Une seule fois par jour <span className="text-xs text-gray-400">(repris au 2e culte)</span>
         </label>
@@ -89,7 +89,7 @@ function TemplateRow({ template, index, total, onSave, onMove, onDelete }: Templ
             type="checkbox"
             checked={template.isActive}
             onChange={(e) => onSave({ isActive: e.target.checked })}
-            className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+            className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
           />
           Actif
         </label>
@@ -225,7 +225,7 @@ export default function CulteChecklistSettings() {
         <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Modèles de contrôle</h1>
         <p className="text-sm text-gray-500 mt-1">
           Les points à vérifier avant chaque culte, département par département. Ils sont repris automatiquement dans l'onglet
-          « Contrôle » de chaque culte. <Link to="/cultes" className="text-[#00665C] font-medium hover:underline">Retour aux cultes</Link>
+          « Contrôle » de chaque culte. <Link to="/cultes" className="text-[#0E4D3F] font-medium hover:underline">Retour aux cultes</Link>
         </p>
       </div>
 
@@ -270,7 +270,7 @@ export default function CulteChecklistSettings() {
             <input type="text" value={newIndicator} onChange={(e) => setNewIndicator(e.target.value)} placeholder="Objectif à atteindre (facultatif)" aria-label="Objectif du nouveau point" className={inputCls} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-sm text-gray-600">
-                <input type="checkbox" checked={newScope === 'day'} onChange={(e) => setNewScope(e.target.checked ? 'day' : 'service')} className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]" />
+                <input type="checkbox" checked={newScope === 'day'} onChange={(e) => setNewScope(e.target.checked ? 'day' : 'service')} className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]" />
                 Une seule fois par jour
               </label>
               <button type="submit" disabled={!newTask.trim()} className={primaryBtn}><Plus className="w-4 h-4" /> Ajouter</button>
@@ -279,7 +279,7 @@ export default function CulteChecklistSettings() {
 
           <div className="bg-white rounded-xl border border-gray-200">
             <button type="button" onClick={() => setGuideOpen((v) => !v)} className="w-full flex items-center gap-2 px-4 py-3 text-left" aria-expanded={guideOpen}>
-              <BookOpen className="w-4 h-4 text-[#00665C]" />
+              <BookOpen className="w-4 h-4 text-[#0E4D3F]" />
               <span className="font-semibold text-gray-900">Suggestions du guide</span>
               <span className="text-xs text-gray-400 ml-auto">{guideOpen ? 'Masquer' : 'Afficher'}</span>
             </button>
@@ -307,7 +307,7 @@ export default function CulteChecklistSettings() {
                                   return next;
                                 })
                               }
-                              className="mt-0.5 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                              className="mt-0.5 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                             />
                             <span>
                               {item.task}

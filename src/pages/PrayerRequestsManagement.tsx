@@ -179,7 +179,7 @@ export default function PrayerRequestsManagement() {
       title: 'Contact',
       render: (_: any, r: PrayerRequest) => (
         r.fullName
-          ? <span className="flex items-center gap-1 text-xs text-gray-700"><UserCircle2 className="w-3.5 h-3.5 text-[#00665C]" />{r.fullName}</span>
+          ? <span className="flex items-center gap-1 text-xs text-gray-700"><UserCircle2 className="w-3.5 h-3.5 text-[#0E4D3F]" />{r.fullName}</span>
           : <span className="text-xs text-gray-400">Anonyme</span>
       ),
     },
@@ -221,7 +221,7 @@ export default function PrayerRequestsManagement() {
           <p className="text-xs text-gray-400 mt-1 flex items-center gap-1.5 flex-wrap">
             <span>{r.submittedAt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             {r.fullName ? (
-              <span className="flex items-center gap-1 text-[#00665C]"><UserCircle2 className="w-3.5 h-3.5" />{r.fullName}</span>
+              <span className="flex items-center gap-1 text-[#0E4D3F]"><UserCircle2 className="w-3.5 h-3.5" />{r.fullName}</span>
             ) : (
               <span>· Anonyme</span>
             )}
@@ -258,7 +258,7 @@ export default function PrayerRequestsManagement() {
         <div className="flex items-center gap-2 self-start">
           <button
             onClick={handleExportTxt}
-            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#00665C] rounded-md hover:bg-[#00665C]/90"
+            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/90"
           >
             <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" />
             Télécharger ({filtered.length})
@@ -266,7 +266,7 @@ export default function PrayerRequestsManagement() {
           <button
             onClick={handleExportExcel}
             title="Exporter en Excel (avec contacts)"
-            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#00665C] border border-[#00665C] rounded-md hover:bg-[#00665C]/10"
+            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#0E4D3F] border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" />
             Excel
@@ -279,7 +279,7 @@ export default function PrayerRequestsManagement() {
         <button
           onClick={() => setCategoryFilter('all')}
           className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-            categoryFilter === 'all' ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            categoryFilter === 'all' ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
           Tous ({requests.length})
@@ -289,7 +289,7 @@ export default function PrayerRequestsManagement() {
             key={cat}
             onClick={() => setCategoryFilter(cat)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-              categoryFilter === cat ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              categoryFilter === cat ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
             {cat}
@@ -333,7 +333,7 @@ export default function PrayerRequestsManagement() {
           placeholder="Rechercher dans les sujets..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -377,14 +377,14 @@ export default function PrayerRequestsManagement() {
             {selected.fullName ? (
               <div className="p-3 bg-gray-50 rounded-xl space-y-2">
                 <p className="text-sm font-medium text-gray-800 flex items-center gap-1.5">
-                  <UserCircle2 className="w-4 h-4 text-[#00665C]" />
+                  <UserCircle2 className="w-4 h-4 text-[#0E4D3F]" />
                   {selected.fullName}
                 </p>
                 {selected.phone && (
                   <div className="flex gap-2">
                     <a
                       href={telHref(selected.phone) ?? undefined}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#00665C] bg-white border border-[#00665C] rounded-md hover:bg-[#00665C]/10"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       Appeler
@@ -415,7 +415,7 @@ export default function PrayerRequestsManagement() {
                     disabled={selected.status === s}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors disabled:cursor-default ${
                       selected.status === s
-                        ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                        ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                         : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                     }`}
                   >

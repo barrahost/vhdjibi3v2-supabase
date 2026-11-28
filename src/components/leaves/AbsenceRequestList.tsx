@@ -58,7 +58,7 @@ export function AbsenceRequestList({ requests, onApprove, onReject, onDelete }: 
             onClick={() => setFilter(f)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
               filter === f
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -82,7 +82,7 @@ export function AbsenceRequestList({ requests, onApprove, onReject, onDelete }: 
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold text-gray-900 truncate">{r.userName}</p>
                     <span className="text-xs text-gray-400">{r.userRole}</span>
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#00665C]/10 text-[#00665C]">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#0E4D3F]/10 text-[#0E4D3F]">
                       {r.reason}
                     </span>
                   </div>

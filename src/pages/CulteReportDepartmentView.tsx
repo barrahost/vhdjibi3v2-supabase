@@ -149,11 +149,11 @@ interface DeptViewConfig {
 }
 
 const STAT_COLOR_CLASSES: Record<StatCardConfig['color'], { border: string; icon: string; value: string }> = {
-  teal: { border: 'border-[#00665C]', icon: 'text-[#00665C]', value: 'text-[#00665C]' },
+  teal: { border: 'border-[#0E4D3F]', icon: 'text-[#0E4D3F]', value: 'text-[#0E4D3F]' },
   green: { border: 'border-green-500', icon: 'text-green-500', value: 'text-green-600' },
   blue: { border: 'border-blue-400', icon: 'text-blue-400', value: 'text-blue-600' },
   amber: { border: 'border-amber-400', icon: 'text-amber-400', value: 'text-gray-900' },
-  purple: { border: 'border-[#8B5CF6]', icon: 'text-[#8B5CF6]', value: 'text-[#00665C]' },
+  purple: { border: 'border-[#8B5CF6]', icon: 'text-[#8B5CF6]', value: 'text-[#0E4D3F]' },
   purpleGray: { border: 'border-[#8B5CF6]', icon: 'text-[#8B5CF6]', value: 'text-gray-900' },
 };
 
@@ -246,7 +246,7 @@ function actionsColumn(onView: (r: CulteReport) => void, onEdit: (r: CulteReport
     title: 'Actions',
     render: (row) => (
       <div className="flex items-center gap-2">
-        <button onClick={() => onView(row)} className="p-1 text-[#00665C] hover:bg-[#00665C]/10 rounded" title="Voir">
+        <button onClick={() => onView(row)} className="p-1 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded" title="Voir">
           <Eye className="w-4 h-4" />
         </button>
         <button onClick={() => onEdit(row)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Modifier">
@@ -283,9 +283,9 @@ function renderMobileReportCard(
   return (
     <div className="p-4">
       <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-[#00665C]/10 flex flex-col items-center justify-center">
-          <span className="text-lg font-bold text-[#00665C] leading-none">{d.getDate()}</span>
-          <span className="text-[10px] font-medium text-[#00665C]/80 uppercase leading-none mt-0.5">{MONTH_ABBR[d.getMonth()]}</span>
+        <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-[#0E4D3F]/10 flex flex-col items-center justify-center">
+          <span className="text-lg font-bold text-[#0E4D3F] leading-none">{d.getDate()}</span>
+          <span className="text-[10px] font-medium text-[#0E4D3F]/80 uppercase leading-none mt-0.5">{MONTH_ABBR[d.getMonth()]}</span>
         </div>
         <div className="flex-1 min-w-0">
           {headlineColumn && (
@@ -307,7 +307,7 @@ function renderMobileReportCard(
       )}
 
       <div className="flex items-center gap-1 mt-3 pt-3 border-t border-gray-100 -mx-1">
-        <button onClick={() => onView(row)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[#00665C] active:bg-[#00665C]/10 rounded-md text-xs font-medium">
+        <button onClick={() => onView(row)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[#0E4D3F] active:bg-[#0E4D3F]/10 rounded-md text-xs font-medium">
           <Eye className="w-4 h-4" /> Voir
         </button>
         <button onClick={() => onEdit(row)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-blue-600 active:bg-blue-50 rounded-md text-xs font-medium">
@@ -349,7 +349,7 @@ function getConfig(reportType: CulteReportType): Omit<DeptViewConfig, 'columns'>
           {
             key: 'presence', label: 'Présence',
             series: [
-              { key: 'total', label: 'Total', color: '#00665C', type: 'line', extractValue: (r) => (r.data as WorshipReportData).totalParticipants || 0 },
+              { key: 'total', label: 'Total', color: '#0E4D3F', type: 'line', extractValue: (r) => (r.data as WorshipReportData).totalParticipants || 0 },
               { key: 'adults', label: 'Adultes', color: '#3b82f6', type: 'line', extractValue: (r) => {
                 const a = (r.data as WorshipReportData).attendance?.adults;
                 return (a?.men || 0) + (a?.women || 0);
@@ -579,12 +579,12 @@ function getConfig(reportType: CulteReportType): Omit<DeptViewConfig, 'columns'>
             key: 'presence', label: 'Présence',
             series: [
               { key: 'inscrits', label: 'Inscrits', color: '#3B82F6', type: 'line', extractValue: (r) => (r.data as AcademieReportData).actualStudents || 0 },
-              { key: 'presents', label: 'Présents', color: '#00665C', type: 'line', extractValue: (r) => (r.data as AcademieReportData).presentStudents || 0 },
+              { key: 'presents', label: 'Présents', color: '#0E4D3F', type: 'line', extractValue: (r) => (r.data as AcademieReportData).presentStudents || 0 },
             ],
           },
           {
             key: 'taux', label: 'Taux (%)',
-            series: [{ key: 'taux', label: 'Taux de présence', color: '#00665C', type: 'line', extractValue: (r) => {
+            series: [{ key: 'taux', label: 'Taux de présence', color: '#0E4D3F', type: 'line', extractValue: (r) => {
               const d = r.data as AcademieReportData;
               return d.actualStudents > 0 ? Math.round((d.presentStudents / d.actualStudents) * 100) : 0;
             } }],
@@ -861,7 +861,7 @@ export default function CulteReportDepartmentView() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
-          <Icon className="w-6 h-6 text-[#00665C]" />
+          <Icon className="w-6 h-6 text-[#0E4D3F]" />
           <div>
             <h1 className="text-lg sm:text-2xl font-bold text-gray-900">{config.pageTitle}</h1>
             <p className="text-sm text-gray-500">{config.subtitle}</p>
@@ -869,7 +869,7 @@ export default function CulteReportDepartmentView() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
         >
           <Plus className="w-4 h-4" />
           Nouveau rapport
@@ -879,7 +879,7 @@ export default function CulteReportDepartmentView() {
       {config.statsSource === 'chart' && (
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-sm font-medium text-gray-700">Statistiques</h2>
-          <span className="text-xs text-[#00665C] bg-[#00665C]/8 px-2 py-1 rounded-full">
+          <span className="text-xs text-[#0E4D3F] bg-[#0E4D3F]/8 px-2 py-1 rounded-full">
             Période du graphique : {(config.periodPresets.find((p) => p.id === chartPresetId)?.label) || 'personnalisée'}
           </span>
         </div>
@@ -910,7 +910,7 @@ export default function CulteReportDepartmentView() {
         const chartBlock = (
           <div key="chart" className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 space-y-4">
             <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-              <config.evolutionIcon className="h-5 w-5 text-[#00665C]" /> {config.evolutionTitle}
+              <config.evolutionIcon className="h-5 w-5 text-[#0E4D3F]" /> {config.evolutionTitle}
             </h2>
 
             {config.summaryMetrics.length > 0 && (
@@ -938,7 +938,7 @@ export default function CulteReportDepartmentView() {
                       key={preset.id}
                       onClick={() => { setChartPresetId(preset.id); setChartRange(preset.getRange()); }}
                       className={`px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap flex-shrink-0 transition-colors ${
-                        chartPresetId === preset.id ? 'bg-[#00665C] text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'
+                        chartPresetId === preset.id ? 'bg-[#0E4D3F] text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'
                       }`}
                     >
                       {preset.label}
@@ -952,7 +952,7 @@ export default function CulteReportDepartmentView() {
                   <select
                     value={meetingTypeFilter}
                     onChange={(e) => setMeetingTypeFilter(e.target.value)}
-                    className="px-2.5 py-1.5 border border-gray-200 rounded-lg text-sm bg-white focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="px-2.5 py-1.5 border border-gray-200 rounded-lg text-sm bg-white focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   >
                     <option value="">Tous les types de rencontre</option>
                     {meetingTypes.map((mt) => (
@@ -969,7 +969,7 @@ export default function CulteReportDepartmentView() {
                       key={preset.id}
                       onClick={() => { setChartPresetId(preset.id); setChartRange(preset.getRange()); }}
                       className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap flex-shrink-0 ${
-                        chartPresetId === preset.id ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        chartPresetId === preset.id ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
                       {preset.label}
@@ -982,7 +982,7 @@ export default function CulteReportDepartmentView() {
                   <select
                     value={meetingTypeFilter}
                     onChange={(e) => setMeetingTypeFilter(e.target.value)}
-                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   >
                     <option value="">Tous les types de rencontre</option>
                     {meetingTypes.map((mt) => (
@@ -999,7 +999,7 @@ export default function CulteReportDepartmentView() {
                 <button
                   onClick={() => setAggregationMode('month')}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                    aggregationMode === 'month' ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    aggregationMode === 'month' ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   Par mois
@@ -1007,7 +1007,7 @@ export default function CulteReportDepartmentView() {
                 <button
                   onClick={() => setAggregationMode('report')}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                    aggregationMode === 'report' ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    aggregationMode === 'report' ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   Par rapport
@@ -1033,7 +1033,7 @@ export default function CulteReportDepartmentView() {
                 placeholder={config.searchPlaceholder}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 h-9 text-sm border border-gray-200 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-9 pr-3 h-9 text-sm border border-gray-200 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
           </div>

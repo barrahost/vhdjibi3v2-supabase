@@ -120,7 +120,7 @@ export function MenuAssignment({ selectedMenus, onChange }: MenuAssignmentProps)
               type="checkbox"
               checked={selectedMenus.includes(menu.permission)}
               onChange={() => toggleMenu(menu.permission)}
-              className="h-4 w-4 text-[#00665C] border-gray-300 rounded focus:ring-[#00665C]"
+              className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded focus:ring-[#0E4D3F]"
             />
           </div>
           <div className="ml-3 text-sm">

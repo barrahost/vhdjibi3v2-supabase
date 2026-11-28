@@ -119,7 +119,7 @@ function MomentsEditor({ moments, rows, onChange }: { moments: TimingMoment[]; r
           </div>
         </div>
       ))}
-      <button type="button" onClick={add} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#00665C] hover:underline">
+      <button type="button" onClick={add} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E4D3F] hover:underline">
         <Plus className="w-4 h-4" /> Ajouter un moment
       </button>
       {starts.length === 0 && moments.length > 0 && (

@@ -68,7 +68,7 @@ export function RunSheetEditor({ rows, onChange, departmentNames, eventStart }: 
       {rows.length === 0 && (
         <div className="rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-500 text-center space-y-2">
           <p>Aucune séquence pour l'instant.</p>
-          <button type="button" onClick={addGuideTemplate} className="text-[#00665C] font-medium hover:underline">
+          <button type="button" onClick={addGuideTemplate} className="text-[#0E4D3F] font-medium hover:underline">
             Partir du déroulé type du guide
           </button>
         </div>
@@ -168,7 +168,7 @@ export function RunSheetEditor({ rows, onChange, departmentNames, eventStart }: 
                       type="checkbox"
                       checked={!!row.needsRegie}
                       onChange={(e) => update(row.key, { needsRegie: e.target.checked })}
-                      className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                      className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                     />
                     <Video className="w-3.5 h-3.5" /> Régie
                   </label>
@@ -186,7 +186,7 @@ export function RunSheetEditor({ rows, onChange, departmentNames, eventStart }: 
           <Plus className="w-4 h-4" /> Ajouter une séquence
         </button>
         {rows.length > 0 && (
-          <button type="button" onClick={addGuideTemplate} className="text-xs text-gray-500 hover:text-[#00665C] px-2">
+          <button type="button" onClick={addGuideTemplate} className="text-xs text-gray-500 hover:text-[#0E4D3F] px-2">
             + Ajouter le déroulé type du guide
           </button>
         )}

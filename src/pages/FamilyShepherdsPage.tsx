@@ -61,13 +61,13 @@ export default function FamilyShepherdsPage() {
               .map(sh => (
                 <div key={sh.id} className="px-4 py-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#00665C]/10 flex items-center justify-center flex-shrink-0">
-                      <Users className="w-5 h-5 text-[#00665C]" />
+                    <div className="w-10 h-10 rounded-full bg-[#0E4D3F]/10 flex items-center justify-center flex-shrink-0">
+                      <Users className="w-5 h-5 text-[#0E4D3F]" />
                     </div>
                     <span className="font-medium text-gray-900">{sh.fullName}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-sm text-gray-600">
-                    <Heart className="w-4 h-4 text-[#00665C]" />
+                    <Heart className="w-4 h-4 text-[#0E4D3F]" />
                     <span>{sh.soulCount} membre{sh.soulCount > 1 ? 's' : ''}</span>
                   </div>
                 </div>

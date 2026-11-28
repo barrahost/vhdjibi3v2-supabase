@@ -22,7 +22,7 @@ import { exportInteractionStats } from '../../utils/export/interactionStats';
 import { telHref } from '../../utils/phoneValidation';
 
 export const TYPE_COLORS: Record<InteractionType, string> = {
-  call: '#00665C',
+  call: '#0E4D3F',
   visit: '#F59E0B',
   message: '#3B82F6',
   sms: '#8B5CF6',
@@ -194,7 +194,7 @@ export default function InteractionStatsDashboard({ scope }: Props) {
               type="button"
               onClick={() => setPreset(p)}
               className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
-                preset === p ? 'bg-[#00665C] text-white border-[#00665C]' : 'bg-white text-gray-700 border-gray-200 hover:border-[#00665C]'
+                preset === p ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]' : 'bg-white text-gray-700 border-gray-200 hover:border-[#0E4D3F]'
               }`}
             >
               {PERIOD_LABELS[p]}
@@ -286,7 +286,7 @@ export default function InteractionStatsDashboard({ scope }: Props) {
               type="button"
               onClick={handleExport}
               disabled={!stats}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[#00665C] bg-white border border-[#00665C] rounded-md hover:bg-[#00665C]/10 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10 disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               Excel
@@ -478,7 +478,7 @@ export default function InteractionStatsDashboard({ scope }: Props) {
                         {href ? (
                           <a
                             href={href}
-                            className="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#00665C] text-white text-xs font-medium"
+                            className="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#0E4D3F] text-white text-xs font-medium"
                           >
                             <Phone className="w-3.5 h-3.5" />
                             Appeler
@@ -494,7 +494,7 @@ export default function InteractionStatsDashboard({ scope }: Props) {
                   <button
                     type="button"
                     onClick={() => setShowAllForgotten((v) => !v)}
-                    className="w-full py-2.5 text-sm font-medium text-[#00665C] border-t hover:bg-gray-50"
+                    className="w-full py-2.5 text-sm font-medium text-[#0E4D3F] border-t hover:bg-gray-50"
                   >
                     {showAllForgotten ? 'Réduire la liste' : `Voir les ${stats.forgotten.length} âmes`}
                   </button>

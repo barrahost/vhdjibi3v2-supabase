@@ -33,9 +33,9 @@ export function BaptismDashboardCard() {
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-          <Droplets className="w-4 h-4 text-[#00665C]" /> Suivi du baptême
+          <Droplets className="w-4 h-4 text-[#0E4D3F]" /> Suivi du baptême
         </h2>
-        <Link to="/bapteme" className="text-xs text-[#00665C] hover:underline flex items-center">
+        <Link to="/bapteme" className="text-xs text-[#0E4D3F] hover:underline flex items-center">
           Toutes les âmes <ChevronRight className="w-3 h-3" />
         </Link>
       </div>

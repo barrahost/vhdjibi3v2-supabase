@@ -97,8 +97,8 @@ export default function ImportSoulsModal({ isOpen, onClose, onImported }: Props)
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b">
           <div className="flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-[#00665C]" />
-            <h2 className="text-base sm:text-lg font-semibold text-[#00665C]">
+            <FileSpreadsheet className="w-5 h-5 text-[#0E4D3F]" />
+            <h2 className="text-base sm:text-lg font-semibold text-[#0E4D3F]">
               Importer des âmes depuis Excel
             </h2>
           </div>
@@ -115,18 +115,18 @@ export default function ImportSoulsModal({ isOpen, onClose, onImported }: Props)
         {/* Stepper */}
         <div className="px-4 sm:px-6 py-3 border-b bg-gray-50 text-xs sm:text-sm">
           <div className="flex items-center gap-2 sm:gap-4 text-gray-600">
-            <span className={step === 'select' ? 'font-semibold text-[#00665C]' : ''}>
+            <span className={step === 'select' ? 'font-semibold text-[#0E4D3F]' : ''}>
               1. Fichier
             </span>
             <span>›</span>
-            <span className={step === 'preview' ? 'font-semibold text-[#00665C]' : ''}>
+            <span className={step === 'preview' ? 'font-semibold text-[#0E4D3F]' : ''}>
               2. Aperçu
             </span>
             <span>›</span>
             <span
               className={
                 step === 'importing' || step === 'done'
-                  ? 'font-semibold text-[#00665C]'
+                  ? 'font-semibold text-[#0E4D3F]'
                   : ''
               }
             >
@@ -150,14 +150,14 @@ export default function ImportSoulsModal({ isOpen, onClose, onImported }: Props)
 
               <button
                 onClick={() => downloadTemplate(families.map((f) => f.name))}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#00665C] hover:bg-[#00665C]/10 border border-[#00665C] rounded-md"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#0E4D3F] hover:bg-[#0E4D3F]/10 border border-[#0E4D3F] rounded-md"
               >
                 <Download className="w-4 h-4" />
                 Télécharger le modèle
               </button>
 
               <label className="block">
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-[#00665C] cursor-pointer transition-colors">
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-[#0E4D3F] cursor-pointer transition-colors">
                   {parsing ? (
                     <div className="flex flex-col items-center gap-2 text-gray-600">
                       <Loader2 className="w-8 h-8 animate-spin" />
@@ -263,13 +263,13 @@ export default function ImportSoulsModal({ isOpen, onClose, onImported }: Props)
 
           {step === 'importing' && (
             <div className="py-8 space-y-4 text-center">
-              <Loader2 className="w-10 h-10 animate-spin text-[#00665C] mx-auto" />
+              <Loader2 className="w-10 h-10 animate-spin text-[#0E4D3F] mx-auto" />
               <p className="text-gray-700">
                 Import en cours… {progress.done} / {progress.total}
               </p>
               <div className="w-full bg-gray-200 rounded-full h-2 max-w-md mx-auto">
                 <div
-                  className="bg-[#00665C] h-2 rounded-full transition-all"
+                  className="bg-[#0E4D3F] h-2 rounded-full transition-all"
                   style={{
                     width: `${
                       progress.total ? (progress.done / progress.total) * 100 : 0
@@ -307,7 +307,7 @@ export default function ImportSoulsModal({ isOpen, onClose, onImported }: Props)
               <button
                 onClick={handleImport}
                 disabled={importable === 0}
-                className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] rounded-md hover:bg-[#00665C]/90 disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/90 disabled:opacity-50"
               >
                 Importer {importable} âme(s)
               </button>

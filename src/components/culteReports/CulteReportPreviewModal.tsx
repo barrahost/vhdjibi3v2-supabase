@@ -62,8 +62,8 @@ function renderBody(report: CulteReport) {
             </div>
           </Section>
           <Section title="Statistiques de présence">
-            <div className="mb-4 p-4 bg-[#00665C]/8 rounded-lg">
-              <p className="text-[#004d45] font-semibold">Total des participants : {d.totalParticipants || 0}</p>
+            <div className="mb-4 p-4 bg-[#0E4D3F]/8 rounded-lg">
+              <p className="text-[#0A3A30] font-semibold">Total des participants : {d.totalParticipants || 0}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
@@ -114,8 +114,8 @@ function renderBody(report: CulteReport) {
             <Field label="Offrandes ordinaires" value={`${(d.regularOfferings || 0).toLocaleString('fr-FR')} FCFA`} />
             <Field label="Offrandes spéciales" value={`${(d.specialOfferings || 0).toLocaleString('fr-FR')} FCFA`} />
           </div>
-          <div className="mt-4 p-4 bg-[#00665C]/8 rounded-lg">
-            <p className="text-[#004d45] font-semibold">Total des entrées : {(d.totalFinances || 0).toLocaleString('fr-FR')} FCFA</p>
+          <div className="mt-4 p-4 bg-[#0E4D3F]/8 rounded-lg">
+            <p className="text-[#0A3A30] font-semibold">Total des entrées : {(d.totalFinances || 0).toLocaleString('fr-FR')} FCFA</p>
           </div>
         </Section>
       );
@@ -133,8 +133,8 @@ function renderBody(report: CulteReport) {
               <Field label="Hommes" value={d.newVisitors?.men || 0} />
               <Field label="Femmes" value={d.newVisitors?.women || 0} />
             </div>
-            <div className="mt-4 p-4 bg-[#00665C]/8 rounded-lg">
-              <p className="text-[#004d45] font-semibold">Total visiteurs : {d.totalNewVisitors || 0}</p>
+            <div className="mt-4 p-4 bg-[#0E4D3F]/8 rounded-lg">
+              <p className="text-[#0A3A30] font-semibold">Total visiteurs : {d.totalNewVisitors || 0}</p>
             </div>
           </Section>
           <Section title="Décisions">
@@ -267,7 +267,7 @@ export default function CulteReportPreviewModal({ report, isOpen, onClose }: Cul
       <div className="px-6 pt-4">
         <button
           onClick={() => exportCulteReportPdf(report)}
-          className="flex items-center gap-2 px-3 py-1.5 bg-[#00665C] text-white text-sm rounded-lg hover:bg-[#00665C]/90 transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 bg-[#0E4D3F] text-white text-sm rounded-lg hover:bg-[#0E4D3F]/90 transition-colors"
         >
           <Download className="w-4 h-4" /> Télécharger en PDF
         </button>
