@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { ChecklistProgress } from '../../types/culteBrief.types';
 
 // Petites briques d'interface partagées par le module « Cultes » (brief, contrôle, débrief, actions).
@@ -86,6 +86,120 @@ export function ModuleNotReady() {
         Il faut d'abord exécuter le script <code className="bg-white/70 px-1 rounded">supabase_culte_brief_debrief.sql</code> dans
         l'éditeur SQL de Supabase, puis recharger cette page.
       </p>
+    </div>
+  );
+}
+
+/**
+ * Bulle d'aide « ? » : un appui l'ouvre (pas de survol, inutilisable au téléphone), un autre appui,
+ * Échap ou un appui ailleurs la referme. À placer à côté d'un intitulé.
+ */
+export function HelpTip({ children, label = 'Aide' }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false);
+  // La bulle part vers la gauche quand elle déborderait de l'écran à droite
+  const [alignRight, setAlignRight] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('touchstart', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('touchstart', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <span ref={ref} className="relative inline-flex align-middle">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const rect = ref.current?.getBoundingClientRect();
+          setAlignRight(!!rect && rect.left + Math.min(256, window.innerWidth * 0.8) > window.innerWidth - 8);
+          setOpen((v) => !v);
+        }}
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={id}
+        className="inline-flex items-center justify-center w-7 h-7 -my-1 rounded-full text-[#0E4D3F] hover:bg-[#E3EEE9]"
+      >
+        <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full border-[1.5px] border-current text-[11px] font-bold leading-none">?</span>
+      </button>
+      {open && (
+        <span
+          id={id}
+          role="note"
+          className={`absolute ${alignRight ? '-right-1' : '-left-1'} top-full z-50 mt-1 w-64 max-w-[80vw] rounded-xl bg-[#1C2321] px-3 py-2.5 text-xs font-normal normal-case tracking-normal leading-relaxed text-white shadow-lg text-left`}
+        >
+          {children}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Intitulé de champ + bulle d'aide facultative. */
+export function FieldLabel({ htmlFor, children, help }: { htmlFor?: string; children: ReactNode; help?: ReactNode }) {
+  return (
+    <div className="mb-1">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-gray-700">{children}</label>
+      {help && (
+        <span className="ml-1">
+          <HelpTip>{help}</HelpTip>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Encadré « Ce que vous avez à faire ici » en haut d'un écran : quelques étapes numérotées, en clair.
+ * Repliable ; le choix est retenu sur l'appareil (clé `storageKey`).
+ */
+export function StepGuide({ storageKey, title = 'Ce que vous avez à faire ici', steps }: { storageKey: string; title?: string; steps: ReactNode[] }) {
+  const key = `guide:${storageKey}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== 'closed';
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () => {
+    setOpen((v) => {
+      try {
+        localStorage.setItem(key, v ? 'closed' : 'open');
+      } catch {
+        /* stockage indisponible : sans conséquence */
+      }
+      return !v;
+    });
+  };
+  return (
+    <div className="rounded-2xl border border-[#0E4D3F]/20 bg-[#E3EEE9]/60" data-testid="step-guide">
+      <button type="button" onClick={toggle} aria-expanded={open} className="w-full flex items-center gap-2 px-4 py-3 text-left">
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0E4D3F] text-white text-xs font-bold flex-shrink-0">i</span>
+        <span className="flex-1 text-sm font-semibold text-[#0E4D3F]">{title}</span>
+        <span className="text-xs font-medium text-[#0E4D3F]">{open ? 'Masquer' : 'Afficher'}</span>
+      </button>
+      {open && (
+        <ol className="px-4 pb-4 space-y-2">
+          {steps.map((step, index) => (
+            <li key={index} className="flex gap-3 text-sm text-[#1C2321]">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-[#0E4D3F]/30 text-[#0E4D3F] text-xs font-bold flex-shrink-0">{index + 1}</span>
+              <span className="pt-0.5">{step}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

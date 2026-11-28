@@ -4,7 +4,7 @@ import { ClipboardList, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ActionEditorModal } from '../components/culteBrief/ActionEditorModal';
 import { ActionList } from '../components/culteBrief/ActionList';
-import { EmptyState, ModuleNotReady, Pill, Spinner, inputCls, primaryBtn } from '../components/culteBrief/ui';
+import { EmptyState, ModuleNotReady, Pill, Spinner, StepGuide, inputCls, primaryBtn } from '../components/culteBrief/ui';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { CulteCockpitService } from '../services/culteBrief.service';
@@ -97,6 +97,16 @@ export default function CulteActionsPlan() {
           </button>
         </div>
       </div>
+
+      <StepGuide
+        storageKey="plan-actions"
+        steps={[
+          <>Chaque carte est une action née d'un contrôle ou d'un débrief : <strong>ce qu'il faut faire</strong>, qui s'en charge et pour quand.</>,
+          <>Appuyez sur <strong>« Démarrer »</strong> quand vous commencez, puis sur <strong>« Terminer »</strong> quand c'est fait.</>,
+          <>Le bouton <strong>⋯</strong> permet de modifier l'action (responsable, date…), de l'abandonner ou de la supprimer.</>,
+          <>« Mes actions » n'affiche que celles qui vous sont confiées ; « En retard » celles dont la date est passée.</>,
+        ]}
+      />
 
       <div className="flex flex-wrap items-center gap-1.5">
         <Pill tone="gray">{summary.open} ouverte(s)</Pill>

@@ -1,6 +1,6 @@
 import { DEBRIEF_SHEET_FIELDS } from '../../data/culteGuide';
 import type { DebriefSheetValues } from '../../services/culteDebrief.service';
-import { inputCls, labelCls } from './ui';
+import { FieldLabel, inputCls, labelCls } from './ui';
 
 interface DebriefSheetFieldsProps {
   values: DebriefSheetValues;
@@ -18,7 +18,11 @@ export function DebriefSheetFields({ values, onChange, readOnly, idPrefix = 'deb
         if (readOnly && !text.trim()) return null;
         return (
           <div key={field.key}>
-            <label htmlFor={`${idPrefix}-${field.key}`} className={labelCls}>{field.label}</label>
+            {readOnly ? (
+              <p className={labelCls}>{field.label}</p>
+            ) : (
+              <FieldLabel htmlFor={`${idPrefix}-${field.key}`} help={field.help}>{field.question}</FieldLabel>
+            )}
             {readOnly ? (
               <p className="text-sm text-gray-800 whitespace-pre-line">{text}</p>
             ) : (
@@ -28,6 +32,7 @@ export function DebriefSheetFields({ values, onChange, readOnly, idPrefix = 'deb
                   rows={field.rows}
                   value={text}
                   onChange={(e) => onChange({ ...values, [field.key]: e.target.value })}
+                  placeholder={field.placeholder}
                   className={inputCls}
                 />
                 {'hint' in field && field.hint && <p className="mt-1 text-xs text-gray-400">{field.hint}</p>}

@@ -7,7 +7,7 @@ import { addDaysISO, todayISO } from '../../lib/culteTiming';
 import type { ActionPriority, ActionSource, CulteAction } from '../../types/culteBrief.types';
 import { ACTION_PRIORITY_LABELS } from '../../types/culteBrief.types';
 import { UserPicker, type PickedUser } from './UserPicker';
-import { inputCls, labelCls, primaryBtn, secondaryBtn } from './ui';
+import { FieldLabel, HelpTip, inputCls, primaryBtn, secondaryBtn } from './ui';
 
 export interface ActionDraft {
   eventId?: string | null;
@@ -114,7 +114,7 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
     <Modal isOpen={isOpen} onClose={onClose} title={action ? "Modifier l'action" : 'Nouvelle action'}>
       <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
         <div>
-          <label htmlFor="action-department" className={labelCls}>Département concerné</label>
+          <FieldLabel htmlFor="action-department" help="Le département qui doit agir. Son responsable verra l'action dans son plan d'actions.">Département concerné</FieldLabel>
           <select id="action-department" value={departmentName} onChange={(e) => setDepartmentName(e.target.value)} className={inputCls} required>
             <option value="">-- Sélectionner --</option>
             {departmentOptions.map((d) => (
@@ -127,26 +127,26 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
         </div>
 
         <div>
-          <label htmlFor="action-description" className={labelCls}>Constat ou besoin</label>
+          <FieldLabel htmlFor="action-description" help="Ce qui ne va pas ou ce qui manque, en une phrase.">Constat ou besoin</FieldLabel>
           <textarea id="action-description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} placeholder="ex : Micros HF non chargés à l'arrivée" />
         </div>
         <div>
-          <label htmlFor="action-cause" className={labelCls}>Cause identifiée <span className="text-gray-400 font-normal">(facultatif)</span></label>
+          <FieldLabel htmlFor="action-cause" help="Pourquoi c'est arrivé. Utile pour que ça ne se reproduise pas.">Cause identifiée <span className="text-gray-400 font-normal">(facultatif)</span></FieldLabel>
           <textarea id="action-cause" rows={2} value={cause} onChange={(e) => setCause(e.target.value)} className={inputCls} />
         </div>
         <div>
-          <label htmlFor="action-decision" className={labelCls}>Décision ou action à mener</label>
+          <FieldLabel htmlFor="action-decision" help="Ce qui va être fait concrètement. C'est le titre de l'action dans le plan.">Décision ou action à mener{draft?.requireDecision && !action ? ' *' : ''}</FieldLabel>
           <textarea id="action-decision" rows={2} value={decision} onChange={(e) => setDecision(e.target.value)} className={inputCls} placeholder="ex : Mettre les micros en charge chaque samedi soir" />
         </div>
 
         <div>
-          <label htmlFor="action-responsible" className={labelCls}>Responsable</label>
+          <FieldLabel htmlFor="action-responsible" help="La personne qui s'en charge. Elle retrouve l'action dans « Plan d'actions » → « Mes actions ».">Responsable</FieldLabel>
           <UserPicker inputId="action-responsible" value={responsible} onChange={setResponsible} suggestedDepartmentId={departmentId} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="action-due" className={labelCls}>Échéance</label>
+            <FieldLabel htmlFor="action-due" help="La date limite. Passée cette date, l'action apparaît « En retard » en rouge.">Échéance</FieldLabel>
             <input id="action-due" type="date" value={dueDate} min={action ? undefined : todayISO()} onChange={(e) => setDueDate(e.target.value)} className={inputCls} />
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               {suggestedServiceDate && (
@@ -160,7 +160,7 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
             </div>
           </div>
           <div>
-            <label htmlFor="action-priority" className={labelCls}>Priorité</label>
+            <FieldLabel htmlFor="action-priority" help="« Haute » pour ce qui doit être réglé avant le prochain culte.">Priorité</FieldLabel>
             <select id="action-priority" value={priority} onChange={(e) => setPriority(e.target.value as ActionPriority)} className={inputCls}>
               {(Object.keys(ACTION_PRIORITY_LABELS) as ActionPriority[]).map((p) => (
                 <option key={p} value={p}>{ACTION_PRIORITY_LABELS[p]}</option>
@@ -172,6 +172,7 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={needsArbitration} onChange={(e) => setNeedsArbitration(e.target.checked)} className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]" />
           À arbitrer par la direction
+          <HelpTip>Cochez si la décision dépasse le département (budget, achat, changement de programme) : elle remonte au pasteur et à la direction du culte.</HelpTip>
         </label>
 
         <div className="flex gap-3 pt-2">

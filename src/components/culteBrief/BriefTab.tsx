@@ -19,7 +19,7 @@ import { ConfirmModal } from '../ui/ConfirmModal';
 import { RunSheetEditor, type RunSheetRow } from './RunSheetEditor';
 import type { CockpitTabProps } from './tabTypes';
 import { FicheFields, FichePdfButtons, TimingSheetCard } from './TimingSheetCard';
-import { Card, CardHeader, EmptyState, Pill, Spinner, inputCls, labelCls, primaryBtn, secondaryBtn } from './ui';
+import { Card, CardHeader, EmptyState, FieldLabel, HelpTip, Pill, Spinner, StepGuide, inputCls, labelCls, primaryBtn, secondaryBtn } from './ui';
 
 const toRows = (items: RunSheetItem[]): RunSheetRow[] =>
   items.map((item) => ({
@@ -253,6 +253,14 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
     const others = savedInstructions.filter((i) => !myDepartmentNames.includes(i.departmentName) && i.instructions.trim());
     return (
       <div className="space-y-4">
+        <StepGuide
+          storageKey="brief-lecture"
+          steps={[
+            <>Lisez les <strong>consignes pour votre département</strong> (encadré vert), s'il y en a.</>,
+            <>Parcourez le <strong>planning du culte</strong> : thème, prédicateur, dirigeant et programme minuté.</>,
+            <>Transmettez l'essentiel à votre équipe. Avant le culte, faites le <strong>contrôle</strong> (onglet « Contrôle »), et après, votre <strong>débrief</strong>.</>,
+          ]}
+        />
         {mine.map((instruction) => (
           <Card key={instruction.id} className="border-[#0E4D3F]/40 bg-[#0E4D3F]/5">
             <CardHeader title={`Consignes pour ${instruction.departmentName}`} subtitle="À retenir pour ce culte" />
@@ -341,6 +349,16 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
     <div className="space-y-4 pb-24">
       <ConfirmModal {...confirmModalProps} />
 
+      <StepGuide
+        storageKey="brief-direction"
+        steps={[
+          <>Remplissez le <strong>planning du culte</strong> : thème, prédicateur, dirigeant, programme et annonces. Le reste est facultatif.</>,
+          <>Appuyez sur <strong>« Enregistrer »</strong> autant de fois que nécessaire : rien n'est encore envoyé.</>,
+          <>Quand le brief est complet, appuyez sur <strong>« Marquer prêt et prévenir »</strong> : les responsables de département le reçoivent par notification et le voient dans l'appli.</>,
+          <>La <strong>fiche de timing</strong> à imprimer se fait toute seule (bouton « Télécharger le PDF »).</>,
+        ]}
+      />
+
       {previous && isEmpty && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#0E4D3F]/30 bg-[#0E4D3F]/5 p-4">
           <p className="text-sm text-gray-700">
@@ -360,14 +378,17 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
         />
         <div className="px-4 pb-4 space-y-4" data-testid="brief-essentiel">
           <div>
-            <label htmlFor="brief-theme" className={labelCls}>Thème du culte</label>
-            <input id="brief-theme" type="text" value={content.theme ?? ''} onChange={(e) => setField('theme', e.target.value)} className={inputCls} />
+            <FieldLabel htmlFor="brief-theme" help={BRIEF_FIELDS.theme.hint}>Thème du culte</FieldLabel>
+            <input id="brief-theme" type="text" value={content.theme ?? ''} onChange={(e) => setField('theme', e.target.value)} placeholder="ex : La grâce qui relève" className={inputCls} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <FicheFields {...ficheProps} include={['preacher', 'leader']} />
           </div>
           <div>
-            <p className={labelCls}>Programme{event.startTime ? ` — culte ${formatRangeFr(event.startTime, event.endTime)}` : ''}</p>
+            <div className="flex items-center gap-1 mb-1">
+              <p className="text-sm font-medium text-gray-700">Programme{event.startTime ? ` — culte ${formatRangeFr(event.startTime, event.endTime)}` : ''}</p>
+              <HelpTip>Les séquences du culte dans l'ordre, avec leur heure de début. « Partir du déroulé type » propose les séquences habituelles : il reste à ajuster les heures. La case « Régie » signale ce que la régie doit préparer (visuels, vidéos…).</HelpTip>
+            </div>
             <RunSheetEditor
               rows={rows}
               onChange={(next) => {
@@ -413,7 +434,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
           </Card>
 
           <Card>
-            <CardHeader title="Consignes par département" subtitle="Seulement si un département a une consigne particulière pour ce culte" />
+            <CardHeader title="Consignes par département" subtitle="Seulement si un département a une consigne particulière pour ce culte. Le responsable du département la voit en tête de son brief." />
             <div className="px-4 pb-4 space-y-3">
               {openInstructionDepts.map((name) => (
                 <div key={name}>
@@ -470,7 +491,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
             <div className="px-4 pb-4 space-y-3">
               {(['vigilance', 'keyActors', 'exceptional', 'toRemember'] as const).map((key) => (
                 <div key={key}>
-                  <label htmlFor={`brief-${key}`} className={labelCls}>{BRIEF_FIELDS[key].question}</label>
+                  <FieldLabel htmlFor={`brief-${key}`} help={BRIEF_FIELDS[key].hint}>{BRIEF_FIELDS[key].question}</FieldLabel>
                   <textarea id={`brief-${key}`} rows={2} value={content[key] ?? ''} onChange={(e) => setField(key, e.target.value)} className={inputCls} />
                 </div>
               ))}
@@ -500,7 +521,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
             {saving ? 'Enregistrement…' : 'Enregistrer'}
           </button>
           <button type="button" onClick={handleReady} disabled={saving} className={`${primaryBtn} flex-1 sm:flex-none`}>
-            {isReady ? 'Re-partager' : 'Marquer prêt et prévenir'}
+            {isReady ? 'Prévenir à nouveau' : 'Marquer prêt et prévenir'}
           </button>
         </div>
       </div>

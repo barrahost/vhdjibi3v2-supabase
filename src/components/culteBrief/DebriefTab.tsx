@@ -21,7 +21,7 @@ import {
 import { ActionEditorModal, type ActionDraft } from './ActionEditorModal';
 import { DebriefSheetFields } from './DebriefSheetFields';
 import type { CockpitTabProps } from './tabTypes';
-import { Card, CardHeader, EmptyState, Pill, Spinner, inputCls, labelCls, primaryBtn, secondaryBtn } from './ui';
+import { Card, CardHeader, EmptyState, FieldLabel, HelpTip, Pill, Spinner, StepGuide, inputCls, labelCls, primaryBtn, secondaryBtn } from './ui';
 
 const toValues = (sheet?: DepartmentDebrief | null): DebriefSheetValues =>
   sheet
@@ -182,8 +182,23 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
 
   if (loading) return <Spinner />;
 
+  const guideSteps = access.isManager
+    ? [
+        <>Chaque département remplit <strong>sa fiche</strong> plus bas (ou vous l'ouvrez avec « Ouvrir la fiche d'un autre département »).</>,
+        <>Pendant la réunion, répondez aux <strong>6 questions du débrief général</strong>, puis « Enregistrer ».</>,
+        <>Chaque décision à suivre devient une <strong>action</strong> (avec un responsable et une date) : bouton « Ajouter une décision » dans la fiche du département.</>,
+        <>Quand tout est dit, appuyez sur <strong>« Clôturer le débrief »</strong>.</>,
+      ]
+    : [
+        <>Ouvrez la fiche de <strong>votre département</strong> ci-dessous (elle est déjà ouverte si elle n'est pas remplie).</>,
+        <>Répondez aux questions : ce qui a bien marché, ce qui n'a pas marché, pourquoi, vos besoins, vos propositions.</>,
+        <>Dans « Besoins », écrivez <strong>un besoin par ligne</strong> : chacun devient une action suivie dans le plan d'actions.</>,
+        <>Appuyez sur <strong>« Enregistrer la fiche »</strong>. Vous pouvez la compléter plus tard.</>,
+      ];
+
   return (
     <div className="space-y-4">
+      <StepGuide storageKey={access.isManager ? 'debrief-direction' : 'debrief-departement'} steps={guideSteps} />
       {/* Débrief général : la direction fait le tour des 6 questions */}
       {(access.isManager || hasGeneral) && (
         <Card>
@@ -195,13 +210,18 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
           <div className="px-4 pb-4 space-y-3">
             {DEBRIEF_QUESTIONS.map((q) => (
               <div key={q.key}>
-                <label htmlFor={`general-${q.key}`} className={labelCls}>{q.label}</label>
+                {access.isManager ? (
+                  <FieldLabel htmlFor={`general-${q.key}`} help={q.help}>{q.label}</FieldLabel>
+                ) : (
+                  <p className={labelCls}>{q.label}</p>
+                )}
                 {access.isManager ? (
                   <textarea
                     id={`general-${q.key}`}
                     rows={2}
                     value={general[q.key] ?? ''}
                     onChange={(e) => editGeneral(q.key, e.target.value)}
+                    placeholder={q.placeholder}
                     className={inputCls}
                   />
                 ) : (
@@ -213,12 +233,12 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
             {access.isManager ? (
               <>
                 <div>
-                  <label htmlFor="general-arbitration" className={labelCls}>Points nécessitant un arbitrage</label>
-                  <textarea id="general-arbitration" rows={2} value={general.arbitration ?? ''} onChange={(e) => editGeneral('arbitration', e.target.value)} className={inputCls} />
+                  <FieldLabel htmlFor="general-arbitration" help="Ce que l'équipe ne peut pas trancher seule et qui doit remonter au pasteur ou à la direction (budget, changement de programme, personnes…).">Points nécessitant un arbitrage</FieldLabel>
+                  <textarea id="general-arbitration" rows={2} value={general.arbitration ?? ''} onChange={(e) => editGeneral('arbitration', e.target.value)} placeholder="ex : achat de 4 micros HF — à valider par le pasteur" className={inputCls} />
                 </div>
                 <div>
-                  <label htmlFor="general-conclusion" className={labelCls}>Conclusion</label>
-                  <textarea id="general-conclusion" rows={2} value={general.conclusion ?? ''} onChange={(e) => editGeneral('conclusion', e.target.value)} className={inputCls} />
+                  <FieldLabel htmlFor="general-conclusion" help="Le mot de la fin : ce que chacun retient et l'encouragement pour le prochain culte.">Conclusion</FieldLabel>
+                  <textarea id="general-conclusion" rows={2} value={general.conclusion ?? ''} onChange={(e) => editGeneral('conclusion', e.target.value)} placeholder="ex : beau culte, priorité au respect des horaires dimanche prochain" className={inputCls} />
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button type="button" onClick={() => saveGeneral()} disabled={saving === 'general' || !generalDirty} className={secondaryBtn}>
@@ -230,6 +250,9 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                     <button type="button" onClick={() => saveGeneral('done')} disabled={saving === 'general'} className={primaryBtn}>Clôturer le débrief</button>
                   )}
                 </div>
+                <p className="text-xs text-gray-500">
+                  « Enregistrer » garde vos réponses pour plus tard. « Clôturer » indique que le débrief est terminé (il reste modifiable avec « Rouvrir »).
+                </p>
               </>
             ) : (
               <>
@@ -253,8 +276,11 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
 
       {/* Fiches des départements */}
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-gray-900">Fiches de débrief par département</h2>
-        <span className="text-xs text-gray-500">{sheets.length} remplie(s)</span>
+        <h2 className="text-base font-semibold text-gray-900">
+          Fiches de débrief par département{' '}
+          <HelpTip>Chaque responsable remplit la fiche de son département après le culte. Les départements qui ont un rapport de culte (Emmeraude, ADN…) la remplissent dans leur rapport.</HelpTip>
+        </h2>
+        <span className="text-xs text-gray-500 whitespace-nowrap">{sheets.length} remplie(s)</span>
       </div>
 
       {departmentNames.length === 0 && <EmptyState>Aucune fiche pour l'instant : la fiche d'un département apparaît ici dès qu'elle est ouverte.</EmptyState>}
@@ -317,7 +343,10 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                 )}
 
                 <div>
-                  <p className={labelCls}>Décisions prises</p>
+                  <div className="flex items-center gap-1 mb-1">
+                    <p className="text-sm font-medium text-gray-700">Décisions prises</p>
+                    <HelpTip>Une décision = ce qui sera fait, par qui et pour quand. Elle s'ajoute au plan d'actions et le responsable la retrouve dans « Plan d'actions » jusqu'à ce qu'elle soit terminée.</HelpTip>
+                  </div>
                   {decisions.length === 0 && <p className="text-sm text-gray-400 mb-2">Aucune décision enregistrée.</p>}
                   <ul className="space-y-1.5 mb-2">
                     {decisions.map((a) => (
@@ -344,9 +373,12 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                 </div>
 
                 {canEdit && (
-                  <button type="button" onClick={() => saveSheet(name)} disabled={saving === name} className={primaryBtn}>
-                    {saving === name ? 'Enregistrement…' : 'Enregistrer la fiche'}
-                  </button>
+                  <div className="space-y-1">
+                    <button type="button" onClick={() => saveSheet(name)} disabled={saving === name} className={primaryBtn}>
+                      {saving === name ? 'Enregistrement…' : 'Enregistrer la fiche'}
+                    </button>
+                    <p className="text-xs text-gray-500">À l'enregistrement, chaque ligne de « Besoins » devient une action du plan.</p>
+                  </div>
                 )}
               </div>
             )}
