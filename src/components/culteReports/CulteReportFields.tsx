@@ -1,5 +1,11 @@
+import type { ReactNode } from 'react';
 import { CulteReportType } from '../../types/culteReport.types';
 import { CulteReportFormValues } from '../../utils/culteReportFormHelpers';
+import { SONO_SECTIONS, type SonoChoice, type SonoSectionKey } from '../../lib/sonoReportFields';
+import { HelpTip } from '../culteBrief/ui';
+
+// Champs des rapports de culte des départements. Mêmes rubriques, même ordre et mêmes données que d'habitude :
+// seuls les intitulés, les aides et le confort de saisie (pavé numérique, totaux, contrôles) ont été améliorés.
 
 interface CulteReportFieldsProps {
   reportType: CulteReportType;
@@ -10,12 +16,92 @@ interface CulteReportFieldsProps {
   sonoSection?: 'before' | 'during' | 'after';
 }
 
-const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
+const inputCls = 'w-full px-3 py-2.5 border border-[#D8D1C4] rounded-[10px] bg-white text-base sm:text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
 const labelCls = 'block text-sm font-medium text-gray-700 mb-1';
 
 /** Selects the field's current content on focus so typing immediately replaces the default "0" instead of appending to it. */
 function selectOnFocus(e: React.FocusEvent<HTMLInputElement>) {
   e.target.select();
+}
+
+const num = (v: string) => {
+  const parsed = parseInt(v, 10);
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
+
+/** Rubrique : un titre, une phrase qui dit quoi saisir, puis les champs. */
+function Section({ title, intro, help, children }: { title: string; intro?: string; help?: ReactNode; children: ReactNode }) {
+  return (
+    <fieldset className="border border-[#E7E1D6] rounded-2xl p-4 space-y-3 bg-white">
+      <legend className="text-sm font-semibold text-[#1C2321] px-1">
+        {title}
+        {help && <span className="ml-1"><HelpTip>{help}</HelpTip></span>}
+      </legend>
+      {intro && <p className="text-xs text-[#5B6461] -mt-1">{intro}</p>}
+      {children}
+    </fieldset>
+  );
+}
+
+/** Champ nombre : pavé numérique sur téléphone, le « 0 » est remplacé dès qu'on tape. */
+function NumField({ label, value, onChange, hint }: { label: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; hint?: string }) {
+  return (
+    <label className="block">
+      <span className={labelCls}>{label}</span>
+      <input type="number" inputMode="numeric" min="0" onFocus={selectOnFocus} value={value} onChange={onChange} className={inputCls} />
+      {hint && <span className="block mt-1 text-xs text-[#5B6461]">{hint}</span>}
+    </label>
+  );
+}
+
+function Total({ label, value, suffix }: { label: string; value: number; suffix?: string }) {
+  return (
+    <p className="flex items-center justify-between rounded-xl bg-[#E3EEE9]/60 px-3 py-2 text-sm text-[#0E4D3F]">
+      <span>{label}</span>
+      <strong className="text-base">
+        {value.toLocaleString('fr-FR')}
+        {suffix ? ` ${suffix}` : ''}
+      </strong>
+    </p>
+  );
+}
+
+function Warning({ children }: { children: ReactNode }) {
+  return <p className="rounded-xl bg-[#FBF1DC] px-3 py-2 text-sm text-[#8A5A0B]">{children}</p>;
+}
+
+const TONE_ON: Record<SonoChoice['tone'], string> = {
+  good: 'bg-[#1E6B3F] border-[#1E6B3F] text-white',
+  warn: 'bg-[#C8922A] border-[#C8922A] text-[#1C2321]',
+  bad: 'bg-[#B42318] border-[#B42318] text-white',
+};
+
+/** Un point du rapport Sono : les réponses possibles en boutons, la réponse choisie bien visible. */
+function ChoiceRow({ label, hint, choices, value, onChange }: { label: string; hint?: string; choices: SonoChoice[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="py-2.5 border-b border-[#EFEAE0] last:border-b-0" role="group" aria-label={label}>
+      <p className="text-sm font-medium text-[#1C2321]">{label}</p>
+      {hint && <p className="text-xs text-[#5B6461] mt-0.5">{hint}</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {choices.map((c) => {
+          const on = value === c.value;
+          return (
+            <button
+              key={c.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(c.value)}
+              className={`min-h-[40px] px-4 rounded-xl border text-sm font-semibold transition-colors ${
+                on ? TONE_ON[c.tone] : 'bg-white border-[#D8D1C4] text-[#3F4744] hover:border-[#0E4D3F]'
+              }`}
+            >
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function CulteReportFields({ reportType, values: v, onChange, sonoSection }: CulteReportFieldsProps) {
@@ -24,150 +110,176 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
   ) => onChange(key, e.target.value as CulteReportFormValues[K]);
 
   if (reportType === 'worship') {
+    const participants = num(v.adultMen) + num(v.adultWomen) + num(v.childBoys) + num(v.childGirls) + num(v.servedMen) + num(v.servedWomen);
+    const newMembers = num(v.newMemberMen) + num(v.newMemberWomen) + num(v.newMemberBlooms) + num(v.newMemberChildren);
     return (
       <>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>Thème du message</label>
-            <input type="text" value={v.messageTheme} onChange={set('messageTheme')} className={inputCls} />
-          </div>
-          <div>
-            <label className={labelCls}>Source / référence du message</label>
-            <input type="text" value={v.messageSource} onChange={set('messageSource')} className={inputCls} />
-          </div>
+          <label className="block">
+            <span className={labelCls}>Thème du message</span>
+            <input type="text" value={v.messageTheme} onChange={set('messageTheme')} placeholder="ex : La grâce qui relève" className={inputCls} />
+          </label>
+          <label className="block">
+            <span className={labelCls}>Source / référence du message</span>
+            <input type="text" value={v.messageSource} onChange={set('messageSource')} placeholder="ex : Jean 3.16" className={inputCls} />
+          </label>
         </div>
-        <fieldset className="border rounded-md p-4 space-y-3">
-          <legend className="text-sm font-semibold text-gray-700 px-1">Présence</legend>
+        <Section title="Présence" intro="Comptez toutes les personnes présentes à ce culte, B.O.S.S (serviteurs en service) compris.">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div><label className={labelCls}>Hommes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.adultMen} onChange={set('adultMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Femmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.adultWomen} onChange={set('adultWomen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Garçons</label><input type="number" min="0" onFocus={selectOnFocus} value={v.childBoys} onChange={set('childBoys')} className={inputCls} /></div>
-            <div><label className={labelCls}>Filles</label><input type="number" min="0" onFocus={selectOnFocus} value={v.childGirls} onChange={set('childGirls')} className={inputCls} /></div>
-            <div><label className={labelCls}>B.O.S.S H.</label><input type="number" min="0" onFocus={selectOnFocus} value={v.servedMen} onChange={set('servedMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>B.O.S.S F.</label><input type="number" min="0" onFocus={selectOnFocus} value={v.servedWomen} onChange={set('servedWomen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Bloom</label><input type="number" min="0" onFocus={selectOnFocus} value={v.blooms} onChange={set('blooms')} className={inputCls} /></div>
+            <NumField label="Hommes" value={v.adultMen} onChange={set('adultMen')} />
+            <NumField label="Femmes" value={v.adultWomen} onChange={set('adultWomen')} />
+            <NumField label="Garçons" value={v.childBoys} onChange={set('childBoys')} />
+            <NumField label="Filles" value={v.childGirls} onChange={set('childGirls')} />
+            <NumField label="B.O.S.S hommes" value={v.servedMen} onChange={set('servedMen')} />
+            <NumField label="B.O.S.S femmes" value={v.servedWomen} onChange={set('servedWomen')} />
+            <NumField label="Bloom" value={v.blooms} onChange={set('blooms')} />
           </div>
-        </fieldset>
-        <fieldset className="border rounded-md p-4 space-y-3">
-          <legend className="text-sm font-semibold text-gray-700 px-1">Conversions</legend>
+          <Total label="Total des participants (sans les Bloom)" value={participants} />
+        </Section>
+        <Section title="Conversions" intro="Les personnes qui ont donné leur vie à Jésus pendant ce culte.">
           <div className="grid grid-cols-2 gap-3">
-            <div><label className={labelCls}>Hommes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.conversionMen} onChange={set('conversionMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Femmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.conversionWomen} onChange={set('conversionWomen')} className={inputCls} /></div>
+            <NumField label="Hommes" value={v.conversionMen} onChange={set('conversionMen')} />
+            <NumField label="Femmes" value={v.conversionWomen} onChange={set('conversionWomen')} />
           </div>
-        </fieldset>
-        <fieldset className="border rounded-md p-4 space-y-3">
-          <legend className="text-sm font-semibold text-gray-700 px-1">Nouveaux membres</legend>
+        </Section>
+        <Section title="Nouveaux membres" intro="Les nouveaux accueillis à ce culte.">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div><label className={labelCls}>Hommes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.newMemberMen} onChange={set('newMemberMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Femmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.newMemberWomen} onChange={set('newMemberWomen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Bloom</label><input type="number" min="0" onFocus={selectOnFocus} value={v.newMemberBlooms} onChange={set('newMemberBlooms')} className={inputCls} /></div>
-            <div><label className={labelCls}>Enfants</label><input type="number" min="0" onFocus={selectOnFocus} value={v.newMemberChildren} onChange={set('newMemberChildren')} className={inputCls} /></div>
+            <NumField label="Hommes" value={v.newMemberMen} onChange={set('newMemberMen')} />
+            <NumField label="Femmes" value={v.newMemberWomen} onChange={set('newMemberWomen')} />
+            <NumField label="Bloom" value={v.newMemberBlooms} onChange={set('newMemberBlooms')} />
+            <NumField label="Enfants" value={v.newMemberChildren} onChange={set('newMemberChildren')} />
           </div>
-        </fieldset>
+          <Total label="Total des nouveaux membres" value={newMembers} />
+        </Section>
       </>
     );
   }
 
   if (reportType === 'adn') {
+    const visitors = num(v.newVisitorMen) + num(v.newVisitorWomen);
     return (
       <>
-        <fieldset className="border rounded-md p-4 space-y-3">
-          <legend className="text-sm font-semibold text-gray-700 px-1">Nouveaux visiteurs</legend>
+        <Section title="Nouveaux visiteurs" intro="Les personnes venues pour la première fois et reçues par l'ADN à ce culte.">
           <div className="grid grid-cols-2 gap-3">
-            <div><label className={labelCls}>Hommes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.newVisitorMen} onChange={set('newVisitorMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Femmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.newVisitorWomen} onChange={set('newVisitorWomen')} className={inputCls} /></div>
+            <NumField label="Hommes" value={v.newVisitorMen} onChange={set('newVisitorMen')} />
+            <NumField label="Femmes" value={v.newVisitorWomen} onChange={set('newVisitorWomen')} />
           </div>
-        </fieldset>
-        <fieldset className="border rounded-md p-4 space-y-3">
-          <legend className="text-sm font-semibold text-gray-700 px-1">Décisions</legend>
-          <div><label className={labelCls}>Indécis</label><input type="number" min="0" onFocus={selectOnFocus} value={v.undecided} onChange={set('undecided')} className={inputCls} /></div>
+          <Total label="Total des nouveaux visiteurs" value={visitors} />
+        </Section>
+        <Section title="Décisions" intro="Ce que les nouveaux visiteurs ont décidé.">
+          <NumField label="Indécis" value={v.undecided} onChange={set('undecided')} hint="Pas encore décidés." />
           <div className="grid grid-cols-2 gap-3">
-            <div><label className={labelCls}>Veut rejoindre — Hommes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.wantsToJoinMen} onChange={set('wantsToJoinMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Veut rejoindre — Femmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.wantsToJoinWomen} onChange={set('wantsToJoinWomen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Donne sa vie — Hommes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.wantsLifeMen} onChange={set('wantsLifeMen')} className={inputCls} /></div>
-            <div><label className={labelCls}>Donne sa vie — Femmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.wantsLifeWomen} onChange={set('wantsLifeWomen')} className={inputCls} /></div>
+            <NumField label="Veut rejoindre — Hommes" value={v.wantsToJoinMen} onChange={set('wantsToJoinMen')} />
+            <NumField label="Veut rejoindre — Femmes" value={v.wantsToJoinWomen} onChange={set('wantsToJoinWomen')} />
+            <NumField label="Donne sa vie — Hommes" value={v.wantsLifeMen} onChange={set('wantsLifeMen')} />
+            <NumField label="Donne sa vie — Femmes" value={v.wantsLifeWomen} onChange={set('wantsLifeWomen')} />
           </div>
-        </fieldset>
+          <p className="text-xs text-[#5B6461]">« Veut rejoindre » : veut rejoindre l'église. « Donne sa vie » : donne sa vie à Jésus.</p>
+        </Section>
       </>
     );
   }
 
   if (reportType === 'finance') {
+    const total = num(v.tithes) + num(v.regularOfferings) + num(v.specialOfferings);
     return (
-      <fieldset className="border rounded-md p-4 space-y-3">
-        <legend className="text-sm font-semibold text-gray-700 px-1">Offrandes</legend>
-        <div><label className={labelCls}>Dîmes</label><input type="number" min="0" onFocus={selectOnFocus} value={v.tithes} onChange={set('tithes')} className={inputCls} /></div>
-        <div><label className={labelCls}>Offrandes régulières</label><input type="number" min="0" onFocus={selectOnFocus} value={v.regularOfferings} onChange={set('regularOfferings')} className={inputCls} /></div>
-        <div><label className={labelCls}>Offrandes spéciales</label><input type="number" min="0" onFocus={selectOnFocus} value={v.specialOfferings} onChange={set('specialOfferings')} className={inputCls} /></div>
-      </fieldset>
+      <Section title="Offrandes" intro="Les montants en francs CFA, en chiffres seulement (sans espace ni point).">
+        <NumField label="Dîmes" value={v.tithes} onChange={set('tithes')} />
+        <NumField label="Offrandes régulières" value={v.regularOfferings} onChange={set('regularOfferings')} />
+        <NumField label="Offrandes spéciales" value={v.specialOfferings} onChange={set('specialOfferings')} />
+        <Total label="Total" value={total} suffix="FCFA" />
+      </Section>
     );
   }
 
   if (reportType === 'sainte_cene') {
+    const painsLeft = num(v.painsPreparees) - num(v.painsDistribuees);
+    const vinsLeft = num(v.vinsPreparees) - num(v.vinsDistribuees);
     return (
-      <fieldset className="border rounded-md p-4 space-y-3">
-        <legend className="text-sm font-semibold text-gray-700 px-1">Sainte Cène</legend>
+      <Section title="Sainte Cène" intro="Ce qui a été préparé, puis ce qui a été distribué : le reste se calcule tout seul.">
         <div className="grid grid-cols-2 gap-3">
-          <div><label className={labelCls}>Pains préparés</label><input type="number" min="0" onFocus={selectOnFocus} value={v.painsPreparees} onChange={set('painsPreparees')} className={inputCls} /></div>
-          <div><label className={labelCls}>Vins préparés</label><input type="number" min="0" onFocus={selectOnFocus} value={v.vinsPreparees} onChange={set('vinsPreparees')} className={inputCls} /></div>
-          <div><label className={labelCls}>Pains distribués</label><input type="number" min="0" onFocus={selectOnFocus} value={v.painsDistribuees} onChange={set('painsDistribuees')} className={inputCls} /></div>
-          <div><label className={labelCls}>Vins distribués</label><input type="number" min="0" onFocus={selectOnFocus} value={v.vinsDistribuees} onChange={set('vinsDistribuees')} className={inputCls} /></div>
+          <NumField label="Pains préparés" value={v.painsPreparees} onChange={set('painsPreparees')} />
+          <NumField label="Vins préparés" value={v.vinsPreparees} onChange={set('vinsPreparees')} />
+          <NumField label="Pains distribués" value={v.painsDistribuees} onChange={set('painsDistribuees')} />
+          <NumField label="Vins distribués" value={v.vinsDistribuees} onChange={set('vinsDistribuees')} />
         </div>
-      </fieldset>
+        <div className="grid grid-cols-2 gap-3">
+          <Total label="Pains restants" value={painsLeft} />
+          <Total label="Vins restants" value={vinsLeft} />
+        </div>
+        {(painsLeft < 0 || vinsLeft < 0) && <Warning>Plus de distribués que de préparés : vérifiez les chiffres.</Warning>}
+      </Section>
     );
   }
 
   if (reportType === 'sono') {
-    const beforeBlock = (
-      <fieldset className="border rounded-md p-4 space-y-3">
-        <legend className="text-sm font-semibold text-gray-700 px-1">Avant le culte</legend>
-        {(Object.keys(v.sonoBefore) as (keyof typeof v.sonoBefore)[]).map((key) => (
-          <div key={key} className="flex items-center justify-between">
-            <label className="text-sm text-gray-700">{key}</label>
-            <select
-              value={v.sonoBefore[key]}
-              onChange={(e) => onChange('sonoBefore', { ...v.sonoBefore, [key]: e.target.value })}
-              className="px-2 py-1 border border-gray-300 rounded-md text-sm"
-            >
-              <option value="OK">OK</option>
-              <option value="NOK">NOK</option>
-            </select>
+    const setPoint = (section: SonoSectionKey, key: string, value: string) =>
+      onChange(section, { ...(v[section] as Record<string, string>), [key]: value } as CulteReportFormValues[typeof section]);
+
+    const sectionBlock = (index: 0 | 1 | 2, extra?: ReactNode) => {
+      const section = SONO_SECTIONS[index];
+      const current = v[section.key] as Record<string, string>;
+      return (
+        <Section
+          title={section.title}
+          intro={`${section.intro} Tout est réglé sur la bonne réponse : touchez seulement ce qui ne s'est pas bien passé.`}
+        >
+          <div>
+            {section.points.map((point) => (
+              <ChoiceRow
+                key={point.key}
+                label={point.label}
+                hint={point.hint}
+                choices={point.choices}
+                value={current[point.key]}
+                onChange={(value) => setPoint(section.key, point.key, value)}
+              />
+            ))}
           </div>
-        ))}
-      </fieldset>
-    );
-    const duringBlock = (
-      <fieldset className="border rounded-md p-4 space-y-3">
-        <legend className="text-sm font-semibold text-gray-700 px-1">Pendant le culte</legend>
-        <div>
-          <label className={labelCls}>Problèmes techniques</label>
-          <textarea
-            rows={2}
-            value={v.sonoDuring.technicalProblems}
-            onChange={(e) => onChange('sonoDuring', { ...v.sonoDuring, technicalProblems: e.target.value })}
-            className={inputCls}
-          />
-        </div>
-      </fieldset>
+          {extra}
+        </Section>
+      );
+    };
+
+    const beforeBlock = sectionBlock(0);
+    const duringBlock = sectionBlock(
+      1,
+      <label className="block">
+        <span className={labelCls}>Problèmes techniques</span>
+        <textarea
+          rows={2}
+          value={v.sonoDuring.technicalProblems}
+          onChange={(e) => onChange('sonoDuring', { ...v.sonoDuring, technicalProblems: e.target.value })}
+          placeholder="ex : coupure du micro du prédicateur vers 10h20 pendant 2 minutes"
+          className={inputCls}
+        />
+        <span className="block mt-1 text-xs text-[#5B6461]">Ce qui s'est passé et à quel moment. Laissez vide s'il n'y a eu aucun problème.</span>
+      </label>
     );
     const afterBlock = (
       <>
-        <fieldset className="border rounded-md p-4 space-y-3">
-          <legend className="text-sm font-semibold text-gray-700 px-1">Après le culte</legend>
-          <div>
-            <label className={labelCls}>Heure de publication audio</label>
+        {sectionBlock(
+          2,
+          <label className="block">
+            <span className={labelCls}>Heure de publication du replay audio</span>
             <input
-              type="text"
+              type="time"
               value={v.sonoAfter.audioReplayTime}
               onChange={(e) => onChange('sonoAfter', { ...v.sonoAfter, audioReplayTime: e.target.value })}
               className={inputCls}
             />
-          </div>
-        </fieldset>
-        <div>
-          <label className={labelCls}>Observations générales</label>
-          <textarea rows={3} value={v.generalObservations} onChange={set('generalObservations')} className={inputCls} />
-        </div>
+          </label>
+        )}
+        <label className="block">
+          <span className={labelCls}>Observations générales</span>
+          <textarea
+            rows={3}
+            value={v.generalObservations}
+            onChange={set('generalObservations')}
+            placeholder="ex : nouveau câble à prévoir pour la console ; bonne coordination avec la louange"
+            className={inputCls}
+          />
+        </label>
       </>
     );
 
@@ -184,21 +296,25 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
   }
 
   if (reportType === 'academie') {
+    const tooMany = num(v.presentStudents) > num(v.actualStudents) && num(v.actualStudents) > 0;
     return (
-      <fieldset className="border rounded-md p-4 space-y-3">
-        <legend className="text-sm font-semibold text-gray-700 px-1">Classe</legend>
-        <div><label className={labelCls}>Nom de la classe</label><input type="text" value={v.className} onChange={set('className')} className={inputCls} /></div>
+      <Section title="Classe" intro="Le cours de ce jour, puis ce qui est prévu pour le prochain.">
+        <label className="block"><span className={labelCls}>Nom de la classe</span><input type="text" value={v.className} onChange={set('className')} className={inputCls} /></label>
         <div className="grid grid-cols-2 gap-3">
-          <div><label className={labelCls}>Étudiants inscrits</label><input type="number" min="0" onFocus={selectOnFocus} value={v.actualStudents} onChange={set('actualStudents')} className={inputCls} /></div>
-          <div><label className={labelCls}>Étudiants présents</label><input type="number" min="0" onFocus={selectOnFocus} value={v.presentStudents} onChange={set('presentStudents')} className={inputCls} /></div>
+          <NumField label="Étudiants inscrits" value={v.actualStudents} onChange={set('actualStudents')} />
+          <NumField label="Étudiants présents" value={v.presentStudents} onChange={set('presentStudents')} />
         </div>
-        <div><label className={labelCls}>Modérateur</label><input type="text" value={v.moderator} onChange={set('moderator')} className={inputCls} /></div>
-        <div><label className={labelCls}>Cours du jour</label><input type="text" value={v.courseOfTheDay} onChange={set('courseOfTheDay')} className={inputCls} /></div>
-        <div><label className={labelCls}>Ambiance spirituelle</label><input type="text" value={v.spiritualAtmosphere} onChange={set('spiritualAtmosphere')} className={inputCls} /></div>
-        <div><label className={labelCls}>Participation de la classe</label><input type="text" value={v.classParticipation} onChange={set('classParticipation')} className={inputCls} /></div>
-        <div><label className={labelCls}>Prochain cours</label><input type="text" value={v.nextCourse} onChange={set('nextCourse')} className={inputCls} /></div>
-        <div><label className={labelCls}>Prochain modérateur</label><input type="text" value={v.nextModerator} onChange={set('nextModerator')} className={inputCls} /></div>
-      </fieldset>
+        {tooMany && <Warning>Plus de présents que d'inscrits : vérifiez les chiffres.</Warning>}
+        <label className="block"><span className={labelCls}>Modérateur</span><input type="text" value={v.moderator} onChange={set('moderator')} className={inputCls} /></label>
+        <label className="block"><span className={labelCls}>Cours du jour</span><input type="text" value={v.courseOfTheDay} onChange={set('courseOfTheDay')} className={inputCls} /></label>
+        <label className="block"><span className={labelCls}>Ambiance spirituelle</span><input type="text" value={v.spiritualAtmosphere} onChange={set('spiritualAtmosphere')} placeholder="ex : forte présence de Dieu, classe attentive" className={inputCls} /></label>
+        <label className="block"><span className={labelCls}>Participation de la classe</span><input type="text" value={v.classParticipation} onChange={set('classParticipation')} placeholder="ex : beaucoup de questions, bonne participation" className={inputCls} /></label>
+        <p className="pt-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6461]">Prochain cours</p>
+        <label className="block"><span className={labelCls}>Prochain cours</span><input type="text" value={v.nextCourse} onChange={set('nextCourse')} className={inputCls} /></label>
+        <label className="block"><span className={labelCls}>Prochain modérateur</span><input type="text" value={v.nextModerator} onChange={set('nextModerator')} className={inputCls} /></label>
+        <label className="block"><span className={labelCls}>Méditation à préparer</span><input type="text" value={v.nextMeditation} onChange={set('nextMeditation')} className={inputCls} /></label>
+        <label className="block"><span className={labelCls}>Exercice à faire</span><input type="text" value={v.nextExercise} onChange={set('nextExercise')} className={inputCls} /></label>
+      </Section>
     );
   }
 

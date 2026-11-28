@@ -11,6 +11,7 @@ import {
   AcademieReportData,
 } from '../../types/culteReport.types';
 import { exportCulteReportPdf } from '../../utils/culteReportPdf';
+import { sonoPointLabel } from '../../lib/sonoReportFields';
 
 interface CulteReportPreviewModalProps {
   report: CulteReport;
@@ -218,22 +219,22 @@ function renderBody(report: CulteReport) {
           </div>
           <Section title="Avant le culte">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label="Vérification matériel" value={statusLabel(d.beforeService?.materialCheck)} />
-              <Field label="Test qualité son" value={statusLabel(d.beforeService?.soundQualityTest)} />
-              <Field label="Test live streaming" value={statusLabel(d.beforeService?.liveStreamingTest)} />
-              <Field label="Test son en ligne" value={statusLabel(d.beforeService?.onlineSoundTest)} />
-              <Field label="Test vidéo en ligne" value={statusLabel(d.beforeService?.onlineVideoTest)} />
-              <Field label="Préparation équipement photo" value={statusLabel(d.beforeService?.photoEquipmentPrep)} />
+              <Field label={sonoPointLabel('materialCheck')} value={statusLabel(d.beforeService?.materialCheck)} />
+              <Field label={sonoPointLabel('soundQualityTest')} value={statusLabel(d.beforeService?.soundQualityTest)} />
+              <Field label={sonoPointLabel('liveStreamingTest')} value={statusLabel(d.beforeService?.liveStreamingTest)} />
+              <Field label={sonoPointLabel('onlineSoundTest')} value={statusLabel(d.beforeService?.onlineSoundTest)} />
+              <Field label={sonoPointLabel('onlineVideoTest')} value={statusLabel(d.beforeService?.onlineVideoTest)} />
+              <Field label={sonoPointLabel('photoEquipmentPrep')} value={statusLabel(d.beforeService?.photoEquipmentPrep)} />
             </div>
           </Section>
           <Section title="Pendant le culte">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label="Lancement proclamation" value={statusLabel(d.duringService?.proclamationLaunch)} />
-              <Field label="Qualité son salle" value={statusLabel(d.duringService?.roomSoundQuality)} />
-              <Field label="Live streaming" value={statusLabel(d.duringService?.liveStreaming)} />
-              <Field label="Qualité son en ligne" value={statusLabel(d.duringService?.onlineSoundQuality)} />
-              <Field label="Qualité vidéo en ligne" value={statusLabel(d.duringService?.onlineVideoQuality)} />
-              <Field label="Photos pendant culte" value={statusLabel(d.duringService?.photoshootDuringService)} />
+              <Field label={sonoPointLabel('proclamationLaunch')} value={statusLabel(d.duringService?.proclamationLaunch)} />
+              <Field label={sonoPointLabel('roomSoundQuality')} value={statusLabel(d.duringService?.roomSoundQuality)} />
+              <Field label={sonoPointLabel('liveStreaming')} value={statusLabel(d.duringService?.liveStreaming)} />
+              <Field label={sonoPointLabel('onlineSoundQuality')} value={statusLabel(d.duringService?.onlineSoundQuality)} />
+              <Field label={sonoPointLabel('onlineVideoQuality')} value={statusLabel(d.duringService?.onlineVideoQuality)} />
+              <Field label={sonoPointLabel('photoshootDuringService')} value={statusLabel(d.duringService?.photoshootDuringService)} />
             </div>
             {d.duringService?.technicalProblems && (
               <p className="mt-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">
@@ -243,11 +244,11 @@ function renderBody(report: CulteReport) {
           </Section>
           <Section title="Après le culte">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label="Photos servants" value={statusLabel(d.afterService?.servantsPhotos)} />
-              <Field label="Masquage photos" value={statusLabel(d.afterService?.photoMasking)} />
-              <Field label="Publication replay audio" value={statusLabel(d.afterService?.audioReplayPublication)} />
-              <Field label="Publication replay vidéo" value={statusLabel(d.afterService?.videoReplayPublication)} />
-              <Field label="Archivage fichiers" value={statusLabel(d.afterService?.fileArchiving)} />
+              <Field label={sonoPointLabel('servantsPhotos')} value={statusLabel(d.afterService?.servantsPhotos)} />
+              <Field label={sonoPointLabel('photoMasking')} value={statusLabel(d.afterService?.photoMasking)} />
+              <Field label={sonoPointLabel('audioReplayPublication')} value={statusLabel(d.afterService?.audioReplayPublication)} />
+              <Field label={sonoPointLabel('videoReplayPublication')} value={statusLabel(d.afterService?.videoReplayPublication)} />
+              <Field label={sonoPointLabel('fileArchiving')} value={statusLabel(d.afterService?.fileArchiving)} />
             </div>
           </Section>
           {d.generalObservations && (

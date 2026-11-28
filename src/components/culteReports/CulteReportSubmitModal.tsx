@@ -91,6 +91,14 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const [isEditCustomMeetingType, setIsEditCustomMeetingType] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
+  // Nom de l'étape de saisie, dans les mots du département
+  const DATA_STEP_LABELS: Partial<Record<CulteReportType, string>> = {
+    worship: 'Présence et conversions',
+    adn: 'Nouveaux visiteurs et décisions',
+    finance: 'Offrandes',
+    sainte_cene: 'Pains et vins',
+    academie: 'La classe',
+  };
   const steps: Step[] = useMemo(() => {
     const dataSteps: Step[] = reportType === 'sono'
       ? [
@@ -98,7 +106,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           { key: 'data-during', label: 'Pendant le culte' },
           { key: 'data-after', label: 'Après le culte' },
         ]
-      : [{ key: 'data', label: 'Données du rapport' }];
+      : [{ key: 'data', label: DATA_STEP_LABELS[reportType] ?? 'Données du rapport' }];
     return [{ key: 'event', label: 'Culte du jour' }, ...dataSteps, { key: 'notes', label: debrief.enabled ? 'Débrief' : 'Notes & besoins' }];
   }, [reportType, debrief.enabled]);
   const currentStep = steps[stepIndex];
