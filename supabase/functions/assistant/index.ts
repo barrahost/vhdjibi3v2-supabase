@@ -9,6 +9,9 @@
 //   Synthèse du débrief : { churchId, userId, action: 'debrief-synthesis', debrief: { culte, date, theme, departments, sheets, nok, actions } }
 //     -> { synthesis: { planned, happened, worked, failed, why, decision, arbitration, conclusion, actions: [...] } } ou { error }
 //     (aucune donnée de personne : seulement les fiches de débrief des départements et le contrôle)
+//   Résumé de la semaine (pasteurs) : { churchId, userId, action: 'weekly-summary', facts: { ...chiffres de la semaine } }
+//     -> { summary: { headline, highlights: string[], attention: string[], suggestion } } ou { error }
+//     (seulement des chiffres et des constats d'organisation, aucun nom ni numéro)
 //
 // L'assistant explique comment se servir de l'appli. Il ne lit aucune donnée des membres (âmes, rapports…) :
 // il ne reçoit que la question, la page ouverte et les entrées de menu de la personne.
@@ -89,6 +92,8 @@ Module Cultes : brief et débrief, en 4 étapes par culte (page « Cultes » ou 
 Le programme récurrent (jours et heures des cultes) est réglé par la direction du culte.
 
 Stagiaires : ils suivent des âmes comme un berger, enregistrent leurs âmes évangélisées, et pour leur département (celui de leur fiche B.O.S.S) : rapport de culte s'il existe, contrôle, débrief et actions. Ils ne préparent pas le brief.
+
+Tableau de bord des pasteurs : la carte « Résumé de la semaine » est préparée par ${ASSISTANT_NAME} à partir des chiffres de la semaine (cultes, débriefs, plan d'actions, âmes, évangélisation, suivi) ; elle se prépare d'elle-même une fois par semaine et le bouton « Actualiser » la refait.
 
 Statistiques (selon les droits) : vue d'ensemble, suivi pastoral, interactions, évangélisation, progression spirituelle, directs YouTube.
 
@@ -283,6 +288,61 @@ async function debriefSynthesis(d: any) {
   return { synthesis: parsed, usage: response.usage };
 }
 
+
+// ── Résumé de la semaine pour les pasteurs ──────────────────────────────────────────────────────────
+const WEEKLY_PROMPT = `Tu prépares, pour les pasteurs d'une église (application « Bergerie »), le résumé de la semaine écoulée.
+On te donne uniquement des chiffres et des constats d'organisation (cultes, débriefs, plan d'actions, âmes, évangélisation, suivi des bergers, demandes en attente), avec la semaine précédente quand elle est connue.
+Réponds avec :
+- headline : une phrase qui dit l'essentiel de la semaine.
+- highlights : 2 à 5 points, les bonnes nouvelles d'abord, chacun avec son chiffre (ex. « 312 participants au 1er culte, +18 par rapport à la semaine dernière »).
+- attention : 0 à 4 points qui demandent l'attention ou une décision des pasteurs (débrief non fait, actions en retard ou à arbitrer, âmes sans évangéliste, suivi en baisse…). Vide si rien ne presse.
+- suggestion : une seule suggestion concrète pour la semaine qui vient, en une phrase.
+Règles : français simple, ton pastoral et bienveillant, phrases courtes, pas de jargon. N'utilise que les chiffres fournis : n'invente rien, ne calcule pas de pourcentage qui n'est pas donné, et si un chiffre manque, n'en parle pas. Ne cite aucun nom de personne.`;
+
+const WEEKLY_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['headline', 'highlights', 'attention', 'suggestion'],
+  properties: {
+    headline: { type: 'string' },
+    highlights: { type: 'array', items: { type: 'string' } },
+    attention: { type: 'array', items: { type: 'string' } },
+    suggestion: { type: 'string' },
+  },
+} as const;
+
+async function weeklySummary(facts: unknown) {
+  // Les chiffres arrivent en JSON ; on borne la taille pour ne jamais envoyer de liste démesurée
+  const text = JSON.stringify(facts ?? {}, null, 1).slice(0, 12000);
+  const response = await anthropic.beta.messages.create({
+    model: MODEL,
+    max_tokens: 16000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: WEEKLY_SCHEMA as unknown as Record<string, unknown> } },
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: WEEKLY_PROMPT,
+    messages: [{ role: 'user', content: `Chiffres de la semaine :\n${text}` }],
+  });
+  if (response.stop_reason === 'refusal') throw new Error('refusal');
+  if (response.stop_reason === 'max_tokens') throw new Error('truncated');
+  const raw = response.content
+    .filter((block) => block.type === 'text')
+    .map((block) => (block as { text: string }).text)
+    .join('');
+  const parsed = JSON.parse(raw);
+  const list = (v: unknown, max: number) =>
+    (Array.isArray(v) ? v : []).map((x) => String(x ?? '').trim()).filter(Boolean).slice(0, max);
+  return {
+    summary: {
+      headline: String(parsed.headline ?? '').trim(),
+      highlights: list(parsed.highlights, 5),
+      attention: list(parsed.attention, 4),
+      suggestion: String(parsed.suggestion ?? '').trim(),
+    },
+    usage: response.usage,
+  };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
@@ -297,8 +357,15 @@ serve(async (req) => {
   const churchId = typeof body?.churchId === 'string' ? body.churchId : '';
   const userId = typeof body?.userId === 'string' ? body.userId : '';
   const isSynthesis = body?.action === 'debrief-synthesis';
-  const messages = isSynthesis ? null : cleanMessages(body?.messages);
-  if (!churchId || !userId || (!isSynthesis && !messages) || (isSynthesis && typeof body?.debrief !== 'object')) {
+  const isWeekly = body?.action === 'weekly-summary';
+  const messages = isSynthesis || isWeekly ? null : cleanMessages(body?.messages);
+  if (
+    !churchId ||
+    !userId ||
+    (!isSynthesis && !isWeekly && !messages) ||
+    (isSynthesis && typeof body?.debrief !== 'object') ||
+    (isWeekly && typeof body?.facts !== 'object')
+  ) {
     return json({ error: 'Requête invalide' }, 400);
   }
 
@@ -307,6 +374,18 @@ serve(async (req) => {
     const quota = await takeQuota(churchId, userId);
     if (quota === 'user') return json({ error: `Vous avez posé ${MAX_PER_USER_PER_DAY} questions aujourd'hui : ${ASSISTANT_NAME} vous retrouve demain.` }, 429);
     if (quota === 'church') return json({ error: `${ASSISTANT_NAME} a beaucoup travaillé aujourd'hui : réessayez demain.` }, 429);
+
+    if (isWeekly) {
+      try {
+        const { summary, usage } = await weeklySummary(body.facts);
+        void addTokens(churchId, userId, usage).catch(() => undefined);
+        return json({ summary });
+      } catch (error) {
+        if (error instanceof Anthropic.APIError) throw error;
+        console.error('Résumé de la semaine :', error);
+        return json({ error: "Le résumé n'a pas pu être préparé. Réessayez plus tard." }, 502);
+      }
+    }
 
     if (isSynthesis) {
       try {
