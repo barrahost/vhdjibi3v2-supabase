@@ -59,7 +59,7 @@ import { getChurchId } from '../lib/churchId';
 import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { CulteReportType, DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
 import { isBaptismDepartmentName } from '../lib/baptism';
-import { loadInternReportTypes } from '../services/internReports.service';
+import { loadInternDepartments, type InternDepartment } from '../services/internReports.service';
 
 const CULTE_REPORT_NAV_LABEL: Record<CulteReportType, string> = {
   worship: 'Gestion de Culte',
@@ -160,21 +160,26 @@ export function useNavigationItems(): NavItem[] {
   }, [user]);
 
   // Stagiaire : rapports de culte des départements où il sert (quand ils en ont un)
-  const [internReports, setInternReports] = useState<CulteReportType[]>([]);
+  const [internDepartments, setInternDepartments] = useState<InternDepartment[]>([]);
   const isIntern = hasRole('intern');
   useEffect(() => {
     if (!isIntern || !user?.phone) {
-      setInternReports([]);
+      setInternDepartments([]);
       return;
     }
     let cancelled = false;
-    loadInternReportTypes(user.phone)
-      .then((types) => !cancelled && setInternReports(types))
-      .catch((error) => console.error('Rapports du stagiaire :', error));
+    loadInternDepartments(user.phone)
+      .then((list) => !cancelled && setInternDepartments(list))
+      .catch((error) => console.error('Départements du stagiaire :', error));
     return () => {
       cancelled = true;
     };
   }, [isIntern, user?.phone]);
+  const internReports = Array.from(
+    new Set(internDepartments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]).filter(Boolean))
+  ) as CulteReportType[];
+  // Départements sans rapport de culte à eux : la fiche de débrief en tient lieu
+  const internDebriefOnly = internDepartments.some((d) => !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]);
 
   // Pasteur Assistant : departements supervises ayant une page de rapports,
   // hors ceux qu'il dirige deja lui-meme (deja listes dans son groupe Rapport).
@@ -488,7 +493,13 @@ export function useNavigationItems(): NavItem[] {
         href: `/rapports/${reportType}`,
         icon: CULTE_REPORT_NAV_ICON[reportType],
       }));
-    if (children.length > 0) items.push({ id: 'intern-reports', label: 'Rapport de mon département', icon: <FileText className="w-5 h-5" />, children });
+    // Module Cultes : contrôle et débrief de son département, et ses actions
+    if (culteModule && internDepartments.length > 0 && !hasRole(ROLES.DEPARTMENT_LEADER)) {
+      if (internDebriefOnly) children.push({ id: 'intern-my-debrief', label: 'Mon débrief', href: '/mon-debrief', icon: <ClipboardList className="w-5 h-5" /> });
+      children.push({ ...cultesNavItem, id: 'intern-brief-debrief', label: 'Brief & Débrief' });
+      children.push(needsNavItem('intern-plan-actions'));
+    }
+    if (children.length > 0) items.push({ id: 'intern-reports', label: 'Mon département', icon: <FileText className="w-5 h-5" />, children });
   }
 
   // Organigramme de l'eglise : visible par tous
