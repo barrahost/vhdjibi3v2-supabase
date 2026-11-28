@@ -14,7 +14,7 @@ import type { ChecklistItem, ChecklistStatus, CulteAction } from '../../types/cu
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ActionEditorModal, type ActionDraft } from './ActionEditorModal';
 import type { CockpitTabProps } from './tabTypes';
-import { Card, EmptyState, Pill, ProgressBar, Spinner, inputBaseCls, inputCls } from './ui';
+import { Card, EmptyState, HelpTip, Pill, ProgressBar, Spinner, StepGuide, inputBaseCls, inputCls } from './ui';
 
 interface DepartmentGroup {
   name: string;
@@ -210,6 +210,16 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
 
   return (
     <div ref={containerRef} className="space-y-4">
+      {groups.length > 0 && (
+        <StepGuide
+          storageKey="controle"
+          steps={[
+            <>Avant le culte, passez en revue <strong>chaque point de votre département</strong> sur place.</>,
+            <>Appuyez sur <strong>✓ OK</strong> si c'est prêt, sur <strong>✗ Non OK</strong> sinon. Un 2e appui sur le même bouton annule.</>,
+            <>Pour un point non OK, notez ce qui ne va pas et qui s'en occupe : la direction du culte est <strong>prévenue aussitôt</strong>. Si ça ne se règle pas tout de suite, appuyez sur « Créer une action ».</>,
+          ]}
+        />
+      )}
       <Card className="p-4 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -295,6 +305,9 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
 
               {!isCollapsed && (
                 <div className="border-t border-gray-100 divide-y divide-gray-100">
+                  {!canEdit && (
+                    <p className="px-4 py-2 text-xs text-gray-500 bg-gray-50">Lecture seule : seul le responsable de ce département (ou la direction du culte) coche ces points.</p>
+                  )}
                   {group.items.map((item) => (
                     <ChecklistRow
                       key={item.id}
@@ -320,7 +333,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
                         type="text"
                         value={newTask[group.name] ?? ''}
                         onChange={(e) => setNewTask((prev) => ({ ...prev, [group.name]: e.target.value }))}
-                        placeholder="Ajouter un point pour ce culte seulement…"
+                        placeholder="Autre point à vérifier, pour ce culte seulement…"
                         aria-label={`Ajouter un point de contrôle pour ${group.name}`}
                         className={`${inputBaseCls} min-w-0 flex-1`}
                       />
@@ -406,11 +419,12 @@ function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCrea
             onClick={() => onStatus('ok')}
             aria-pressed={item.status === 'ok'}
             aria-label="OK"
-            className={`w-11 h-11 rounded-lg border flex items-center justify-center transition-colors ${
+            className={`w-12 h-12 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
               item.status === 'ok' ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-300 text-gray-400 hover:border-green-500 hover:text-green-600'
             } disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-400`}
           >
-            <Check className="w-5 h-5" />
+            <Check className="w-4 h-4" />
+            <span className="text-[10px] font-semibold leading-none">OK</span>
           </button>
           <button
             type="button"
@@ -418,11 +432,12 @@ function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCrea
             onClick={() => onStatus('nok')}
             aria-pressed={item.status === 'nok'}
             aria-label="Non OK"
-            className={`w-11 h-11 rounded-lg border flex items-center justify-center transition-colors ${
+            className={`w-12 h-12 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
               item.status === 'nok' ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-gray-300 text-gray-400 hover:border-red-500 hover:text-red-600'
             } disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-400`}
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
+            <span className="text-[10px] font-semibold leading-none">Non OK</span>
           </button>
         </div>
       </div>
@@ -435,7 +450,7 @@ function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCrea
             value={observation}
             onChange={(e) => setObservation(e.target.value)}
             disabled={!canEdit}
-            placeholder="Observation / action immédiate"
+            placeholder="Ce qui ne va pas / ce qui a été fait"
             aria-label="Observation"
             onBlur={() => observation !== (item.observation ?? '') && onUpdate({ observation })}
             className={inputCls}
@@ -446,7 +461,7 @@ function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCrea
             value={responsible}
             onChange={(e) => setResponsible(e.target.value)}
             disabled={!canEdit}
-            placeholder="Responsable"
+            placeholder="Qui s'en occupe ?"
             aria-label="Responsable"
             onBlur={() => responsible !== (item.responsibleName ?? '') && onUpdate({ responsibleName: responsible })}
             className={inputCls}

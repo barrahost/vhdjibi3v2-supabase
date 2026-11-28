@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarRange, ChevronRight, ClipboardList, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { EmptyState, ModuleNotReady, Pill, Spinner, Card } from '../components/culteBrief/ui';
+import { EmptyState, ModuleNotReady, Pill, Spinner, Card, StepGuide } from '../components/culteBrief/ui';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { capitalize, daysFromToday, formatDayFr, formatRangeFr, isEventFinished, todayISO } from '../lib/culteTiming';
@@ -147,6 +147,17 @@ export default function CulteHub() {
           </div>
         )}
       </div>
+
+      <StepGuide
+        storageKey="cultes-hub"
+        title="Comment ça marche ? 4 étapes par culte"
+        steps={[
+          <><strong>Brief</strong> (avant) : la direction du culte prépare le planning et appuie sur « Marquer prêt et prévenir ». Chaque responsable le lit.</>,
+          <><strong>Contrôle</strong> (juste avant) : chaque responsable vérifie les points de son département, OK ou Non OK.</>,
+          <><strong>Débrief</strong> (après) : chaque responsable remplit la fiche de son département ; la direction fait le débrief général.</>,
+          <><strong>Actions</strong> (la semaine) : chaque besoin ou décision devient une action avec un responsable et une date, suivie dans le plan d'actions.</>,
+        ]}
+      />
 
       <Link to="/plan-actions" className="block bg-white rounded-xl border border-gray-200 shadow-sm hover:border-[#0E4D3F]/40 transition-colors p-4">
         <div className="flex items-center gap-3">

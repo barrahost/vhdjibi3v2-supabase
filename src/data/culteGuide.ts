@@ -37,28 +37,89 @@ export const BRIEF_FIELDS = {
   },
 } as const;
 
-/** Les 6 questions du débrief général. */
+/** Les 6 questions du débrief général (`help` : bulle d'aide, `placeholder` : exemple de réponse). */
 export const DEBRIEF_QUESTIONS = [
-  { key: 'planned', label: "Qu'est-ce qui était prévu ?" },
-  { key: 'happened', label: "Qu'est-ce qui s'est réellement passé ?" },
-  { key: 'worked', label: "Qu'est-ce qui a bien fonctionné ?" },
-  { key: 'failed', label: "Qu'est-ce qui n'a pas fonctionné ?" },
-  { key: 'why', label: "Pourquoi cela n'a-t-il pas fonctionné ?" },
-  { key: 'decision', label: 'Quelle décision prenons-nous pour le prochain culte ?' },
+  {
+    key: 'planned',
+    label: "Qu'est-ce qui était prévu ?",
+    help: 'Rappelez en une ou deux phrases ce que disait le brief : thème, horaires, temps forts.',
+    placeholder: 'ex : culte de 7h30 à 9h30, thème « La grâce qui relève », Sainte Cène',
+  },
+  {
+    key: 'happened',
+    label: "Qu'est-ce qui s'est réellement passé ?",
+    help: 'Les faits, sans jugement : heures réelles, changements, imprévus.',
+    placeholder: 'ex : début à 7h45, prédication terminée à 9h50, coupure du son pendant la louange',
+  },
+  {
+    key: 'worked',
+    label: "Qu'est-ce qui a bien fonctionné ?",
+    help: 'Ce qu’il faut garder et refaire la prochaine fois. Pensez à féliciter les équipes.',
+    placeholder: 'ex : accueil rapide des nouveaux, louange bien préparée',
+  },
+  {
+    key: 'failed',
+    label: "Qu'est-ce qui n'a pas fonctionné ?",
+    help: 'Les écarts entre le prévu et le réel, du plus important au moins important.',
+    placeholder: 'ex : retard de 15 min au démarrage, micros HF déchargés',
+  },
+  {
+    key: 'why',
+    label: "Pourquoi cela n'a-t-il pas fonctionné ?",
+    help: 'La cause réelle de chaque écart (matériel, personnel, formation, information, coordination), pas la personne.',
+    placeholder: 'ex : les micros n’ont pas été mis en charge la veille',
+  },
+  {
+    key: 'decision',
+    label: 'Quelle décision prenons-nous pour le prochain culte ?',
+    help: 'Une décision concrète par écart. Pour la suivre, ajoutez-la aussi en action (avec un responsable et une date) dans la fiche du département concerné.',
+    placeholder: 'ex : la sono met les micros en charge chaque samedi soir',
+  },
 ] as const;
 
-/** Fiche de débrief d'un département. */
+/** Fiche de débrief d'un département. `label` : intitulé court (lecture, exports) ; `question` : ce qu'on demande en saisie. */
 export const DEBRIEF_SHEET_FIELDS = [
-  { key: 'positives', label: 'Points positifs', rows: 2 },
-  { key: 'difficulties', label: 'Difficultés rencontrées', rows: 2 },
-  { key: 'causes', label: 'Causes identifiées', rows: 2 },
+  {
+    key: 'positives',
+    label: 'Points positifs',
+    question: 'Qu’est-ce qui a bien marché dans votre département ?',
+    help: 'Ce que votre équipe a bien fait et qu’il faut refaire.',
+    placeholder: 'ex : tous les portiers à leur poste à 7h, accueil souriant',
+    rows: 2,
+  },
+  {
+    key: 'difficulties',
+    label: 'Difficultés rencontrées',
+    question: 'Qu’est-ce qui n’a pas marché ou a posé problème ?',
+    help: 'Les faits concrets, même petits : un retard, un oubli, un matériel en panne…',
+    placeholder: 'ex : un seul portier présent à la porte latérale',
+    rows: 2,
+  },
+  {
+    key: 'causes',
+    label: 'Causes identifiées',
+    question: 'Pourquoi, selon vous ?',
+    help: 'La raison de chaque difficulté : matériel, personnel, formation, information ou coordination.',
+    placeholder: 'ex : le planning des portiers a été envoyé trop tard',
+    rows: 2,
+  },
   {
     key: 'needs',
     label: 'Besoins',
-    hint: 'Matériel, personnel, formation, information ou coordination — un par ligne : chacun devient une action du plan.',
+    question: 'De quoi avez-vous besoin pour faire mieux ?',
+    help: 'Écrivez un besoin par ligne : chaque ligne devient automatiquement une action du plan, que vous pourrez suivre jusqu’au prochain culte.',
+    hint: 'Un besoin par ligne : chacun devient une action du plan.',
+    placeholder: 'ex :\n2 portiers de plus\nGilets fluo pour l’équipe',
     rows: 3,
   },
-  { key: 'solutions', label: 'Solutions proposées', rows: 2 },
+  {
+    key: 'solutions',
+    label: 'Solutions proposées',
+    question: 'Que proposez-vous pour le prochain culte ?',
+    help: 'Vos idées pour éviter que la difficulté revienne.',
+    placeholder: 'ex : envoyer le planning des portiers le mercredi',
+    rows: 2,
+  },
 ] as const;
 
 export const BRIEF_REGIE_QUESTION = 'À 6 h 00, sommes-nous réellement prêts à recevoir le peuple ?';
