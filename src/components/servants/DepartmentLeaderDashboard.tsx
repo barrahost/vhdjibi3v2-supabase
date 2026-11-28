@@ -8,7 +8,7 @@ import { usePermissions } from '../../hooks/usePermissions';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Users, UserCheck, UserPlus, Crown, Download, Plus, TrendingUp, CalendarDays, FileText, ChevronRight, ClipboardCheck } from 'lucide-react';
+import { Users, Crown, Download, Plus, TrendingUp, CalendarDays, FileText, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { ImportServantsModal } from './ImportServantsModal';
 import { DepartmentActivityModal } from '../departments/DepartmentActivityModal';
 import { DepartmentActivityService } from '../../services/departmentActivity.service';
@@ -58,6 +58,9 @@ export default function DepartmentLeaderDashboard() {
   const [participationRates, setParticipationRates] = useState<ServantParticipationRate[]>([]);
 
   const canManageDepartmentServants = hasPermission('MANAGE_DEPARTMENT_SERVANTS');
+  // « Bonjour Patrice » : le premier mot du nom (en minuscules s'il était écrit en capitales)
+  const firstWord = String((user as any)?.fullName || '').trim().split(/\s+/)[0] || '';
+  const firstName = firstWord === firstWord.toUpperCase() ? firstWord.charAt(0) + firstWord.slice(1).toLowerCase() : firstWord;
   // Module « Cultes » : prochains cultes (brief, contrôle) et actions du département
   const { enabled: culteModule } = useCulteModule({ skip: !hasPermission('MANAGE_CULTE_REPORTS') });
 
@@ -213,8 +216,9 @@ export default function DepartmentLeaderDashboard() {
             <button
               key={d.id}
               onClick={() => setSelectedDeptId(d.id)}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                selectedDeptId === d.id ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              aria-pressed={selectedDeptId === d.id}
+              className={`min-h-[40px] px-4 text-sm font-semibold rounded-full transition-colors ${
+                selectedDeptId === d.id ? 'bg-[#0E4D3F] text-white' : 'bg-white border border-[#E7E1D6] text-[#5B6461] hover:bg-[#E3EEE9]'
               }`}
             >
               {d.name}
@@ -223,17 +227,12 @@ export default function DepartmentLeaderDashboard() {
         </div>
       )}
 
-      {/* En-tête */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-700 to-brand-900 px-4 py-4 sm:px-6 sm:py-6 shadow-sm">
-        <div className="absolute -right-8 -top-10 w-40 h-40 rounded-full bg-amber-400/20 blur-2xl" />
-        <div className="relative">
-          <h1 className="text-lg sm:text-2xl font-bold text-white mb-1">
-            {department.name}
-          </h1>
-          <p className="text-sm text-white/70">
-            {department.description || 'Tableau de bord responsable de département'}
-          </p>
-        </div>
+      {/* En-tête : le département, puis un bonjour personnel */}
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6461]">{department.name}</span>
+        <h1 className="text-[28px] leading-[1.15]">
+          Bonjour{firstName ? ` ${firstName}` : ''},<br />voici votre semaine.
+        </h1>
       </div>
 
       {/* Le rapport de culte du département : l'action la plus fréquente, à portée de main */}
@@ -241,16 +240,16 @@ export default function DepartmentLeaderDashboard() {
         <button
           type="button"
           onClick={() => navigate(`/rapports/${reportType}?nouveau=1`)}
-          className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#0E4D3F] bg-white px-4 py-3 text-left shadow-sm hover:bg-[#0E4D3F]/5"
+          className="w-full flex items-center gap-3 rounded-[20px] bg-[#0E4D3F] px-4 py-4 text-left text-white hover:bg-[#0A3A30]"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#0E4D3F] flex items-center justify-center flex-shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
             <FileText className="h-5 w-5 text-white" />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block font-semibold text-gray-900">Faire mon rapport — {CULTE_REPORT_TYPE_LABELS[reportType]}</span>
-            <span className="block text-xs text-gray-500">Saisir le rapport du culte et voir les rapports déjà envoyés</span>
+            <span className="block font-semibold text-white">Faire mon rapport — {CULTE_REPORT_TYPE_LABELS[reportType]}</span>
+            <span className="block text-xs text-white/75">Saisir le rapport du culte et voir les rapports déjà envoyés</span>
           </span>
-          <ChevronRight className="h-5 w-5 text-[#0E4D3F] flex-shrink-0" />
+          <ChevronRight className="h-5 w-5 text-white flex-shrink-0" />
         </button>
       )}
 
@@ -259,16 +258,16 @@ export default function DepartmentLeaderDashboard() {
         <button
           type="button"
           onClick={() => navigate('/mon-debrief')}
-          className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#0E4D3F] bg-white px-4 py-3 text-left shadow-sm hover:bg-[#0E4D3F]/5"
+          className="w-full flex items-center gap-3 rounded-[20px] bg-[#0E4D3F] px-4 py-4 text-left text-white hover:bg-[#0A3A30]"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#0E4D3F] flex items-center justify-center flex-shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
             <FileText className="h-5 w-5 text-white" />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block font-semibold text-gray-900">Faire mon débrief — {department.name}</span>
-            <span className="block text-xs text-gray-500">Remplir la fiche de débrief du culte pour votre département</span>
+            <span className="block font-semibold text-white">Faire mon débrief — {department.name}</span>
+            <span className="block text-xs text-white/75">Remplir la fiche de débrief du culte pour votre département</span>
           </span>
-          <ChevronRight className="h-5 w-5 text-[#0E4D3F] flex-shrink-0" />
+          <ChevronRight className="h-5 w-5 text-white flex-shrink-0" />
         </button>
       )}
 
@@ -278,16 +277,16 @@ export default function DepartmentLeaderDashboard() {
           type="button"
           data-testid="leader-brief-debrief"
           onClick={() => navigate('/cultes')}
-          className="w-full flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-left shadow-sm hover:bg-gray-50"
+          className="w-full flex items-center gap-3 rounded-[20px] border border-[#E7E1D6] bg-white px-4 py-3.5 text-left hover:border-[#0E4D3F]/40"
         >
-          <span className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-            <ClipboardCheck className="h-5 w-5 text-amber-700" />
+          <span className="w-10 h-10 rounded-xl bg-[#FBF1DC] flex items-center justify-center flex-shrink-0">
+            <ClipboardCheck className="h-5 w-5 text-[#8A5A0B]" />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block font-semibold text-gray-900">Brief &amp; Débrief des cultes</span>
-            <span className="block text-xs text-gray-500">Consignes du brief, contrôle de préparation et débrief de chaque culte</span>
+            <span className="block font-semibold text-[#1C2321]">Brief &amp; Débrief des cultes</span>
+            <span className="block text-xs text-[#5B6461]">Consignes du brief, contrôle de préparation et débrief de chaque culte</span>
           </span>
-          <ChevronRight className="h-5 w-5 text-gray-400 flex-shrink-0" />
+          <ChevronRight className="h-5 w-5 text-[#5B6461] flex-shrink-0" />
         </button>
       )}
 
@@ -301,63 +300,19 @@ export default function DepartmentLeaderDashboard() {
         </div>
       )}
 
-      {/* Statistiques */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Card>
-          <CardContent className="p-3 sm:p-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
-                <Users className="h-5 w-5 sm:h-6 sm:w-6 text-brand-700" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xl sm:text-2xl font-bold text-gray-900 leading-none">{stats.totalServants}</p>
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 leading-tight">B.O.S.S</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-3 sm:p-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0">
-                <UserCheck className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xl sm:text-2xl font-bold text-gray-900 leading-none">{stats.activeServants}</p>
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 leading-tight">Actifs</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-3 sm:p-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <CalendarDays className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xl sm:text-2xl font-bold text-gray-900 leading-none">{totalActivities}</p>
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 leading-tight">Activités</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-3 sm:p-4">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
-                <Crown className="h-5 w-5 sm:h-6 sm:w-6 text-purple-600" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xl sm:text-2xl font-bold text-gray-900 leading-none">{stats.shepherds}</p>
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 leading-tight">Bergers</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Chiffres du département */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5" data-testid="leader-stats">
+        {[
+          { value: stats.totalServants, label: 'B.O.S.S' },
+          { value: stats.activeServants, label: 'Membres actifs' },
+          { value: totalActivities, label: 'Activités suivies' },
+          { value: stats.shepherds, label: 'Bergers' },
+        ].map((tile) => (
+          <div key={tile.label} className="bg-white border border-[#E7E1D6] rounded-2xl p-3.5 flex flex-col gap-0.5">
+            <strong className="text-2xl text-[#1C2321] leading-tight">{tile.value}</strong>
+            <span className="text-[13px] text-[#5B6461]">{tile.label}</span>
+          </div>
+        ))}
       </div>
 
       {/* Suivi participation */}
@@ -371,7 +326,8 @@ export default function DepartmentLeaderDashboard() {
             <Button
               onClick={() => setShowActivityModal(true)}
               size="sm"
-              className="h-8 px-3 text-xs bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white flex items-center gap-1.5"
+              variant="outline"
+              className="min-h-[40px] px-3 text-sm font-semibold bg-white border-[1.5px] border-[#0E4D3F] text-[#0E4D3F] hover:bg-[#E3EEE9] flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Activité
