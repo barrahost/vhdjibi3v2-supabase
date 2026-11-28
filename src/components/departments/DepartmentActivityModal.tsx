@@ -98,7 +98,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
                   onClick={() => setType(t)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                     type === t
-                      ? 'bg-[#00665C] text-white'
+                      ? 'bg-[#0E4D3F] text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
@@ -116,7 +116,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={`Ex: ${ACTIVITY_TYPE_LABELS[type]} du dimanche`}
-              className="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+              className="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
             />
           </div>
 
@@ -130,7 +130,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+              className="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
             />
           </div>
 
@@ -141,7 +141,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
                 Présents — {presentIds.size}/{servants.length}
               </label>
               <div className="flex gap-2">
-                <button onClick={selectAll} className="text-[10px] text-[#00665C] font-medium hover:underline">
+                <button onClick={selectAll} className="text-[10px] text-[#0E4D3F] font-medium hover:underline">
                   Tous
                 </button>
                 <span className="text-gray-300 text-[10px]">·</span>
@@ -175,7 +175,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
                         {s.fullName}
                       </span>
                       {isPresent
-                        ? <CheckSquare className="w-4 h-4 text-[#00665C] flex-shrink-0" />
+                        ? <CheckSquare className="w-4 h-4 text-[#0E4D3F] flex-shrink-0" />
                         : <Square className="w-4 h-4 text-gray-300 flex-shrink-0" />
                       }
                     </button>
@@ -193,7 +193,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
               placeholder="Observations, points de prière..."
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
             />
           </div>
         </div>
@@ -209,7 +209,7 @@ export function DepartmentActivityModal({ isOpen, onClose, onSaved, departmentId
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex-1 h-10 text-sm font-medium text-white bg-[#00665C] rounded-xl hover:bg-[#00665C]/90 disabled:opacity-50 transition-colors"
+            className="flex-1 h-10 text-sm font-medium text-white bg-[#0E4D3F] rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-50 transition-colors"
           >
             {saving ? 'Enregistrement...' : 'Enregistrer'}
           </button>

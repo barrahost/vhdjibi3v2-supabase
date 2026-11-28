@@ -244,7 +244,7 @@ export default function ServantList({ statusFilter, selectedServantIds = [], onS
             placeholder="Rechercher un B.O.S.S..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
         
@@ -252,7 +252,7 @@ export default function ServantList({ statusFilter, selectedServantIds = [], onS
           <select
             value={selectedDepartmentId}
             onChange={(e) => setSelectedDepartmentId(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             disabled={isDeptLeaderView && leaderDepartmentIds.length <= 1}
           >
             <option value="">
@@ -334,7 +334,7 @@ export default function ServantList({ statusFilter, selectedServantIds = [], onS
                   >
                     <span>Nom et Prénoms</span>
                     <ArrowUpDown className={`w-4 h-4 transition-colors ${
-                      sortConfig.field === 'fullName' ? 'text-[#00665C]' : 'text-gray-400 group-hover:text-gray-600'
+                      sortConfig.field === 'fullName' ? 'text-[#0E4D3F]' : 'text-gray-400 group-hover:text-gray-600'
                     }`} />
                   </button>
                 </th>

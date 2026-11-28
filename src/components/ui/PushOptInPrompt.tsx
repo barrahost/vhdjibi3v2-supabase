@@ -62,7 +62,7 @@ export function PushOptInPrompt() {
       <PromptBar
         icon={
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50">
-            <Bell className="h-5 w-5 text-[#00665C]" />
+            <Bell className="h-5 w-5 text-[#0E4D3F]" />
           </div>
         }
         title="Active les alertes"

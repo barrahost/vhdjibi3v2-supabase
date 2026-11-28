@@ -13,14 +13,14 @@ export function SpiritualTab({ data, onChange, soul, onSoulUpdate }: SpiritualTa
   return (
     <div className="space-y-8">
       <div>
-        <h3 className="text-lg font-medium text-[#00665C] mb-4">
+        <h3 className="text-lg font-medium text-[#0E4D3F] mb-4">
           Mettre à jour le profil
         </h3>
         <ProgressionForm value={data} onChange={onChange} soul={soul} onSoulUpdate={onSoulUpdate} />
       </div>
 
       <div>
-        <h3 className="text-lg font-medium text-[#00665C] mb-4">
+        <h3 className="text-lg font-medium text-[#0E4D3F] mb-4">
           Progression spirituelle
         </h3>
         <ProgressionTimeline spiritualProfile={data} />

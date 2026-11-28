@@ -152,8 +152,8 @@ export function PastorDashboard() {
       {/* 1. Chiffres clés */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Âmes actives', value: stats?.totalSouls ?? 0, icon: <Heart className="w-4 h-4 text-[#00665C]" /> },
-          { label: 'Nouvelles ce mois', value: stats?.newThisMonth ?? 0, icon: <Sparkles className="w-4 h-4 text-[#F2B636]" /> },
+          { label: 'Âmes actives', value: stats?.totalSouls ?? 0, icon: <Heart className="w-4 h-4 text-[#0E4D3F]" /> },
+          { label: 'Nouvelles ce mois', value: stats?.newThisMonth ?? 0, icon: <Sparkles className="w-4 h-4 text-[#C8922A]" /> },
           { label: 'Décisions pour Christ (mois)', value: stats?.decisionsThisMonth ?? 0, icon: <HandHeart className="w-4 h-4 text-green-600" /> },
           { label: 'Âmes suivies (berger)', value: `${stats?.followedRate ?? 0}%`, icon: <Users className="w-4 h-4 text-blue-600" /> },
         ].map(card => (
@@ -170,9 +170,9 @@ export function PastorDashboard() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-            <Presentation className="w-4 h-4 text-[#00665C]" /> Dernier culte
+            <Presentation className="w-4 h-4 text-[#0E4D3F]" /> Dernier culte
           </h2>
-          <button onClick={() => navigate('/rapports/worship')} className="text-xs text-[#00665C] hover:underline flex items-center">
+          <button onClick={() => navigate('/rapports/worship')} className="text-xs text-[#0E4D3F] hover:underline flex items-center">
             Tous les rapports <ChevronRight className="w-3 h-3" />
           </button>
         </div>
@@ -217,7 +217,7 @@ export function PastorDashboard() {
                 </span>
               )}
             </h2>
-            <button onClick={() => navigate('/absences')} className="text-xs text-[#00665C] hover:underline flex items-center">
+            <button onClick={() => navigate('/absences')} className="text-xs text-[#0E4D3F] hover:underline flex items-center">
               Traiter <ChevronRight className="w-3 h-3" />
             </button>
           </div>
@@ -246,7 +246,7 @@ export function PastorDashboard() {
                   </span>
                 )}
               </h2>
-              <button onClick={() => navigate('/besoins-rapports')} className="text-xs text-[#00665C] hover:underline flex items-center">
+              <button onClick={() => navigate('/besoins-rapports')} className="text-xs text-[#0E4D3F] hover:underline flex items-center">
                 Gérer <ChevronRight className="w-3 h-3" />
               </button>
             </div>
@@ -278,7 +278,7 @@ export function PastorDashboard() {
               <p className="text-2xl font-bold text-blue-600">{stats?.baptized ?? 0}</p>
               <p className="text-xs text-gray-500">baptisé(e)s</p>
             </div>
-            <button onClick={() => navigate('/statistiques?tab=spiritual')} className="text-xs text-[#00665C] hover:underline flex items-center ml-auto">
+            <button onClick={() => navigate('/statistiques?tab=spiritual')} className="text-xs text-[#0E4D3F] hover:underline flex items-center ml-auto">
               Détails <ChevronRight className="w-3 h-3" />
             </button>
           </div>
@@ -287,9 +287,9 @@ export function PastorDashboard() {
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <HandHeart className="w-4 h-4 text-[#00665C]" /> Chaîne de prière
+              <HandHeart className="w-4 h-4 text-[#0E4D3F]" /> Chaîne de prière
             </h2>
-            <button onClick={() => navigate('/prieres')} className="text-xs text-[#00665C] hover:underline flex items-center">
+            <button onClick={() => navigate('/prieres')} className="text-xs text-[#0E4D3F] hover:underline flex items-center">
               Tout voir <ChevronRight className="w-3 h-3" />
             </button>
           </div>
@@ -299,7 +299,7 @@ export function PastorDashboard() {
             <ul className="space-y-2">
               {prayers.map((p, i) => (
                 <li key={i} className="text-sm">
-                  <span className="text-xs font-semibold text-[#00665C]">{p.category}</span>
+                  <span className="text-xs font-semibold text-[#0E4D3F]">{p.category}</span>
                   <p className="text-gray-700 truncate">{p.subject}</p>
                   {p.date && <p className="text-[11px] text-gray-400">{formatDate(p.date)}</p>}
                 </li>

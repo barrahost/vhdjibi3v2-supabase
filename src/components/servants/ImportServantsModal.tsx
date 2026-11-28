@@ -283,7 +283,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
             <select
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionner un département</option>
               {departments.map(d => (
@@ -299,7 +299,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
             onClick={() => setTab('souls')}
             className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               tab === 'souls'
-                ? 'border-[#00665C] text-[#00665C]'
+                ? 'border-[#0E4D3F] text-[#0E4D3F]'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -311,7 +311,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
             onClick={() => setTab('users')}
             className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               tab === 'users'
-                ? 'border-[#00665C] text-[#00665C]'
+                ? 'border-[#0E4D3F] text-[#0E4D3F]'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -323,7 +323,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
             onClick={() => setTab('manual')}
             className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
               tab === 'manual'
-                ? 'border-[#00665C] text-[#00665C]'
+                ? 'border-[#0E4D3F] text-[#0E4D3F]'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -341,7 +341,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
                 placeholder={tab === 'souls' ? 'Rechercher une âme…' : 'Rechercher un utilisateur…'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
 
@@ -423,7 +423,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
                 placeholder="ex: Jean Kouassi"
                 value={manualForm.fullName}
                 onChange={(e) => setManualForm(prev => ({ ...prev, fullName: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
 
@@ -436,7 +436,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
                 placeholder="ex: Jean"
                 value={manualForm.nickname}
                 onChange={(e) => setManualForm(prev => ({ ...prev, nickname: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
 
@@ -465,7 +465,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
                 placeholder="ex: jean.kouassi@example.com"
                 value={manualForm.email}
                 onChange={(e) => setManualForm(prev => ({ ...prev, email: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
 
@@ -476,7 +476,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
                   id="manualIsHead"
                   checked={manualForm.isHead}
                   onChange={(e) => setManualForm(prev => ({ ...prev, isHead: e.target.checked }))}
-                  className="h-4 w-4 text-[#00665C] focus:ring-[#00665C] border-gray-300 rounded"
+                  className="h-4 w-4 text-[#0E4D3F] focus:ring-[#0E4D3F] border-gray-300 rounded"
                 />
                 <label htmlFor="manualIsHead" className="ml-2 block text-sm text-gray-900">
                   Responsable de département
@@ -494,7 +494,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
             <Button
               onClick={handleCreateManual}
               disabled={creatingManual || !selectedDept || !manualForm.fullName.trim() || !manualForm.phone}
-              className="bg-[#00665C] hover:bg-[#00665C]/90 text-white"
+              className="bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white"
             >
               {creatingManual ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -507,7 +507,7 @@ export function ImportServantsModal({ isOpen, onClose, fixedDepartmentId, onImpo
             <Button
               onClick={handleImport}
               disabled={importing || selected.size === 0 || !selectedDept}
-              className="bg-[#00665C] hover:bg-[#00665C]/90 text-white"
+              className="bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white"
             >
               {importing ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

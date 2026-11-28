@@ -105,7 +105,7 @@ export default function PickEvangelizedSoulModal({ isOpen, onClose, onSelect, on
         )}
 
         {pendingSoul && (
-          <div className="rounded-md border-2 border-[#00665C]/30 bg-[#00665C]/5 p-4 space-y-3">
+          <div className="rounded-md border-2 border-[#0E4D3F]/30 bg-[#0E4D3F]/5 p-4 space-y-3">
             <p className="text-sm text-gray-700">
               Confirmer la sélection de <span className="font-semibold">{pendingSoul.fullName}</span>
               {pendingSoul.location ? ` (${pendingSoul.location})` : ''} ?
@@ -128,7 +128,7 @@ export default function PickEvangelizedSoulModal({ isOpen, onClose, onSelect, on
                 placeholder="Rechercher par nom, téléphone, lieu..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 autoFocus
               />
             </div>
@@ -148,10 +148,10 @@ export default function PickEvangelizedSoulModal({ isOpen, onClose, onSelect, on
                   <button
                     key={soul.id}
                     onClick={() => setPendingSoul(soul)}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#00665C]/5 transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#0E4D3F]/5 transition-colors"
                   >
-                    <div className="w-9 h-9 rounded-full bg-[#00665C]/10 flex items-center justify-center flex-shrink-0">
-                      <UserCheck className="w-4 h-4 text-[#00665C]" />
+                    <div className="w-9 h-9 rounded-full bg-[#0E4D3F]/10 flex items-center justify-center flex-shrink-0">
+                      <UserCheck className="w-4 h-4 text-[#0E4D3F]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">{soul.fullName}</p>
@@ -159,7 +159,7 @@ export default function PickEvangelizedSoulModal({ isOpen, onClose, onSelect, on
                         {[soul.phone, soul.location].filter(Boolean).join(' · ')}
                       </p>
                     </div>
-                    <span className="text-xs text-[#00665C] font-medium flex-shrink-0">Sélectionner →</span>
+                    <span className="text-xs text-[#0E4D3F] font-medium flex-shrink-0">Sélectionner →</span>
                   </button>
                 ))
               )}
@@ -177,7 +177,7 @@ export default function PickEvangelizedSoulModal({ isOpen, onClose, onSelect, on
             <button
               type="button"
               onClick={() => handleSelect(pendingSoul)}
-              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
             >
               Oui, sélectionner
             </button>
@@ -195,7 +195,7 @@ export default function PickEvangelizedSoulModal({ isOpen, onClose, onSelect, on
               <button
                 type="button"
                 onClick={handleCreateNew}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#00665C] bg-[#00665C]/5 border border-[#00665C] rounded-md hover:bg-[#00665C]/10"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#0E4D3F] bg-[#0E4D3F]/5 border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10"
               >
                 <UserPlus className="w-4 h-4" />
                 Aucune correspondance, créer une nouvelle âme

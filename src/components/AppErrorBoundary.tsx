@@ -51,7 +51,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
               height: 48,
               border: 'none',
               borderRadius: 12,
-              background: '#00665C',
+              background: '#0E4D3F',
               color: '#fff',
               fontSize: 15,
               fontWeight: 600,

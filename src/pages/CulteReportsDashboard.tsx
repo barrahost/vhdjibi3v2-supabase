@@ -31,14 +31,14 @@ const BREAKDOWNS: ChartBreakdown[] = [
   {
     key: 'general', label: 'Évolution générale',
     series: [
-      { key: 'total', label: 'Total participants', color: '#00665C', type: 'line', extractValue: (r) => (r.data as WorshipReportData).totalParticipants || 0 },
+      { key: 'total', label: 'Total participants', color: '#0E4D3F', type: 'line', extractValue: (r) => (r.data as WorshipReportData).totalParticipants || 0 },
     ],
   },
   {
     key: 'adults', label: 'Évolution des Adultes',
     series: [
-      { key: 'men', label: 'Hommes', color: '#00665C', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.adults?.men || 0 },
-      { key: 'women', label: 'Femmes', color: '#F2B636', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.adults?.women || 0 },
+      { key: 'men', label: 'Hommes', color: '#0E4D3F', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.adults?.men || 0 },
+      { key: 'women', label: 'Femmes', color: '#C8922A', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.adults?.women || 0 },
       { key: 'total', label: 'Total', color: '#b12029', type: 'line', extractValue: (r) => {
         const a = (r.data as WorshipReportData).attendance?.adults;
         return (a?.men || 0) + (a?.women || 0);
@@ -48,8 +48,8 @@ const BREAKDOWNS: ChartBreakdown[] = [
   {
     key: 'served', label: 'Évolution des Boss',
     series: [
-      { key: 'men', label: 'Hommes', color: '#00665C', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.served?.men || 0 },
-      { key: 'women', label: 'Femmes', color: '#F2B636', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.served?.women || 0 },
+      { key: 'men', label: 'Hommes', color: '#0E4D3F', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.served?.men || 0 },
+      { key: 'women', label: 'Femmes', color: '#C8922A', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.served?.women || 0 },
       { key: 'total', label: 'Total', color: '#b12029', type: 'line', extractValue: (r) => {
         const a = r.data as WorshipReportData;
         return (a.attendance?.served?.men || 0) + (a.attendance?.served?.women || 0) + (a.attendance?.blooms || 0);
@@ -59,8 +59,8 @@ const BREAKDOWNS: ChartBreakdown[] = [
   {
     key: 'children', label: 'Évolution des Enfants',
     series: [
-      { key: 'boys', label: 'Garçons', color: '#00665C', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.children?.boys || 0 },
-      { key: 'girls', label: 'Filles', color: '#F2B636', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.children?.girls || 0 },
+      { key: 'boys', label: 'Garçons', color: '#0E4D3F', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.children?.boys || 0 },
+      { key: 'girls', label: 'Filles', color: '#C8922A', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.children?.girls || 0 },
       { key: 'total', label: 'Total', color: '#b12029', type: 'line', extractValue: (r) => {
         const c = (r.data as WorshipReportData).attendance?.children;
         return (c?.boys || 0) + (c?.girls || 0);
@@ -132,7 +132,7 @@ function StatMiniCard({ title, value, icon: Icon, trend, borderColor }: StatMini
             </p>
           )}
         </div>
-        <div className="text-[#00665C] flex-shrink-0"><Icon className="h-5 w-5 md:h-6 md:w-6" /></div>
+        <div className="text-[#0E4D3F] flex-shrink-0"><Icon className="h-5 w-5 md:h-6 md:w-6" /></div>
       </div>
     </div>
   );
@@ -230,13 +230,13 @@ export default function CulteReportsDashboard() {
         <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           <button
             onClick={() => setTab('general')}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md flex items-center gap-1.5 ${tab === 'general' ? 'bg-white text-[#00665C] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            className={`px-3 py-1.5 text-sm font-medium rounded-md flex items-center gap-1.5 ${tab === 'general' ? 'bg-white text-[#0E4D3F] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
           >
             <LayoutDashboard className="w-4 h-4" /> Vue générale
           </button>
           <button
             onClick={() => setTab('consolidated')}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md flex items-center gap-1.5 ${tab === 'consolidated' ? 'bg-white text-[#00665C] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            className={`px-3 py-1.5 text-sm font-medium rounded-md flex items-center gap-1.5 ${tab === 'consolidated' ? 'bg-white text-[#0E4D3F] shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
           >
             <LayoutGrid className="w-4 h-4" /> Vue consolidée
           </button>
@@ -285,7 +285,7 @@ export default function CulteReportsDashboard() {
                   <select
                     value={meetingTypeFilter}
                     onChange={(e) => setMeetingTypeFilter(e.target.value)}
-                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   >
                     <option value="">Sélectionner un type</option>
                     {meetingTypes.map((mt) => (
@@ -299,7 +299,7 @@ export default function CulteReportsDashboard() {
                     type="date"
                     value={generalRange.startDate}
                     onChange={(e) => setGeneralRange((prev) => ({ ...prev, startDate: e.target.value }))}
-                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   />
                 </div>
                 <div>
@@ -308,12 +308,12 @@ export default function CulteReportsDashboard() {
                     type="date"
                     value={generalRange.endDate}
                     onChange={(e) => setGeneralRange((prev) => ({ ...prev, endDate: e.target.value }))}
-                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="h-9 px-2 text-sm border border-gray-200 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   />
                 </div>
                 <button
                   onClick={handleExport}
-                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md sm:ml-auto"
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md sm:ml-auto"
                 >
                   <Download className="w-4 h-4" /> Exporter les données
                 </button>
@@ -324,7 +324,7 @@ export default function CulteReportsDashboard() {
               <div className="bg-white rounded-lg shadow-sm border border-gray-100">
                 <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-gray-700">Rapports récents</h2>
-                  <Link to="/rapports/worship" className="text-xs font-medium text-[#00665C]">Voir tout</Link>
+                  <Link to="/rapports/worship" className="text-xs font-medium text-[#0E4D3F]">Voir tout</Link>
                 </div>
                 {worshipRecent.length === 0 ? (
                   <div className="p-6 text-center text-gray-400 text-sm">Aucun rapport sur cette période.</div>
@@ -366,7 +366,7 @@ export default function CulteReportsDashboard() {
                 type="date"
                 value={consolidatedRange.startDate}
                 onChange={(e) => setConsolidatedRange((prev) => ({ ...prev, startDate: e.target.value }))}
-                className="h-9 px-2 text-sm border border-gray-200 rounded-xl focus:ring-[#00665C] focus:border-[#00665C]"
+                className="h-9 px-2 text-sm border border-gray-200 rounded-xl focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
             <div>
@@ -375,12 +375,12 @@ export default function CulteReportsDashboard() {
                 type="date"
                 value={consolidatedRange.endDate}
                 onChange={(e) => setConsolidatedRange((prev) => ({ ...prev, endDate: e.target.value }))}
-                className="h-9 px-2 text-sm border border-gray-200 rounded-xl focus:ring-[#00665C] focus:border-[#00665C]"
+                className="h-9 px-2 text-sm border border-gray-200 rounded-xl focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
             <button
               onClick={loadConsolidated}
-              className="h-9 px-4 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg"
+              className="h-9 px-4 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
             >
               Actualiser
             </button>
@@ -403,9 +403,9 @@ export default function CulteReportsDashboard() {
             <>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { label: 'Rapports soumis', value: consolidated.reduce((s, d) => s + d.count, 0), icon: CheckCircle2, color: 'text-[#00665C]' },
+                  { label: 'Rapports soumis', value: consolidated.reduce((s, d) => s + d.count, 0), icon: CheckCircle2, color: 'text-[#0E4D3F]' },
                   { label: 'Moy. participants', value: globalStats.avgAttendance, icon: Users, color: 'text-indigo-600' },
-                  { label: 'Total finances', value: `${globalStats.totalFinances.toLocaleString('fr-FR')} F`, icon: Coins, color: 'text-[#F2B636]' },
+                  { label: 'Total finances', value: `${globalStats.totalFinances.toLocaleString('fr-FR')} F`, icon: Coins, color: 'text-[#C8922A]' },
                   { label: 'Visiteurs accueillis', value: globalStats.totalVisitors, icon: TrendingUp, color: 'text-purple-600' },
                 ].map((stat) => (
                   <div key={stat.label} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
@@ -466,9 +466,9 @@ export default function CulteReportsDashboard() {
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                    <HandHelping className="w-4 h-4 text-[#00665C]" /> Besoins non traités
+                    <HandHelping className="w-4 h-4 text-[#0E4D3F]" /> Besoins non traités
                   </h3>
-                  <Link to="/besoins-rapports" className="text-xs font-medium text-[#00665C] flex items-center gap-1">
+                  <Link to="/besoins-rapports" className="text-xs font-medium text-[#0E4D3F] flex items-center gap-1">
                     Gérer <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>

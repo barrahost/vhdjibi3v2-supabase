@@ -217,7 +217,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
               {prepWindow ? prepWindow.label : 'Contrôle de préparation'}
               {prepWindow && <span className="ml-2 font-normal text-gray-500">{formatTimeFr(prepWindow.opensAt)} – {formatTimeFr(prepWindow.closesAt)}</span>}
             </p>
-            <p className="text-sm text-[#00665C] mt-0.5">
+            <p className="text-sm text-[#0E4D3F] mt-0.5">
               {prepWindow?.betweenServices
                 ? 'Les points à corriger sont-ils réglés avant le prochain culte ?'
                 : BRIEF_REGIE_QUESTION.replace('6 h 00', prepWindow ? formatTimeFr(prepWindow.opensAt) : "l'heure de contrôle")}
@@ -260,7 +260,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
           {access.isManager && (
             <>
               {' '}
-              <Link to="/parametres-controle" className="text-[#00665C] font-medium hover:underline">
+              <Link to="/parametres-controle" className="text-[#0E4D3F] font-medium hover:underline">
                 Configurer les modèles de contrôle
               </Link>
             </>
@@ -327,7 +327,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
                       <button
                         type="submit"
                         disabled={!(newTask[group.name] ?? '').trim()}
-                        className="flex-shrink-0 px-3 py-2 text-sm font-medium text-[#00665C] border border-[#00665C]/30 rounded-md hover:bg-[#00665C]/5 disabled:opacity-40"
+                        className="flex-shrink-0 px-3 py-2 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F]/30 rounded-md hover:bg-[#0E4D3F]/5 disabled:opacity-40"
                       >
                         Ajouter
                       </button>
@@ -457,7 +457,7 @@ function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCrea
       {(isNok || onDelete) && canEdit && (
         <div className="mt-2 flex items-center gap-3">
           {isNok && (
-            <button type="button" onClick={onCreateAction} className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-[#00665C] hover:underline">
+            <button type="button" onClick={onCreateAction} className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-[#0E4D3F] hover:underline">
               <ClipboardPlus className="w-4 h-4" /> Créer une action
             </button>
           )}

@@ -241,7 +241,7 @@ export default function EditUserModal({ user, isOpen, onClose }: EditUserModalPr
             required
             value={formData.fullName}
             onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -253,7 +253,7 @@ export default function EditUserModal({ user, isOpen, onClose }: EditUserModalPr
             type="text"
             value={formData.nickname}
             onChange={(e) => setFormData(prev => ({ ...prev, nickname: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -288,7 +288,7 @@ export default function EditUserModal({ user, isOpen, onClose }: EditUserModalPr
             value={formData.email}
             onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
             placeholder="ex: jean.kouassi@example.com"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -309,7 +309,7 @@ export default function EditUserModal({ user, isOpen, onClose }: EditUserModalPr
           <select
             value={formData.status}
             onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="active">Actif</option>
             <option value="inactive">Inactif</option>
@@ -336,7 +336,7 @@ export default function EditUserModal({ user, isOpen, onClose }: EditUserModalPr
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
           </button>

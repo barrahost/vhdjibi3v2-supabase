@@ -254,7 +254,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
     return (
       <div className="space-y-4">
         {mine.map((instruction) => (
-          <Card key={instruction.id} className="border-[#00665C]/40 bg-[#00665C]/5">
+          <Card key={instruction.id} className="border-[#0E4D3F]/40 bg-[#0E4D3F]/5">
             <CardHeader title={`Consignes pour ${instruction.departmentName}`} subtitle="À retenir pour ce culte" />
             <p className="px-4 pb-4 text-sm text-gray-800 whitespace-pre-line">{instruction.instructions}</p>
           </Card>
@@ -281,7 +281,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
             <ol className="px-4 pb-4 divide-y divide-gray-100">
               {rows.map((row) => (
                 <li key={row.key} className="py-2 flex gap-3">
-                  <span className="w-12 flex-shrink-0 text-sm font-semibold text-[#00665C]">{row.startTime ? formatTimeFr(row.startTime) : '—'}</span>
+                  <span className="w-12 flex-shrink-0 text-sm font-semibold text-[#0E4D3F]">{row.startTime ? formatTimeFr(row.startTime) : '—'}</span>
                   <div className="min-w-0 text-sm">
                     <p className="font-medium text-gray-900">
                       {row.title}
@@ -342,7 +342,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
       <ConfirmModal {...confirmModalProps} />
 
       {previous && isEmpty && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#00665C]/30 bg-[#00665C]/5 p-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#0E4D3F]/30 bg-[#0E4D3F]/5 p-4">
           <p className="text-sm text-gray-700">
             Le brief du <strong>{shortServiceLabel(previous.meetingTypeName)}</strong> existe peut-être déjà : reprenez-le (les horaires du programme sont décalés automatiquement).
           </p>

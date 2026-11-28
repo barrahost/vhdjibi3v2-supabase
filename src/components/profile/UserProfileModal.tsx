@@ -18,10 +18,10 @@ import SelfPasswordResetModal from './SelfPasswordResetModal';
 const PROFILE_BADGE_COLORS: Record<BusinessProfileType, string> = {
   admin:             'bg-red-50 text-red-700 border-red-200',
   adn:               'bg-purple-50 text-purple-700 border-purple-200',
-  shepherd:          'bg-[#00665C]/10 text-[#00665C] border-[#00665C]/20',
+  shepherd:          'bg-[#0E4D3F]/10 text-[#0E4D3F] border-[#0E4D3F]/20',
   department_leader: 'bg-blue-50 text-blue-700 border-blue-200',
   family_leader:     'bg-orange-50 text-orange-700 border-orange-200',
-  evangelist:        'bg-[#F2B636]/10 text-[#7a5a00] border-[#F2B636]/30',
+  evangelist:        'bg-[#C8922A]/10 text-[#7a5a00] border-[#C8922A]/30',
   pasteur:           'bg-indigo-50 text-indigo-700 border-indigo-200',
   pasteur_assistant: 'bg-cyan-50 text-cyan-700 border-cyan-200',
   academie_moderator: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -482,7 +482,7 @@ export function UserProfileModal() {
                   type="text"
                   value={formData.fullName}
                   onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   placeholder="Nom et Prénoms"
                   required
                 />
@@ -530,7 +530,7 @@ export function UserProfileModal() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   placeholder="Email (facultatif)"
                 />
               ) : (
@@ -558,7 +558,7 @@ export function UserProfileModal() {
                     type="text"
                     value={formData.location}
                     onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                     placeholder="Lieu d'habitation"
                   />
                   
@@ -577,7 +577,7 @@ export function UserProfileModal() {
                             getCurrentPosition();
                           }
                         }}
-                        className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                        className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                       />
                       <span className="text-sm text-gray-700">
                         Utiliser la géolocalisation
@@ -604,7 +604,7 @@ export function UserProfileModal() {
                             <button
                               type="button"
                               onClick={getCurrentPosition}
-                              className="flex items-center px-3 py-1 text-sm text-[#00665C] hover:bg-[#00665C]/10 rounded-md"
+                              className="flex items-center px-3 py-1 text-sm text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-md"
                               disabled={geoLoading}
                             >
                               <Navigation className="w-4 h-4 mr-1" />
@@ -676,7 +676,7 @@ export function UserProfileModal() {
                   type="checkbox"
                   checked={soundEnabled}
                   onChange={(e) => toggleSound(e.target.checked)}
-                  className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                  className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                 />
               </label>
 
@@ -690,7 +690,7 @@ export function UserProfileModal() {
                   checked={browserNotifEnabled}
                   disabled={browserNotifLoading}
                   onChange={(e) => toggleBrowserNotif(e.target.checked)}
-                  className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C] disabled:opacity-50"
+                  className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] disabled:opacity-50"
                 />
               </label>
               <p className="text-xs text-gray-400 -mt-2">
@@ -734,7 +734,7 @@ export function UserProfileModal() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50 flex items-center"
+                className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50 flex items-center"
               >
                 <Save className="w-4 h-4 mr-2" />
                 {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
@@ -744,7 +744,7 @@ export function UserProfileModal() {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 text-sm font-medium text-[#00665C] border border-[#00665C] rounded-md hover:bg-[#00665C]/10"
+              className="px-4 py-2 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10"
             >
               Modifier le profil
             </button>

@@ -87,7 +87,7 @@ export function PhotoUpload({ onChange, currentPhotoURL, setUserExplicitlyRemove
       ) : (
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-[#00665C] transition-colors"
+          className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-[#0E4D3F] transition-colors"
         >
           <Upload className="w-6 h-6 text-gray-400" />
           <span className="mt-2 text-sm text-gray-500">Ajouter une photo</span>

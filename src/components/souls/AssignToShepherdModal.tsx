@@ -129,7 +129,7 @@ export default function AssignToShepherdModal({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-[#00665C]" />
+            <UserCheck className="h-5 w-5 text-[#0E4D3F]" />
             Assigner {soulIds.length} âme{soulIds.length > 1 ? 's' : ''} à un berger
           </DialogTitle>
         </DialogHeader>
@@ -165,7 +165,7 @@ export default function AssignToShepherdModal({
             <Button
               onClick={handleAssignment}
               disabled={loading || !selectedShepherd}
-              className="bg-[#00665C] hover:bg-[#00665C]/90 text-white"
+              className="bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white"
             >
               {loading
                 ? 'Assignation...'

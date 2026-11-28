@@ -59,7 +59,7 @@ export default function DownloadTemplateButton() {
     <button
       type="button"
       onClick={handleDownload}
-      className="flex items-center px-3 py-2 text-sm font-medium text-[#00665C] hover:bg-[#00665C]/10 border border-[#00665C] rounded-md"
+      className="flex items-center px-3 py-2 text-sm font-medium text-[#0E4D3F] hover:bg-[#0E4D3F]/10 border border-[#0E4D3F] rounded-md"
       title="Télécharger le modèle Excel à remplir"
     >
       <Download className="w-4 h-4 mr-1.5" />

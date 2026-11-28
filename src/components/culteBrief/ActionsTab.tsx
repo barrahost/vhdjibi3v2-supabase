@@ -51,7 +51,7 @@ export function ActionsTab({ event, access, onChanged }: CockpitTabProps) {
           {summary.toArbitrate > 0 && <Pill tone="amber">{summary.toArbitrate} à arbitrer</Pill>}
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/plan-actions" className="text-sm text-[#00665C] font-medium hover:underline">Voir tout le plan</Link>
+          <Link to="/plan-actions" className="text-sm text-[#0E4D3F] font-medium hover:underline">Voir tout le plan</Link>
           <button type="button" onClick={() => setCreating(true)} className={primaryBtn}>
             <Plus className="w-4 h-4" /> Ajouter une action
           </button>

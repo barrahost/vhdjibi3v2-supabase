@@ -91,7 +91,7 @@ export default function ServantListItem({ servant, departmentName, departmentNam
       {onConvert && (
         <button
           onClick={() => onConvert(servant)}
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#00665C]/10 text-[#00665C] hover:bg-[#00665C]/20 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#0E4D3F]/10 text-[#0E4D3F] hover:bg-[#0E4D3F]/20 transition-colors"
           title="Créer un compte utilisateur"
         >
           <UserPlus className="w-4 h-4" />
@@ -123,7 +123,7 @@ export default function ServantListItem({ servant, departmentName, departmentNam
                 <a
                   href={`tel:${servant.phone}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="mt-0.5 inline-flex items-center gap-1.5 text-sm text-[#00665C]"
+                  className="mt-0.5 inline-flex items-center gap-1.5 text-sm text-[#0E4D3F]"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   {servant.phone}

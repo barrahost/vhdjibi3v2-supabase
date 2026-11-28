@@ -103,7 +103,7 @@ export default function BugReports() {
           <button
             key={s}
             onClick={() => setFilterStatus(s)}
-            className={`px-3 py-1.5 text-sm font-medium rounded-full border transition-colors ${filterStatus === s ? 'bg-[#00665C] text-white border-[#00665C]' : 'bg-white text-gray-600 border-gray-300 hover:border-gray-400'}`}
+            className={`px-3 py-1.5 text-sm font-medium rounded-full border transition-colors ${filterStatus === s ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]' : 'bg-white text-gray-600 border-gray-300 hover:border-gray-400'}`}
           >
             {s === 'all' ? 'Tous' : STATUS_CONFIG[s].label} ({counts[s]})
           </button>
@@ -153,7 +153,7 @@ export default function BugReports() {
                         <select
                           value={r.status}
                           onChange={e => updateStatus(r.id, e.target.value as Status)}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00665C]"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]"
                         >
                           <option value="open">Ouvert</option>
                           <option value="in_progress">En cours</option>
@@ -176,12 +176,12 @@ export default function BugReports() {
                         onChange={e => setNotes(n => ({ ...n, [r.id]: e.target.value }))}
                         placeholder="Ajouter une note de suivi…"
                         rows={2}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00665C] resize-none"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0E4D3F] resize-none"
                       />
                       <div className="flex justify-between mt-2">
                         <button
                           onClick={() => saveNote(r.id)}
-                          className="px-3 py-1.5 text-xs font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg"
+                          className="px-3 py-1.5 text-xs font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
                         >
                           Sauvegarder la note
                         </button>

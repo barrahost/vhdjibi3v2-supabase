@@ -87,7 +87,7 @@ export function CustomPagination({
                 onClick={() => onPageChange(Number(pageNumber))}
                 className={`px-3 py-1.5 border rounded-md text-sm font-medium ${
                   currentPage === pageNumber
-                    ? 'bg-[#00665C] text-white border-[#00665C]'
+                    ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]'
                     : 'hover:bg-gray-50'
                 }`}
               >

@@ -559,7 +559,7 @@ export default function AudioManagement() {
           checked={paginatedTeachings.length > 0 && 
                   selectedTeachings.size === paginatedTeachings.length}
           onChange={toggleAllTeachings}
-          className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+          className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
         />
       ),
       render: (_: any, teaching: Teaching) => (
@@ -567,7 +567,7 @@ export default function AudioManagement() {
           type="checkbox"
           checked={selectedTeachings.has(teaching.id)}
           onChange={() => toggleTeachingSelection(teaching.id)}
-          className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+          className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
           onClick={(e) => e.stopPropagation()}
         />
       )
@@ -621,7 +621,7 @@ export default function AudioManagement() {
       title: 'Catégorie',
       render: (value: string, teaching: Teaching) => (
         <div>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
             {value || 'Non catégorisé'}
           </span>
           {isWithinLast7Days(teaching.date) && (
@@ -659,7 +659,7 @@ export default function AudioManagement() {
               e.stopPropagation();
               handlePlayPreview(teaching.fileUrl);
             }}
-            className="text-[#00665C] hover:text-[#00665C]/80"
+            className="text-[#0E4D3F] hover:text-[#0E4D3F]/80"
           >
             {playingAudio === teaching.fileUrl ? (
               <Pause className="w-4 h-4" />
@@ -699,7 +699,7 @@ export default function AudioManagement() {
             onClick={() => setActiveTab('teachings')}
             className={`px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 rounded-md ${
               activeTab === 'teachings'
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'text-gray-700 bg-white border border-gray-300'
             }`}
           >
@@ -709,7 +709,7 @@ export default function AudioManagement() {
             onClick={() => setActiveTab('categories')}
             className={`px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 rounded-md ${
               activeTab === 'categories'
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'text-gray-700 bg-white border border-gray-300'
             }`}
           >
@@ -719,7 +719,7 @@ export default function AudioManagement() {
             onClick={() => setActiveTab('speakers')}
             className={`px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 rounded-md ${
               activeTab === 'speakers'
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'text-gray-700 bg-white border border-gray-300'
             }`}
           >
@@ -728,7 +728,7 @@ export default function AudioManagement() {
           {activeTab === 'teachings' && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
             >
               <Plus className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
               Ajouter
@@ -740,7 +740,7 @@ export default function AudioManagement() {
       {activeTab === 'categories' ? (
         <div className="space-y-6">
           <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <h2 className="text-lg font-semibold text-[#00665C] mb-4">Ajouter une catégorie</h2>
+            <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Ajouter une catégorie</h2>
             <CategoryForm />
           </div>
           <CategoryList />
@@ -748,7 +748,7 @@ export default function AudioManagement() {
       ) : activeTab === 'speakers' ? (
         <div className="space-y-6">
           <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <h2 className="text-lg font-semibold text-[#00665C] mb-4">Ajouter un orateur</h2>
+            <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Ajouter un orateur</h2>
             <SpeakerForm />
           </div>
           <SpeakerList />
@@ -756,7 +756,7 @@ export default function AudioManagement() {
       ) : (
         <>
           <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <h2 className="text-lg font-semibold text-[#00665C] mb-4">Filtres</h2>
+            <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Filtres</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -765,7 +765,7 @@ export default function AudioManagement() {
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 >
                   <option value="">Toutes les catégories</option>
                   {categories.map(category => (
@@ -783,7 +783,7 @@ export default function AudioManagement() {
                 <select
                   value={selectedSpeaker}
                   onChange={(e) => setSelectedSpeaker(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 >
                   <option value="">Tous les orateurs</option>
                   {speakers.map(speaker => (
@@ -803,7 +803,7 @@ export default function AudioManagement() {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -816,7 +816,7 @@ export default function AudioManagement() {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 />
               </div>
             </div>
@@ -829,7 +829,7 @@ export default function AudioManagement() {
                   placeholder="Rechercher un enseignement..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 />
               </div>
             </div>
@@ -852,16 +852,16 @@ export default function AudioManagement() {
 
           {/* Bulk Action Bar - shown only when items are selected */}
           {selectedTeachings.size > 0 && (
-            <div className="mt-4 p-4 bg-[#00665C]/10 rounded-lg border border-[#00665C]/20 flex items-center justify-between">
+            <div className="mt-4 p-4 bg-[#0E4D3F]/10 rounded-lg border border-[#0E4D3F]/20 flex items-center justify-between">
               <div className="flex items-center">
-                <span className="font-medium text-[#00665C]">
+                <span className="font-medium text-[#0E4D3F]">
                   {selectedTeachings.size} audio{selectedTeachings.size > 1 ? 's' : ''} sélectionné{selectedTeachings.size > 1 ? 's' : ''}
                 </span>
                 <div className="ml-4 flex items-center space-x-2">
                   <select
                     value={bulkActionCategory}
                     onChange={(e) => setBulkActionCategory(e.target.value)}
-                    className="px-3 py-2 border border-[#00665C]/30 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+                    className="px-3 py-2 border border-[#0E4D3F]/30 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                   >
                     <option value="">Changer la catégorie...</option>
                     {categories.map(category => (
@@ -873,7 +873,7 @@ export default function AudioManagement() {
                   <button
                     onClick={handleBulkCategoryUpdate}
                     disabled={!bulkActionCategory}
-                    className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+                    className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
                   >
                     Appliquer
                   </button>
@@ -889,7 +889,7 @@ export default function AudioManagement() {
                 </button>
                 <button
                   onClick={() => setSelectedTeachings(new Set())}
-                  className="text-[#00665C] hover:text-[#00665C]/70"
+                  className="text-[#0E4D3F] hover:text-[#0E4D3F]/70"
                 >
                   Annuler
                 </button>
@@ -945,7 +945,7 @@ export default function AudioManagement() {
               required
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             />
           </div>
 
@@ -957,7 +957,7 @@ export default function AudioManagement() {
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             />
           </div>
 
@@ -969,7 +969,7 @@ export default function AudioManagement() {
               required
               value={formData.speaker}
               onChange={(e) => setFormData(prev => ({ ...prev, speaker: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionner un orateur</option>
               {/* Conserve l'orateur actuel s'il n'est plus dans la liste configurée (édition) */}
@@ -995,7 +995,7 @@ export default function AudioManagement() {
               type="text"
               value={formData.theme}
               onChange={(e) => setFormData(prev => ({ ...prev, theme: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               placeholder="ex: La foi qui déplace les montagnes"
             />
           </div>
@@ -1008,7 +1008,7 @@ export default function AudioManagement() {
               required
               value={formData.category}
               onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionner une catégorie</option>
               {categories.map(category => (
@@ -1028,7 +1028,7 @@ export default function AudioManagement() {
               required
               value={formData.date}
               onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             />
           </div>
 
@@ -1111,7 +1111,7 @@ export default function AudioManagement() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
             >
               {isSubmitting ? 'Enregistrement...' : 'Enregistrer l\'audio'}
             </button>

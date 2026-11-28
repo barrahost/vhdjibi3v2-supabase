@@ -78,7 +78,7 @@ export function EditSpeakerModal({ speaker, isOpen, onClose }: EditSpeakerModalP
             required
             value={formData.name}
             onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -90,7 +90,7 @@ export function EditSpeakerModal({ speaker, isOpen, onClose }: EditSpeakerModalP
             value={formData.description}
             onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -101,7 +101,7 @@ export function EditSpeakerModal({ speaker, isOpen, onClose }: EditSpeakerModalP
           <select
             value={formData.status}
             onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value as 'active' | 'inactive' }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="active">Actif</option>
             <option value="inactive">Inactif</option>
@@ -120,7 +120,7 @@ export function EditSpeakerModal({ speaker, isOpen, onClose }: EditSpeakerModalP
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
           </button>

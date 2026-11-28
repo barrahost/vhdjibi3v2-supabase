@@ -75,7 +75,7 @@ export default function PromoteToServantModal({ isOpen, onClose, soul, onSuccess
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Promouvoir en B.O.S.S">
       <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
-        <div className="bg-[#00665C]/5 border border-[#00665C]/20 rounded-lg p-4 space-y-1">
+        <div className="bg-[#0E4D3F]/5 border border-[#0E4D3F]/20 rounded-lg p-4 space-y-1">
           <p className="text-sm font-semibold text-gray-900">{soul.fullName}</p>
           {soul.phone && <p className="text-sm text-gray-500">📞 {soul.phone}</p>}
           <div className="flex flex-wrap gap-2 mt-2">
@@ -103,7 +103,7 @@ export default function PromoteToServantModal({ isOpen, onClose, soul, onSuccess
                   onChange={e => setDepartmentIds(prev =>
                     e.target.checked ? [...prev, d.id] : prev.filter(id => id !== d.id)
                   )}
-                  className="h-4 w-4 text-[#00665C] focus:ring-[#00665C] border-gray-300 rounded"
+                  className="h-4 w-4 text-[#0E4D3F] focus:ring-[#0E4D3F] border-gray-300 rounded"
                 />
                 <span className="text-sm text-gray-700">{d.name}</span>
               </label>
@@ -127,7 +127,7 @@ export default function PromoteToServantModal({ isOpen, onClose, soul, onSuccess
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg disabled:opacity-50"
           >
             <Shield className="w-4 h-4" />
             {isSubmitting ? 'Promotion...' : 'Promouvoir'}

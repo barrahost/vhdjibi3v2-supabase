@@ -39,7 +39,7 @@ export default function DepartmentListItem({ department, onEdit, onDeleted }: De
           <div className="flex items-center space-x-3">
             <h3 className="text-lg font-medium text-gray-900">{department.name}</h3>
             {department.leader && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
                 <Users className="w-3 h-3 mr-1" />
                 {department.leader}
               </span>

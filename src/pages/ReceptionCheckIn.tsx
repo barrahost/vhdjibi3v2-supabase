@@ -157,17 +157,17 @@ export default function ReceptionCheckIn() {
 
   if (pageState === 'loading') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#00665C] animate-spin" />
+      <div className="min-h-screen bg-laine flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-[#0E4D3F] animate-spin" />
       </div>
     );
   }
 
   if (pageState === 'done' && doneInfo) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-sm">
-          <CheckCircle2 className="w-14 h-14 text-[#00665C] mx-auto" />
+          <CheckCircle2 className="w-14 h-14 text-[#0E4D3F] mx-auto" />
           <h1 className="text-xl font-bold text-gray-800">Bienvenue{doneInfo.name ? `, ${doneInfo.name.split(' ')[0]}` : ''} !</h1>
           <p className="text-sm text-gray-600">
             {doneInfo.kind === 'confirmed'
@@ -177,7 +177,7 @@ export default function ReceptionCheckIn() {
           <p className="text-xs text-gray-400">Présente-toi à la table de réception, quelqu'un va t'accueillir.</p>
           <button
             onClick={handleReset}
-            className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-xl"
+            className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-xl"
           >
             <UserPlus className="w-4 h-4" /> Enregistrer une autre personne
           </button>
@@ -188,8 +188,8 @@ export default function ReceptionCheckIn() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 flex flex-col">
-        <div className="bg-[#00665C] text-white px-4 pt-10 pb-6">
+      <div className="min-h-screen bg-laine flex flex-col">
+        <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-6">
           <div className="max-w-lg mx-auto">
             <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">
               Vases d'Honneur — Assemblée Grâce Confondante (AGC)
@@ -216,13 +216,13 @@ export default function ReceptionCheckIn() {
                 placeholder="Tape ton nom..."
                 autoFocus
                 disabled={!!pendingPerson}
-                className="w-full h-12 pl-9 pr-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] disabled:bg-gray-50 disabled:text-gray-400"
+                className="w-full h-12 pl-9 pr-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] disabled:bg-gray-50 disabled:text-gray-400"
               />
               {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 animate-spin" />}
             </div>
 
             {pendingPerson && (
-              <div className="rounded-xl border-2 border-[#00665C]/30 bg-[#00665C]/5 p-3 space-y-2.5">
+              <div className="rounded-xl border-2 border-[#0E4D3F]/30 bg-[#0E4D3F]/5 p-3 space-y-2.5">
                 <p className="text-sm text-gray-700">
                   Tu es bien <span className="font-semibold">{pendingPerson.fullName}</span>
                   {pendingPerson.location ? ` (${pendingPerson.location})` : ''} ?
@@ -231,7 +231,7 @@ export default function ReceptionCheckIn() {
                   <button
                     onClick={() => handleConfirm(pendingPerson)}
                     disabled={pageState === 'submitting'}
-                    className="flex-1 h-10 bg-[#00665C] text-white text-sm font-medium rounded-xl hover:bg-[#00665C]/90 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    className="flex-1 h-10 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-50 flex items-center justify-center gap-1.5"
                   >
                     {pageState === 'submitting' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     Oui, c'est moi
@@ -253,13 +253,13 @@ export default function ReceptionCheckIn() {
                   <button
                     key={r.id}
                     onClick={() => setPendingPerson(r)}
-                    className="w-full text-left px-3 py-2.5 hover:bg-[#00665C]/5 transition-colors flex items-center justify-between gap-2"
+                    className="w-full text-left px-3 py-2.5 hover:bg-[#0E4D3F]/5 transition-colors flex items-center justify-between gap-2"
                   >
                     <span>
                       <span className="text-sm text-gray-800 font-medium">{r.fullName}</span>
                       {r.location && <span className="block text-xs text-gray-400">{r.location}</span>}
                     </span>
-                    <span className="text-xs font-medium text-[#00665C] flex-shrink-0">C'est moi →</span>
+                    <span className="text-xs font-medium text-[#0E4D3F] flex-shrink-0">C'est moi →</span>
                   </button>
                 ))}
               </div>
@@ -272,7 +272,7 @@ export default function ReceptionCheckIn() {
             {!pendingPerson && !showNewForm && (
               <button
                 onClick={() => setShowNewForm(true)}
-                className="w-full flex items-center justify-center gap-1.5 h-10 border-2 border-dashed border-gray-200 rounded-xl text-sm text-gray-500 hover:border-[#00665C]/50 hover:text-[#00665C] transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 h-10 border-2 border-dashed border-gray-200 rounded-xl text-sm text-gray-500 hover:border-[#0E4D3F]/50 hover:text-[#0E4D3F] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 Je ne me trouve pas — c'est ma première fois
@@ -294,7 +294,7 @@ export default function ReceptionCheckIn() {
                   type="text"
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -311,7 +311,7 @@ export default function ReceptionCheckIn() {
                   type="text"
                   value={location}
                   onChange={e => setLocation(e.target.value)}
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -322,7 +322,7 @@ export default function ReceptionCheckIn() {
                   value={attendedCommunity}
                   onChange={e => setAttendedCommunity(e.target.value)}
                   placeholder="Église ou communauté actuelle (facultatif)"
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -336,7 +336,7 @@ export default function ReceptionCheckIn() {
                       onClick={() => setGaveLifeToJesus(opt.value)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors ${
                         gaveLifeToJesus === opt.value
-                          ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                          ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                           : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                       }`}
                     >
@@ -356,7 +356,7 @@ export default function ReceptionCheckIn() {
                       onClick={() => setWillJoinVH(opt.value)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors ${
                         willJoinVH === opt.value
-                          ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                          ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                           : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                       }`}
                     >
@@ -373,7 +373,7 @@ export default function ReceptionCheckIn() {
                   value={prayerTopics}
                   onChange={e => setPrayerTopics(e.target.value)}
                   placeholder="Ce pour quoi tu aimerais qu'on prie avec toi (facultatif)"
-                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] resize-none"
+                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] resize-none"
                 />
               </div>
 
@@ -382,7 +382,7 @@ export default function ReceptionCheckIn() {
               <button
                 onClick={handleSubmitNew}
                 disabled={pageState === 'submitting'}
-                className="w-full h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-40 transition-colors text-sm flex items-center justify-center gap-2"
+                className="w-full h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-40 transition-colors text-sm flex items-center justify-center gap-2"
               >
                 {pageState === 'submitting' && <Loader2 className="w-4 h-4 animate-spin" />}
                 {pageState === 'submitting' ? 'Enregistrement...' : 'Valider'}

@@ -222,7 +222,7 @@ export default function SMSForm({ assignedSouls }: SMSFormProps) {
             placeholder="Rechercher une âme..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
 
@@ -239,7 +239,7 @@ export default function SMSForm({ assignedSouls }: SMSFormProps) {
                     setSelectedRecipients(new Set(filteredSouls.map(soul => soul.id)));
                   }
                 }}
-                className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
               />
               <span className="text-sm font-medium">Tout sélectionner</span>
             </label>
@@ -260,7 +260,7 @@ export default function SMSForm({ assignedSouls }: SMSFormProps) {
                     }
                     setSelectedRecipients(newSelected);
                   }}
-                  className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]"
+                  className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
                 />
                 <span className="ml-2 flex-1">
                   <span className="block text-sm font-medium text-gray-900">{soul.fullName}</span>
@@ -279,7 +279,7 @@ export default function SMSForm({ assignedSouls }: SMSFormProps) {
         <select
           value={selectedTemplate}
           onChange={(e) => handleTemplateChange(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="">Sélectionnez un modèle</option>
           {templates.map(template => (
@@ -299,7 +299,7 @@ export default function SMSForm({ assignedSouls }: SMSFormProps) {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             placeholder="Votre message..."
           />
           <div className="mt-1 text-sm text-gray-500">
@@ -346,7 +346,7 @@ export default function SMSForm({ assignedSouls }: SMSFormProps) {
           type="button"
           onClick={handleSend}
           disabled={isSending || !message.trim() || selectedRecipients.size === 0}
-          className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50 flex items-center"
+          className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50 flex items-center"
         >
           <Send className="w-4 h-4 mr-2" />
           {isSending ? 'Envoi en cours...' : 'Envoyer'}

@@ -123,7 +123,7 @@ export default function EvangelistWonSouls() {
     <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-[#F2B636]" /> Mes âmes gagnées
+          <Trophy className="w-6 h-6 text-[#C8922A]" /> Mes âmes gagnées
         </h1>
         <p className="text-sm text-gray-500 mt-1">
           Les âmes que tu as gagnées et qui sont entrées dans l'église. Leur suivi est assuré par
@@ -155,7 +155,7 @@ export default function EvangelistWonSouls() {
           placeholder="Rechercher par nom ou téléphone..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -183,7 +183,7 @@ export default function EvangelistWonSouls() {
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   {soul.phone && (
                     <>
-                      <a href={telHref(soul.phone) ?? undefined} className="p-1.5 text-[#00665C] hover:bg-[#00665C]/10 rounded-full" title="Appeler">
+                      <a href={telHref(soul.phone) ?? undefined} className="p-1.5 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-full" title="Appeler">
                         <Phone className="w-4 h-4" />
                       </a>
                       <a href={whatsappHref(soul.phone) ?? undefined} target="_blank" rel="noreferrer" className="p-1.5 text-green-600 hover:bg-green-50 rounded-full" title="WhatsApp">

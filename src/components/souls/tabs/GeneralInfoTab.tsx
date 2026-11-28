@@ -184,7 +184,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
               name="isRegular"
               checked={data.isRegular === true}
               onChange={() => onChange({ ...data, isRegular: true })}
-              className="text-[#00665C] focus:ring-[#00665C]"
+              className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm text-gray-700">Oui</span>
           </label>
@@ -194,7 +194,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
               name="isRegular"
               checked={data.isRegular === false}
               onChange={() => onChange({ ...data, isRegular: false })}
-              className="text-[#00665C] focus:ring-[#00665C]"
+              className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm text-gray-700">Non</span>
           </label>
@@ -214,7 +214,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
               onClick={() => onChange({ ...data, ageRange: data.ageRange === range ? '' : range })}
               className={`px-3 py-1.5 text-sm rounded-md border ${
                 data.ageRange === range
-                  ? 'bg-[#00665C] text-white border-[#00665C]'
+                  ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]'
                   : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
               }`}
             >
@@ -232,7 +232,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
         <select
           value={data.maritalStatus || ''}
           onChange={(e) => onChange({ ...data, maritalStatus: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="">-- Sélectionner --</option>
           {MARITAL_STATUSES.map((m) => (
@@ -255,7 +255,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
               checked={data.originSource === 'culte'}
               onChange={() => canEditAdnFields && onChange({ ...data, originSource: 'culte' })}
               disabled={!canEditAdnFields}
-              className="text-[#00665C] focus:ring-[#00665C]"
+              className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm text-gray-700">Culte</span>
           </label>
@@ -267,7 +267,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
               checked={data.originSource === 'evangelisation'}
               onChange={() => canEditAdnFields && onChange({ ...data, originSource: 'evangelisation' })}
               disabled={!canEditAdnFields}
-              className="text-[#00665C] focus:ring-[#00665C]"
+              className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
             />
             <span className="text-sm text-gray-700">Campagne d'évangélisation</span>
           </label>
@@ -296,7 +296,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
             value={data.serviceFamilyId || ''}
             onChange={(e) => onChange({ ...data, serviceFamilyId: e.target.value || undefined })}
             disabled={loadingFamilies || !canEditAdnFields}
-            className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C] ${!canEditAdnFields ? 'bg-gray-50 cursor-not-allowed' : ''}`}
+            className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F] ${!canEditAdnFields ? 'bg-gray-50 cursor-not-allowed' : ''}`}
           >
             <option value="">-- Sélectionner une famille --</option>
             {families.map(f => (
@@ -344,7 +344,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
                     serviceFamilyId: isUndecided ? undefined : data.serviceFamilyId,
                   });
                 }}
-                className="text-[#00665C] focus:ring-[#00665C]"
+                className="text-[#0E4D3F] focus:ring-[#0E4D3F]"
               />
               <span className="text-sm text-gray-700">{opt.label}</span>
             </label>
@@ -365,7 +365,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
           value={data.prayerRequest || ''}
           onChange={(e) => onChange({ ...data, prayerRequest: e.target.value })}
           placeholder="Notes, sujets de prière..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -376,7 +376,7 @@ export function GeneralInfoTab({ data, onChange, isShepherd, currentShepherdId }
         <select
           value={data.status}
           onChange={(e) => onChange({ ...data, status: e.target.value as 'active' | 'inactive' })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           disabled={isShepherd || false}
         >
           <option value="active">Actif</option>

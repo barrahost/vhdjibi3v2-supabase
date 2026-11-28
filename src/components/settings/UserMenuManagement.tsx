@@ -103,7 +103,7 @@ export default function UserMenuManagement() {
   return (
     <div className="space-y-6">
       <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h2 className="text-lg font-semibold text-[#00665C] mb-4">Gestion des Menus Utilisateurs</h2>
+        <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Gestion des Menus Utilisateurs</h2>
         
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
           <div className="flex items-start space-x-3">
@@ -134,7 +134,7 @@ export default function UserMenuManagement() {
                 placeholder="Rechercher un utilisateur..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
             
@@ -150,7 +150,7 @@ export default function UserMenuManagement() {
                       key={user.id}
                       onClick={() => handleUserSelect(user)}
                       className={`w-full text-left p-3 hover:bg-gray-50 transition-colors ${
-                        selectedUser?.id === user.id ? 'bg-[#00665C]/10' : ''
+                        selectedUser?.id === user.id ? 'bg-[#0E4D3F]/10' : ''
                       }`}
                     >
                       <div className="font-medium text-gray-900">{user.fullName}</div>
@@ -185,7 +185,7 @@ export default function UserMenuManagement() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] disabled:opacity-50"
+                  className="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] disabled:opacity-50"
                 >
                   <Save className="w-4 h-4 mr-2" />
                   {saving ? 'Enregistrement...' : 'Enregistrer les menus'}

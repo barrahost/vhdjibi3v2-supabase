@@ -257,7 +257,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
         title: (
           <input
             type="checkbox"
-            className="w-4 h-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C] cursor-pointer"
+            className="w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer"
             checked={allPageSelected}
             onChange={() => toggleSelectAllOnPage(paginatedSouls)}
             title="Tout selectionner sur cette page"
@@ -266,7 +266,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
         render: (_: any, soul: Soul) => (
           <input
             type="checkbox"
-            className="w-4 h-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C] cursor-pointer"
+            className="w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer"
             checked={selectedSoulIds.includes(soul.id)}
             onChange={() => toggleSoulSelection(soul.id)}
             onClick={e => e.stopPropagation()}
@@ -349,7 +349,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
             {soul.spiritualProfile?.isBornAgain && soul.spiritualProfile?.isBaptized && (
               <button
                 onClick={(e) => { e.stopPropagation(); setPromotingSoul(soul); }}
-                className="p-1 text-[#00665C] hover:bg-[#00665C]/10 rounded transition-colors"
+                className="p-1 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded transition-colors"
                 title="Promouvoir en B.O.S.S"
               >
                 <Shield className="w-4 h-4" />
@@ -372,7 +372,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
         title: 'Statut',
         render: (_: any, soul: Soul) => (
           soul.shepherdId ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
               Assigne(e)
             </span>
           ) : (
@@ -574,7 +574,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
         <div className={`flex items-center gap-1.5 ${embedded ? 'sm:ml-auto' : ''}`}>
           <button
             onClick={() => { setSelectedCulteEvent(null); canImport ? setShowPickEvangelizedModal(true) : setShowForm(true); }}
-            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" />
             Ajouter
@@ -599,7 +599,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
                         onClick={() => { exportData({ data: sortedSouls, type: 'souls', format: 'xlsx' }); setShowMoreActions(false); }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
                       >
-                        <FileSpreadsheet className="w-4 h-4 text-[#00665C]" /> Exporter Excel
+                        <FileSpreadsheet className="w-4 h-4 text-[#0E4D3F]" /> Exporter Excel
                       </button>
                     )}
                     {canImport && (
@@ -607,7 +607,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
                         onClick={() => { setShowImportModal(true); setShowMoreActions(false); }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
                       >
-                        <Upload className="w-4 h-4 text-[#00665C]" /> Importer Excel
+                        <Upload className="w-4 h-4 text-[#0E4D3F]" /> Importer Excel
                       </button>
                     )}
                   </div>
@@ -653,7 +653,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
           resetButton={
             <button
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[#00665C] bg-white border border-[#00665C] rounded-lg hover:bg-[#00665C] hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-lg hover:bg-[#0E4D3F] hover:text-white transition-colors"
             >
               <RotateCcw className="h-4 w-4" />
               Reinitialiser les filtres
@@ -672,7 +672,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="active">Actives uniquement</option>
               <option value="inactive">Inactives uniquement</option>
@@ -705,7 +705,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
                   placeholder="Rechercher une ame par nom, telephone ou lieu d'habitation..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -717,8 +717,8 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
         </CollapsibleFilters>
 
         {canAssign && selectedSoulIds.length > 0 && (
-          <div className="flex items-center justify-between bg-[#00665C]/5 border border-[#00665C]/30 rounded-lg px-4 py-3">
-            <span className="text-sm font-medium text-[#00665C]">
+          <div className="flex items-center justify-between bg-[#0E4D3F]/5 border border-[#0E4D3F]/30 rounded-lg px-4 py-3">
+            <span className="text-sm font-medium text-[#0E4D3F]">
               {selectedSoulIds.length} ame{selectedSoulIds.length > 1 ? 's' : ''} selectionnee{selectedSoulIds.length > 1 ? 's' : ''}
             </span>
             <div className="flex items-center gap-3">
@@ -739,7 +739,7 @@ export default function SoulManagement({ embedded = false }: SoulManagementProps
               )}
               <button
                 onClick={() => setShowAssignModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md transition-colors"
               >
                 <UserCheck className="w-4 h-4" />
                 Assigner a un berger

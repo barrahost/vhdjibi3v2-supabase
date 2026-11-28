@@ -114,7 +114,7 @@ export default function OrphanedServantsModal({ isOpen, onClose, orphans, depart
                     <select
                       value={selectedDept[o.id] || ''}
                       onChange={e => setSelectedDept(prev => ({ ...prev, [o.id]: e.target.value }))}
-                      className="text-sm border border-gray-300 rounded-md px-2 py-1.5 focus:ring-[#00665C] focus:border-[#00665C]"
+                      className="text-sm border border-gray-300 rounded-md px-2 py-1.5 focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
                     >
                       <option value="">Choisir un département</option>
                       {activeDepartments.map(d => (

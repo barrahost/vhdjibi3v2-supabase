@@ -274,7 +274,7 @@ export default function InteractionForm({ soulId, shepherdId, onSuccess, onClose
             type: e.target.value as 'call' | 'visit' | 'sms' | 'message',
             notes: ''
           }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <option value="call">Appel</option>
           <option value="visit">Visite</option>
@@ -292,7 +292,7 @@ export default function InteractionForm({ soulId, shepherdId, onSuccess, onClose
             <select
               value={formData.template}
               onChange={(e) => handleTemplateChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="">Sélectionnez un modèle</option>
               {templates.map(template => (
@@ -309,7 +309,7 @@ export default function InteractionForm({ soulId, shepherdId, onSuccess, onClose
               onChange={(e) => setFormData(prev => ({ ...prev, messageContent: e.target.value }))}
               rows={4}
               maxLength={MAX_SMS_LENGTH}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               placeholder="Votre message..."
             />
             <p className={`mt-1 text-sm ${formData.messageContent.length > MAX_SMS_LENGTH - 20 ? 'text-amber-600' : 'text-gray-500'}`}>
@@ -332,7 +332,7 @@ export default function InteractionForm({ soulId, shepherdId, onSuccess, onClose
                   key={note}
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, notes: note }))}
-                  className="px-2.5 py-1 text-xs font-medium text-[#00665C] border border-[#00665C]/40 rounded-full hover:bg-[#00665C]/10"
+                  className="px-2.5 py-1 text-xs font-medium text-[#0E4D3F] border border-[#0E4D3F]/40 rounded-full hover:bg-[#0E4D3F]/10"
                 >
                   {note}
                 </button>
@@ -343,7 +343,7 @@ export default function InteractionForm({ soulId, shepherdId, onSuccess, onClose
             id="notes"
             value={formData.notes}
             onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C] h-32 resize-none"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F] h-32 resize-none"
             placeholder={formData.type === 'message' ? "Contenu du message (WhatsApp, etc.)..." : "Détails de l'interaction..."}
           />
         </div>
@@ -372,7 +372,7 @@ export default function InteractionForm({ soulId, shepherdId, onSuccess, onClose
         <button
           type="submit"
           disabled={formData.type === 'sms' && (!formData.messageContent.trim() || isSending)}
-          className="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#00665C] disabled:opacity-50"
+          className="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0E4D3F] disabled:opacity-50"
         >
           {formData.type === 'sms'
             ? (isSending ? 'Envoi en cours...' : 'Envoyer le message')

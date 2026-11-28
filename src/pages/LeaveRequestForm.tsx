@@ -292,9 +292,9 @@ export default function LeaveRequestForm() {
 
   if (pageState === 'loading') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-laine flex items-center justify-center">
         <div className="text-center space-y-3">
-          <Loader2 className="w-8 h-8 text-[#00665C] animate-spin mx-auto" />
+          <Loader2 className="w-8 h-8 text-[#0E4D3F] animate-spin mx-auto" />
           <p className="text-sm text-gray-400">Chargement...</p>
         </div>
       </div>
@@ -303,14 +303,14 @@ export default function LeaveRequestForm() {
 
   if (pageState === 'error') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-3 max-w-sm">
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto" />
           <h1 className="text-lg font-semibold text-gray-800">Impossible de charger le formulaire</h1>
           <p className="text-sm text-gray-500">Vérifie ta connexion et réessaie.</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-2 text-sm text-[#00665C] underline"
+            className="mt-2 text-sm text-[#0E4D3F] underline"
           >
             Recharger
           </button>
@@ -321,12 +321,12 @@ export default function LeaveRequestForm() {
 
   if (pageState === 'done') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-sm">
-          <CheckCircle2 className="w-14 h-14 text-[#00665C] mx-auto" />
+          <CheckCircle2 className="w-14 h-14 text-[#0E4D3F] mx-auto" />
           <h1 className="text-xl font-bold text-gray-800">Demande envoyée !</h1>
           <p className="text-sm text-gray-600">
-            <span className="font-semibold text-[#00665C]">{submittedCount}</span>{' '}
+            <span className="font-semibold text-[#0E4D3F]">{submittedCount}</span>{' '}
             période{submittedCount > 1 ? 's' : ''} soumise{submittedCount > 1 ? 's' : ''} pour{' '}
             <span className="font-medium">{selectedUser?.fullName}</span>.
           </p>
@@ -340,10 +340,10 @@ export default function LeaveRequestForm() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="min-h-screen bg-laine flex flex-col">
 
         {/* Header */}
-        <div className="bg-[#00665C] text-white px-4 pt-10 pb-6">
+        <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-6">
           <div className="max-w-lg mx-auto">
             <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">
               Vases d'Honneur — Assemblée Grâce Confondante (AGC)
@@ -371,7 +371,7 @@ export default function LeaveRequestForm() {
                 onClick={() => changeRequestType('conge')}
                 className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-colors ${
                   requestType === 'conge'
-                    ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                    ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                 }`}
               >
@@ -385,7 +385,7 @@ export default function LeaveRequestForm() {
                 onClick={() => changeRequestType('absence')}
                 className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-colors ${
                   requestType === 'absence'
-                    ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                    ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                 }`}
               >
@@ -414,7 +414,7 @@ export default function LeaveRequestForm() {
                 </div>
                 <button
                   onClick={clearSelection}
-                  className="flex-shrink-0 text-xs font-medium text-[#00665C] hover:underline"
+                  className="flex-shrink-0 text-xs font-medium text-[#0E4D3F] hover:underline"
                 >
                   Changer
                 </button>
@@ -428,13 +428,13 @@ export default function LeaveRequestForm() {
                   onKeyDown={e => e.key === 'Enter' && confirmManualName()}
                   placeholder="Ton nom et prénoms"
                   autoFocus
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
                 <div className="flex items-center gap-3">
                   <button
                     onClick={confirmManualName}
                     disabled={!manualName.trim()}
-                    className="flex-1 h-10 bg-[#00665C] text-white text-sm font-medium rounded-xl disabled:opacity-40"
+                    className="flex-1 h-10 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl disabled:opacity-40"
                   >
                     Valider mon nom
                   </button>
@@ -456,7 +456,7 @@ export default function LeaveRequestForm() {
                     onChange={e => { setSearchTerm(e.target.value); setDropdownOpen(true); }}
                     onFocus={() => setDropdownOpen(true)}
                     placeholder="Rechercher mon nom..."
-                    className="w-full h-12 pl-9 pr-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                    className="w-full h-12 pl-9 pr-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                   />
                   {dropdownOpen && (
                     <div className="absolute z-10 mt-1 w-full max-h-64 overflow-y-auto bg-white border border-gray-100 rounded-xl shadow-lg">
@@ -481,7 +481,7 @@ export default function LeaveRequestForm() {
                 </div>
                 <button
                   onClick={() => { setManualMode(true); setDropdownOpen(false); setManualName(searchTerm); }}
-                  className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#00665C]"
+                  className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#0E4D3F]"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   Je ne trouve pas mon nom — le saisir moi-même
@@ -514,7 +514,7 @@ export default function LeaveRequestForm() {
                       <span className="text-xs font-medium text-gray-500">
                         {requestType === 'conge' ? 'Période' : 'Absence'} {idx + 1}
                         {durOk && (
-                          <span className="ml-2 text-[#00665C]">{dur} jour{dur! > 1 ? 's' : ''}</span>
+                          <span className="ml-2 text-[#0E4D3F]">{dur} jour{dur! > 1 ? 's' : ''}</span>
                         )}
                         {requestType === 'conge' && dur !== null && dur > 14 && (
                           <span className="ml-2 text-red-500">{dur} jours — max 14</span>
@@ -537,7 +537,7 @@ export default function LeaveRequestForm() {
                           min={todayStr()}
                           value={p.startDate}
                           onChange={e => updatePeriod(p.id, 'startDate', e.target.value)}
-                          className="w-full h-11 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                          className="w-full h-11 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                         />
                       </div>
                       <div>
@@ -547,7 +547,7 @@ export default function LeaveRequestForm() {
                           min={p.startDate || todayStr()}
                           value={p.endDate}
                           onChange={e => updatePeriod(p.id, 'endDate', e.target.value)}
-                          className="w-full h-11 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                          className="w-full h-11 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                         />
                       </div>
                     </div>
@@ -562,7 +562,7 @@ export default function LeaveRequestForm() {
                               onClick={() => updateReason(p.id, reason)}
                               className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors ${
                                 p.reason === reason
-                                  ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                                  ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                                   : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                               }`}
                             >
@@ -594,7 +594,7 @@ export default function LeaveRequestForm() {
               {/* Ajouter une période */}
               <button
                 onClick={addPeriod}
-                className="w-full flex items-center justify-center gap-2 h-10 border-2 border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:border-[#00665C]/50 hover:text-[#00665C] transition-colors"
+                className="w-full flex items-center justify-center gap-2 h-10 border-2 border-dashed border-gray-200 rounded-xl text-sm text-gray-400 hover:border-[#0E4D3F]/50 hover:text-[#0E4D3F] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 {requestType === 'conge' ? 'Ajouter une période' : 'Ajouter une absence'}
@@ -615,7 +615,7 @@ export default function LeaveRequestForm() {
               <button
                 onClick={handleSubmit}
                 disabled={!canSubmit || pageState === 'submitting'}
-                className="w-full h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-40 transition-colors text-sm flex items-center justify-center gap-2"
+                className="w-full h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-40 transition-colors text-sm flex items-center justify-center gap-2"
               >
                 {pageState === 'submitting' && <Loader2 className="w-4 h-4 animate-spin" />}
                 {pageState === 'submitting' ? 'Envoi en cours...' : 'Soumettre ma demande'}

@@ -143,11 +143,11 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
             <input id="action-due" type="date" value={dueDate} min={action ? undefined : todayISO()} onChange={(e) => setDueDate(e.target.value)} className={inputCls} />
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               {nextServiceDate && (
-                <button type="button" onClick={() => setDueDate(nextServiceDate)} className="text-[#00665C] hover:underline">
+                <button type="button" onClick={() => setDueDate(nextServiceDate)} className="text-[#0E4D3F] hover:underline">
                   Avant le prochain culte
                 </button>
               )}
-              <button type="button" onClick={() => setDueDate(addDaysISO(todayISO(), 7))} className="text-[#00665C] hover:underline">
+              <button type="button" onClick={() => setDueDate(addDaysISO(todayISO(), 7))} className="text-[#0E4D3F] hover:underline">
                 Dans 1 semaine
               </button>
             </div>
@@ -163,7 +163,7 @@ export function ActionEditorModal({ isOpen, onClose, onSaved, actor, action, dra
         </div>
 
         <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={needsArbitration} onChange={(e) => setNeedsArbitration(e.target.checked)} className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]" />
+          <input type="checkbox" checked={needsArbitration} onChange={(e) => setNeedsArbitration(e.target.checked)} className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]" />
           À arbitrer par la direction
         </label>
 

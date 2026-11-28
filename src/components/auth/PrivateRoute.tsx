@@ -10,9 +10,9 @@ interface PrivateRouteProps {
 
 function PageLoader() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+    <div className="flex items-center justify-center min-h-screen bg-laine">
       <div className="flex flex-col items-center gap-3">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#00665C]" />
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#0E4D3F]" />
         <span className="text-sm text-gray-500">Chargement...</span>
       </div>
     </div>

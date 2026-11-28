@@ -77,7 +77,7 @@ export default function CulteNeedsManagement() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <HandHelping className="w-6 h-6 text-[#00665C]" /> Besoins signalés
+          <HandHelping className="w-6 h-6 text-[#0E4D3F]" /> Besoins signalés
         </h1>
         <label className="flex items-center gap-2 text-sm text-gray-600">
           <input type="checkbox" checked={showAddressed} onChange={(e) => setShowAddressed(e.target.checked)} />
@@ -114,7 +114,7 @@ export default function CulteNeedsManagement() {
                 <button
                   onClick={() => handleMarkAddressed(need.id)}
                   disabled={processingId === need.id}
-                  className="flex-shrink-0 px-3 py-1.5 text-xs font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+                  className="flex-shrink-0 px-3 py-1.5 text-xs font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
                 >
                   {processingId === need.id ? '...' : 'Marquer traité'}
                 </button>

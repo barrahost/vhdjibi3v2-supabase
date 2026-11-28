@@ -178,7 +178,7 @@ export default function BatchAttendanceForm({ user, souls, day, onDayChange, onS
         onClick={() => setFilter(id)}
         aria-pressed={filter === id}
         className={`px-2.5 py-1 text-xs font-medium rounded-full border ${
-          filter === id ? 'bg-[#00665C] text-white border-[#00665C]' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+          filter === id ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
         }`}
       >
         {FILTER_LABELS[id]} ({count})
@@ -200,11 +200,11 @@ export default function BatchAttendanceForm({ user, souls, day, onDayChange, onS
             max={today}
             value={day}
             onChange={(e) => changeDay(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           />
         </div>
         {day !== today && (
-          <button type="button" onClick={() => changeDay(today)} className="px-3 py-2 text-sm font-medium text-[#00665C] border border-[#00665C]/30 rounded-md hover:bg-[#00665C]/5">
+          <button type="button" onClick={() => changeDay(today)} className="px-3 py-2 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F]/30 rounded-md hover:bg-[#0E4D3F]/5">
             Aujourd’hui
           </button>
         )}
@@ -232,7 +232,7 @@ export default function BatchAttendanceForm({ user, souls, day, onDayChange, onS
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
           <p className="text-sm text-red-800 flex-1">Impossible de lire le pointage de ce jour. Vérifiez votre connexion internet.</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] rounded-md">
+          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] rounded-md">
             Réessayer
           </button>
         </div>
@@ -261,7 +261,7 @@ export default function BatchAttendanceForm({ user, souls, day, onDayChange, onS
                 placeholder="Rechercher une âme (nom, surnom, téléphone)…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
           )}
@@ -270,7 +270,7 @@ export default function BatchAttendanceForm({ user, souls, day, onDayChange, onS
 
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => markVisible('present')} disabled={visible.length === 0}
-              className="px-3 py-1.5 text-sm text-[#00665C] rounded-md border border-[#00665C]/30 hover:bg-[#00665C]/10 disabled:opacity-50">
+              className="px-3 py-1.5 text-sm text-[#0E4D3F] rounded-md border border-[#0E4D3F]/30 hover:bg-[#0E4D3F]/10 disabled:opacity-50">
               {search || filter !== 'all' ? 'Ces âmes présentes' : 'Tous présents'}
             </button>
             <button type="button" onClick={() => markVisible('absent')} disabled={visible.length === 0}
@@ -342,7 +342,7 @@ export default function BatchAttendanceForm({ user, souls, day, onDayChange, onS
               type="button"
               onClick={save}
               disabled={saving || dayState !== 'ready' || changed.length === 0 || isFuture}
-              className="w-full flex justify-center py-2.5 px-4 rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 disabled:opacity-50"
+              className="w-full flex justify-center py-2.5 px-4 rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 disabled:opacity-50"
             >
               {saving
                 ? 'Enregistrement…'

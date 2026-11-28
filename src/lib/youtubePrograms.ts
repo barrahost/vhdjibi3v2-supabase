@@ -7,7 +7,7 @@
 export type ProgramId = 'culte1' | 'culte2' | 'mardi' | 'mercredi' | 'autre' | 'essai';
 
 export const PROGRAMS: { id: ProgramId; label: string; short: string; color: string }[] = [
-  { id: 'culte1', label: 'Dimanche — 1er culte', short: '1er culte', color: '#00665C' },
+  { id: 'culte1', label: 'Dimanche — 1er culte', short: '1er culte', color: '#0E4D3F' },
   { id: 'culte2', label: 'Dimanche — 2e culte', short: '2e culte', color: '#0EA5A4' },
   { id: 'mardi', label: 'Mardis du mariage', short: 'Mardi mariage', color: '#DB2777' },
   { id: 'mercredi', label: 'Rendez-vous des champions', short: 'RDV champions', color: '#F59E0B' },

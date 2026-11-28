@@ -102,7 +102,7 @@ export default function UserManagement() {
               </button>
               <button
                 onClick={() => setShowBulkModal(true)}
-                className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#00665C] border border-[#00665C] rounded-md hover:bg-[#00665C]/10"
+                className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#0E4D3F] border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10"
               >
                 <Users className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
                 Assigner un rôle ({selectedUserIds.length})
@@ -113,7 +113,7 @@ export default function UserManagement() {
             <button
               onClick={handleExportShepherdsWithSouls}
               disabled={exportingShepherds}
-              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#00665C] border border-[#00665C] rounded-md hover:bg-[#00665C]/10 disabled:opacity-50"
+              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#0E4D3F] border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10 disabled:opacity-50"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
               {exportingShepherds ? 'Export...' : 'Exporter bergers & âmes'}
@@ -123,7 +123,7 @@ export default function UserManagement() {
           <ImportUsersFromExcel />
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+            className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
           >
             <Plus className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
             {showForm ? 'Masquer le formulaire' : 'Ajouter un utilisateur'}
@@ -133,7 +133,7 @@ export default function UserManagement() {
 
       {showForm && (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <h2 className="text-lg font-semibold text-[#00665C] mb-4">Ajouter un utilisateur</h2>
+          <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Ajouter un utilisateur</h2>
           <UserForm onSuccess={() => {
             setShowForm(false);
             // Afficher un message de succès
@@ -153,7 +153,7 @@ export default function UserManagement() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as any)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="all">Tous les utilisateurs</option>
               <option value="admins">Administrateurs</option>
@@ -172,7 +172,7 @@ export default function UserManagement() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             >
               <option value="active">Actifs uniquement</option>
               <option value="inactive">Inactifs uniquement</option>

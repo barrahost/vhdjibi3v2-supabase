@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
     <div className="max-w-4xl mx-auto p-6">
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 flex items-center text-[#00665C] hover:text-[#00665C]/80"
+        className="mb-6 flex items-center text-[#0E4D3F] hover:text-[#0E4D3F]/80"
       >
         <ArrowLeft className="w-5 h-5 mr-2" />
         Retour

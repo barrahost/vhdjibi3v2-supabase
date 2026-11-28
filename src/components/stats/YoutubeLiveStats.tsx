@@ -300,7 +300,7 @@ export default function YoutubeLiveStats() {
                 type="button"
                 onClick={() => chooseRange(r)}
                 className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border ${
-                  range === r ? 'bg-[#00665C] text-white border-[#00665C]' : 'bg-white text-gray-700 border-gray-200 hover:border-[#00665C]'
+                  range === r ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]' : 'bg-white text-gray-700 border-gray-200 hover:border-[#0E4D3F]'
                 }`}
               >
                 {RANGE_LABELS[r]}
@@ -353,7 +353,7 @@ export default function YoutubeLiveStats() {
               type="button"
               onClick={() => exportLives(filtered, programs)}
               disabled={!filtered.length}
-              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[#00665C] bg-white border border-[#00665C] rounded-md hover:bg-[#00665C]/10 disabled:opacity-50"
+              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10 disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               Excel
@@ -383,7 +383,7 @@ export default function YoutubeLiveStats() {
                       <tr
                         key={r.program.id}
                         onClick={() => setProgram(r.program.id)}
-                        className={`cursor-pointer hover:bg-gray-50 ${program === r.program.id ? 'bg-[#00665C]/5' : ''}`}
+                        className={`cursor-pointer hover:bg-gray-50 ${program === r.program.id ? 'bg-[#0E4D3F]/5' : ''}`}
                       >
                         <td className="px-3 py-2">
                           <span className="inline-flex items-center gap-2">
@@ -429,7 +429,7 @@ export default function YoutubeLiveStats() {
                       <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                       <Tooltip />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
-                      <Bar dataKey="direct" name="Vues en direct" stackId="v" fill="#00665C" />
+                      <Bar dataKey="direct" name="Vues en direct" stackId="v" fill="#0E4D3F" />
                       <Bar dataKey="rediffusion" name="Vues en rediffusion" stackId="v" fill="#99C7C2" />
                       <Line dataKey="pic" name="Pic simultané" stroke="#DC2626" strokeWidth={2} dot={{ r: 2 }} connectNulls />
                     </ComposedChart>
@@ -467,7 +467,7 @@ export default function YoutubeLiveStats() {
                               href={`https://youtu.be/${l.videoId}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="font-medium text-gray-900 hover:text-[#00665C] inline-flex items-center gap-1"
+                              className="font-medium text-gray-900 hover:text-[#0E4D3F] inline-flex items-center gap-1"
                             >
                               <span className="truncate">{fmtDate(l.startedAt)}</span>
                               <ExternalLink className="w-3 h-3 flex-shrink-0 text-gray-400" />

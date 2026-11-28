@@ -28,8 +28,8 @@ export const DEPARTMENT_TO_REPORT_TYPE: Record<string, CulteReportType> = Object
 );
 
 export const CULTE_REPORT_TYPE_COLORS: Record<CulteReportType, { header: string; accent: string; icon: string }> = {
-  worship: { header: 'bg-[#00665C]', accent: 'text-[#00665C]', icon: 'text-[#00665C]' },
-  finance: { header: 'bg-[#F2B636]', accent: 'text-[#F2B636]', icon: 'text-[#F2B636]' },
+  worship: { header: 'bg-[#0E4D3F]', accent: 'text-[#0E4D3F]', icon: 'text-[#0E4D3F]' },
+  finance: { header: 'bg-[#C8922A]', accent: 'text-[#8A5A0B]', icon: 'text-[#C8922A]' },
   adn: { header: 'bg-indigo-600', accent: 'text-indigo-600', icon: 'text-indigo-600' },
   academie: { header: 'bg-purple-600', accent: 'text-purple-600', icon: 'text-purple-600' },
   sono: { header: 'bg-sky-600', accent: 'text-sky-600', icon: 'text-sky-600' },

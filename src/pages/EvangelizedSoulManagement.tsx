@@ -313,11 +313,11 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
     ...(canAssignEvangelist ? [{
       key: 'checkbox',
       title: (
-        <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C] cursor-pointer"
+        <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer"
           checked={allPageSelected} onChange={toggleSelectAllOnPage} title="Tout selectionner" />
       ),
       render: (_: any, s: EvangelizedSoul) => (
-        <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C] cursor-pointer"
+        <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer"
           checked={selectedSoulIds.includes(s.id)}
           onChange={() => toggleSoulSelection(s.id)}
           onClick={e => e.stopPropagation()} />
@@ -359,7 +359,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       render: (v: string) => {
         if (!v || v === 'undecided') return <span className="text-gray-400">-</span>;
         const short: Record<string, string> = { wednesday_evening: 'Mer. 19h', sunday_first: 'Dim. 7h', sunday_second: 'Dim. 10h' };
-        return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">{short[v] || plannedServiceLabel(v as any)}</span>;
+        return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">{short[v] || plannedServiceLabel(v as any)}</span>;
       },
     },
     {
@@ -406,13 +406,13 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           <div className="flex justify-end items-center gap-2">
             {(isAdmin || isEvangelist) && !isImported && (
               <button onClick={e => { e.stopPropagation(); setInteractingSoul(s); }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md">
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md">
                 <Phone className="w-3.5 h-3.5" /> Contacter
               </button>
             )}
             {canImportToSouls && !isImported && (
               <button onClick={e => { e.stopPropagation(); setImporting(s); }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#F2B636] hover:bg-[#F2B636]/90 rounded-md">
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#C8922A] hover:bg-[#C8922A]/90 rounded-md">
                 <Download className="w-3.5 h-3.5" /> Recevoir
               </button>
             )}
@@ -473,7 +473,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           {(isAdmin || isEvangelist) && !isImported && (
             <button
               onClick={e => { e.stopPropagation(); setInteractingSoul(s); }}
-              className="p-1.5 text-[#00665C] hover:bg-[#00665C]/10 rounded"
+              className="p-1.5 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded"
               title="Contacter"
             >
               <Phone className="w-4 h-4" />
@@ -482,7 +482,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           {canImportToSouls && !isImported && (
             <button
               onClick={e => { e.stopPropagation(); setImporting(s); }}
-              className="p-1.5 text-[#F2B636] hover:bg-amber-50 rounded"
+              className="p-1.5 text-[#C8922A] hover:bg-amber-50 rounded"
               title="Recevoir"
             >
               <Download className="w-4 h-4" />
@@ -523,7 +523,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       <div className="hidden sm:flex sm:justify-between sm:items-center gap-3">
         {!embedded && (
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-2">
-            <Megaphone className="w-7 h-7 text-[#00665C]" /> {isAdmin || isADN ? 'Âmes évangélisées' : 'Mes âmes évangélisées'}
+            <Megaphone className="w-7 h-7 text-[#0E4D3F]" /> {isAdmin || isADN ? 'Âmes évangélisées' : 'Mes âmes évangélisées'}
           </h1>
         )}
         <div className={`flex items-center gap-3 flex-wrap ${embedded ? 'ml-auto' : ''}`}>
@@ -535,7 +535,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           )}
           {canCreateEvangelized && (
             <button onClick={copyLink}
-              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm sm:px-3 sm:py-2 font-medium text-[#00665C] hover:bg-[#00665C]/10 border border-[#00665C] rounded-md">
+              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm sm:px-3 sm:py-2 font-medium text-[#0E4D3F] hover:bg-[#0E4D3F]/10 border border-[#0E4D3F] rounded-md">
               {linkCopied ? <Check className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-1.5" /> : <Copy className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-1.5" />}
               {linkCopied ? 'Copié !' : 'Copier le lien'}
             </button>
@@ -554,7 +554,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
                 <div className="absolute right-0 top-full mt-1 w-56 bg-white rounded-lg shadow-lg border z-20 py-1">
                   <button onClick={() => { handleExport(); setShowMobileActions(false); }}
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
-                    <FileSpreadsheet className="w-4 h-4 text-[#00665C]" /> Exporter Excel
+                    <FileSpreadsheet className="w-4 h-4 text-[#0E4D3F]" /> Exporter Excel
                   </button>
                   <div className="px-2 py-1" onClick={() => setShowMobileActions(false)}>
                     <DownloadTemplateButton />
@@ -571,7 +571,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           {canCreateEvangelized && (
             <button onClick={() => setShowForm(!showForm)}
               data-tour="btn-add-evangelized-soul"
-              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md">
+              className="flex items-center px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md">
               <Plus className="w-3.5 h-3.5 mr-1 sm:w-4 sm:h-4 sm:mr-2" />
               {showForm ? 'Masquer' : 'Ajouter une âme'}
             </button>
@@ -584,14 +584,14 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         <div className="flex items-center justify-between gap-2">
           {!embedded && (
             <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Megaphone className="w-5 h-5 text-[#00665C]" /> {isAdmin || isADN ? 'Âmes évangélisées' : 'Mes âmes évangélisées'}
+              <Megaphone className="w-5 h-5 text-[#0E4D3F]" /> {isAdmin || isADN ? 'Âmes évangélisées' : 'Mes âmes évangélisées'}
             </h1>
           )}
           <div className={`flex items-center gap-2 ${embedded ? 'ml-auto' : ''}`}>
             {canCreateEvangelized && (
               <button onClick={() => setShowForm(!showForm)}
                 data-tour="btn-add-evangelized-soul"
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md">
+                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md">
                 <Plus className="w-4 h-4" />
                 Ajouter
               </button>
@@ -616,12 +616,12 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
                     {canCreateEvangelized && (
                       <button onClick={() => { copyLink(); setShowMobileActions(false); }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
-                        <Copy className="w-4 h-4 text-[#00665C]" /> Copier le lien public
+                        <Copy className="w-4 h-4 text-[#0E4D3F]" /> Copier le lien public
                       </button>
                     )}
                     <button onClick={() => { handleExport(); setShowMobileActions(false); }}
                       className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
-                      <FileSpreadsheet className="w-4 h-4 text-[#00665C]" /> Exporter Excel
+                      <FileSpreadsheet className="w-4 h-4 text-[#0E4D3F]" /> Exporter Excel
                     </button>
                     {canCreateEvangelized && (
                       <div className="px-2 py-1">
@@ -649,7 +649,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
 
       {showForm && canCreateEvangelized && (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <h2 className="text-xl font-semibold text-[#00665C] mb-4">Ajouter une ame evangelisee</h2>
+          <h2 className="text-xl font-semibold text-[#0E4D3F] mb-4">Ajouter une ame evangelisee</h2>
           <EvangelizedSoulForm onCreated={() => { setShowForm(false); fetchSouls(); }} />
         </div>
       )}
@@ -658,7 +658,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         activeCount={activeFiltersCount}
         storageKey="filters:evangelized:open"
         resetButton={hasActiveFilters ? (
-          <button onClick={resetFilters} className="flex items-center gap-1 text-sm text-[#00665C] hover:underline">
+          <button onClick={resetFilters} className="flex items-center gap-1 text-sm text-[#0E4D3F] hover:underline">
             <RotateCcw className="w-4 h-4" /> Reinitialiser
           </button>
         ) : undefined}
@@ -674,12 +674,12 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
             <Search className="w-4 h-4 absolute left-3 top-9 text-gray-400" />
             <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
               placeholder="Nom, telephone, lieu..."
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Etat import</label>
             <select value={importFilter} onChange={e => setImportFilter(e.target.value as any)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
               <option value="pending">En suivi</option>
               <option value="imported">Recues</option>
               <option value="all">Toutes</option>
@@ -690,7 +690,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
             <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
               <option value="active">Actifs</option>
               <option value="inactive">Inactifs</option>
               <option value="all">Tous</option>
@@ -700,7 +700,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Attribution</label>
               <select value={attributionFilter} onChange={e => setAttributionFilter(e.target.value as any)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
                 <option value="all">Toutes</option>
                 <option value="unassigned">Non attribuees uniquement</option>
               </select>
@@ -711,7 +711,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Evangeliste</label>
             <select value={evangelistFilter} onChange={e => setEvangelistFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
               <option value="">Tous les evangelistes</option>
               {Object.entries(evangelistNames)
                 .sort(([, a], [, b]) => a.localeCompare(b))
@@ -732,10 +732,10 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       </CollapsibleFilters>
 
       {selectedSoulIds.length > 0 && (
-        <div className={"rounded-lg px-4 py-3 border " + (showBulkDeleteConfirm ? 'bg-red-50 border-red-300' : 'bg-[#00665C]/5 border-[#00665C]/30')}>
+        <div className={"rounded-lg px-4 py-3 border " + (showBulkDeleteConfirm ? 'bg-red-50 border-red-300' : 'bg-[#0E4D3F]/5 border-[#0E4D3F]/30')}>
           {!showBulkDeleteConfirm ? (
             <div className="flex items-center justify-between flex-wrap gap-3">
-              <span className="text-sm font-medium text-[#00665C]">
+              <span className="text-sm font-medium text-[#0E4D3F]">
                 {selectedSoulIds.length} ame{selectedSoulIds.length > 1 ? 's' : ''} selectionnee{selectedSoulIds.length > 1 ? 's' : ''}
               </span>
               <div className="flex items-center gap-3 flex-wrap">
@@ -744,7 +744,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
                 </button>
                 {canAssignEvangelist && (
                   <button onClick={() => setShowAssignModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md">
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md">
                     <UserCheck className="w-4 h-4" /> Assigner a un evangeliste
                   </button>
                 )}

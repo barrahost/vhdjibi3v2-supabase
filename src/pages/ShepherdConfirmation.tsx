@@ -77,9 +77,9 @@ export default function ShepherdConfirmation() {
 
   if (state === 'loading') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-laine flex items-center justify-center">
         <div className="text-center space-y-3">
-          <Loader2 className="w-8 h-8 text-[#00665C] animate-spin mx-auto" />
+          <Loader2 className="w-8 h-8 text-[#0E4D3F] animate-spin mx-auto" />
           <p className="text-sm text-gray-400">Chargement...</p>
         </div>
       </div>
@@ -88,7 +88,7 @@ export default function ShepherdConfirmation() {
 
   if (state === 'invalid') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-3 max-w-sm">
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto" />
           <h1 className="text-lg font-semibold text-gray-800">Lien invalide ou expiré</h1>
@@ -102,7 +102,7 @@ export default function ShepherdConfirmation() {
 
   if (state === 'already_used') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-3 max-w-sm">
           <CheckCircle2 className="w-12 h-12 text-gray-300 mx-auto" />
           <h1 className="text-lg font-semibold text-gray-800">Déjà validé</h1>
@@ -117,14 +117,14 @@ export default function ShepherdConfirmation() {
 
   if (state === 'done') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-sm">
-          <CheckCircle2 className="w-14 h-14 text-[#00665C] mx-auto" />
+          <CheckCircle2 className="w-14 h-14 text-[#0E4D3F] mx-auto" />
           <h1 className="text-xl font-bold text-gray-800">Merci {shepherdName} !</h1>
           {result && (
             <div className="text-sm text-gray-600 space-y-1">
               <p>
-                <span className="font-semibold text-[#00665C]">{result.confirmed}</span> âme(s)
+                <span className="font-semibold text-[#0E4D3F]">{result.confirmed}</span> âme(s)
                 confirmée(s) dans ta liste.
               </p>
               {result.removed > 0 && (
@@ -148,9 +148,9 @@ export default function ShepherdConfirmation() {
   return (
     <>
 
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="min-h-screen bg-laine flex flex-col">
         {/* Header */}
-        <div className="bg-[#00665C] text-white px-4 pt-10 pb-5">
+        <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-5">
           <div className="max-w-lg mx-auto">
             <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Vases d'Honneur</p>
             <h1 className="text-xl font-bold">{shepherdName}</h1>
@@ -176,7 +176,7 @@ export default function ShepherdConfirmation() {
             <div className="flex gap-3 text-xs">
               <button
                 onClick={() => setCheckedIds(new Set(souls.map(s => s.id)))}
-                className="text-[#00665C] font-medium hover:underline"
+                className="text-[#0E4D3F] font-medium hover:underline"
               >
                 Tout cocher
               </button>
@@ -215,7 +215,7 @@ export default function ShepherdConfirmation() {
                     <div
                       className={`w-9 h-9 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center text-sm font-bold ${
                         checked
-                          ? 'bg-[#00665C]/10 text-[#00665C]'
+                          ? 'bg-[#0E4D3F]/10 text-[#0E4D3F]'
                           : 'bg-red-100 text-red-300'
                       }`}
                     >
@@ -242,7 +242,7 @@ export default function ShepherdConfirmation() {
 
                     {/* Icône checkbox */}
                     {checked ? (
-                      <CheckSquare className="w-5 h-5 text-[#00665C] flex-shrink-0" />
+                      <CheckSquare className="w-5 h-5 text-[#0E4D3F] flex-shrink-0" />
                     ) : (
                       <Square className="w-5 h-5 text-gray-200 flex-shrink-0" />
                     )}
@@ -264,7 +264,7 @@ export default function ShepherdConfirmation() {
             <button
               onClick={handleSubmit}
               disabled={state === 'submitting'}
-              className="w-full h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-50 transition-colors text-sm flex items-center justify-center gap-2"
+              className="w-full h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-50 transition-colors text-sm flex items-center justify-center gap-2"
             >
               {state === 'submitting' && <Loader2 className="w-4 h-4 animate-spin" />}
               {state === 'submitting' ? 'Envoi en cours...' : 'Valider ma liste'}

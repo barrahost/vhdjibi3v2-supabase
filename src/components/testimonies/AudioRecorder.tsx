@@ -252,7 +252,7 @@ export function AudioRecorder({ value, onChange, maxSeconds = 600, onBusyChange 
               type="button"
               onClick={start}
               disabled={!canRecord || state === 'starting'}
-              className="w-full flex items-center justify-center gap-2 min-h-[56px] rounded-xl bg-[#00665C] text-white font-semibold active:scale-[0.98] disabled:opacity-40"
+              className="w-full flex items-center justify-center gap-2 min-h-[56px] rounded-xl bg-[#0E4D3F] text-white font-semibold active:scale-[0.98] disabled:opacity-40"
             >
               <Mic className="w-5 h-5" aria-hidden="true" />
               {state === 'starting' ? 'Ouverture du micro…' : 'Enregistrer mon témoignage'}
@@ -288,7 +288,7 @@ export function AudioRecorder({ value, onChange, maxSeconds = 600, onBusyChange 
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                className="w-full flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border-2 border-gray-200 text-sm font-medium text-gray-600 hover:border-[#00665C]/40 hover:text-[#00665C]"
+                className="w-full flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border-2 border-gray-200 text-sm font-medium text-gray-600 hover:border-[#0E4D3F]/40 hover:text-[#0E4D3F]"
               >
                 <Upload className="w-4 h-4" aria-hidden="true" /> Ou choisir un fichier audio
               </button>

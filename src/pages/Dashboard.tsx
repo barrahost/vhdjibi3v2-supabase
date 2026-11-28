@@ -91,8 +91,8 @@ export default function Dashboard() {
               onClick={() => setSelectedRole(v.role)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-full border whitespace-nowrap transition-colors ${
                 active
-                  ? 'bg-[#00665C] text-white border-[#00665C]'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-[#00665C]/40 hover:text-[#00665C]'
+                  ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-[#0E4D3F]/40 hover:text-[#0E4D3F]'
               }`}
             >
               {v.icon}

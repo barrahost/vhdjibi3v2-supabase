@@ -214,7 +214,7 @@ export default function DepartmentLeaderDashboard() {
               key={d.id}
               onClick={() => setSelectedDeptId(d.id)}
               className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                selectedDeptId === d.id ? 'bg-[#00665C] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                selectedDeptId === d.id ? 'bg-[#0E4D3F] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
               {d.name}
@@ -241,16 +241,16 @@ export default function DepartmentLeaderDashboard() {
         <button
           type="button"
           onClick={() => navigate(`/rapports/${reportType}?nouveau=1`)}
-          className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#00665C] bg-white px-4 py-3 text-left shadow-sm hover:bg-[#00665C]/5"
+          className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#0E4D3F] bg-white px-4 py-3 text-left shadow-sm hover:bg-[#0E4D3F]/5"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#00665C] flex items-center justify-center flex-shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[#0E4D3F] flex items-center justify-center flex-shrink-0">
             <FileText className="h-5 w-5 text-white" />
           </span>
           <span className="flex-1 min-w-0">
             <span className="block font-semibold text-gray-900">Faire mon rapport — {CULTE_REPORT_TYPE_LABELS[reportType]}</span>
             <span className="block text-xs text-gray-500">Saisir le rapport du culte et voir les rapports déjà envoyés</span>
           </span>
-          <ChevronRight className="h-5 w-5 text-[#00665C] flex-shrink-0" />
+          <ChevronRight className="h-5 w-5 text-[#0E4D3F] flex-shrink-0" />
         </button>
       )}
 
@@ -259,16 +259,16 @@ export default function DepartmentLeaderDashboard() {
         <button
           type="button"
           onClick={() => navigate('/mon-debrief')}
-          className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#00665C] bg-white px-4 py-3 text-left shadow-sm hover:bg-[#00665C]/5"
+          className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#0E4D3F] bg-white px-4 py-3 text-left shadow-sm hover:bg-[#0E4D3F]/5"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#00665C] flex items-center justify-center flex-shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[#0E4D3F] flex items-center justify-center flex-shrink-0">
             <FileText className="h-5 w-5 text-white" />
           </span>
           <span className="flex-1 min-w-0">
             <span className="block font-semibold text-gray-900">Faire mon débrief — {department.name}</span>
             <span className="block text-xs text-gray-500">Remplir la fiche de débrief du culte pour votre département</span>
           </span>
-          <ChevronRight className="h-5 w-5 text-[#00665C] flex-shrink-0" />
+          <ChevronRight className="h-5 w-5 text-[#0E4D3F] flex-shrink-0" />
         </button>
       )}
 
@@ -365,13 +365,13 @@ export default function DepartmentLeaderDashboard() {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#00665C]" />
+              <TrendingUp className="w-4 h-4 text-[#0E4D3F]" />
               <span className="text-sm sm:text-base">Suivi participation</span>
             </div>
             <Button
               onClick={() => setShowActivityModal(true)}
               size="sm"
-              className="h-8 px-3 text-xs bg-[#00665C] hover:bg-[#00665C]/90 text-white flex items-center gap-1.5"
+              className="h-8 px-3 text-xs bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 text-white flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Activité
@@ -411,7 +411,7 @@ export default function DepartmentLeaderDashboard() {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-sm font-medium text-gray-900 truncate">{servant.fullName}</span>
                         {servant.isHead && (
-                          <span className="text-[9px] px-1.5 py-0.5 bg-[#00665C]/10 text-[#00665C] rounded-full font-medium">Chef</span>
+                          <span className="text-[9px] px-1.5 py-0.5 bg-[#0E4D3F]/10 text-[#0E4D3F] rounded-full font-medium">Chef</span>
                         )}
                         {servant.isShepherd && (
                           <span className="text-[9px] px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded-full font-medium">Berger</span>
@@ -476,7 +476,7 @@ export default function DepartmentLeaderDashboard() {
                   key={servant.id}
                   className="flex items-center gap-3 py-2.5"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#00665C]/10 flex items-center justify-center flex-shrink-0 text-xs font-bold text-[#00665C]">
+                  <div className="w-8 h-8 rounded-full bg-[#0E4D3F]/10 flex items-center justify-center flex-shrink-0 text-xs font-bold text-[#0E4D3F]">
                     {servant.fullName.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -492,7 +492,7 @@ export default function DepartmentLeaderDashboard() {
                   </div>
                   <div className="flex flex-wrap items-center gap-1 flex-shrink-0">
                     {servant.isHead && (
-                      <Badge variant="default" className="text-[9px] px-1.5 py-0 h-4 bg-[#00665C]">
+                      <Badge variant="default" className="text-[9px] px-1.5 py-0 h-4 bg-[#0E4D3F]">
                         Chef
                       </Badge>
                     )}

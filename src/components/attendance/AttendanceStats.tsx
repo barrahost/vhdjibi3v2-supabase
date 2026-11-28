@@ -82,7 +82,7 @@ export default function AttendanceStats({ user, souls, version }: AttendanceStat
           value={period}
           onChange={(e) => setPeriod(e.target.value as Period)}
           aria-label="Période"
-          className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
             <option key={p} value={p}>
@@ -130,7 +130,7 @@ export default function AttendanceStats({ user, souls, version }: AttendanceStat
                       </p>
                     </div>
                     {soul.phone && (
-                      <a href={`tel:${soul.phone.replace(/\s/g, '')}`} className="flex-shrink-0 px-2.5 py-1 text-xs font-medium text-white bg-[#00665C] rounded-md">
+                      <a href={`tel:${soul.phone.replace(/\s/g, '')}`} className="flex-shrink-0 px-2.5 py-1 text-xs font-medium text-white bg-[#0E4D3F] rounded-md">
                         Appeler
                       </a>
                     )}

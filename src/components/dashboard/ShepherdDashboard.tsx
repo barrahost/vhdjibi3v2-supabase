@@ -388,7 +388,7 @@ export function ShepherdDashboard() {
                       <a
                         href={telHref(soul.phone)!}
                         title="Appeler"
-                        className="inline-flex items-center justify-center w-7 h-7 text-brand-700 border border-[#00665C]/40 rounded-lg hover:bg-brand-700/10 transition-colors"
+                        className="inline-flex items-center justify-center w-7 h-7 text-brand-700 border border-[#0E4D3F]/40 rounded-lg hover:bg-brand-700/10 transition-colors"
                       >
                         <Phone className="w-3 h-3" />
                       </a>
@@ -448,7 +448,7 @@ export function ShepherdDashboard() {
                     <a
                       href={telHref(servant.phone)!}
                       title="Appeler"
-                      className="inline-flex items-center justify-center w-7 h-7 text-brand-700 border border-[#00665C]/40 rounded-lg hover:bg-brand-700/10 transition-colors"
+                      className="inline-flex items-center justify-center w-7 h-7 text-brand-700 border border-[#0E4D3F]/40 rounded-lg hover:bg-brand-700/10 transition-colors"
                     >
                       <Phone className="w-3 h-3" />
                     </a>

@@ -33,7 +33,7 @@ function todayISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]';
+const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
 const labelCls = 'block text-sm font-medium text-gray-700 mb-1';
 
 // Date de culte au format JJ/MM/AAAA pour l'affichage
@@ -336,7 +336,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
             <button
               type="button"
               onClick={() => setShowCreateEvent(true)}
-              className="text-xs font-medium text-[#00665C] hover:underline"
+              className="text-xs font-medium text-[#0E4D3F] hover:underline"
             >
               + Créer ce culte (s'il n'apparaît pas dans la liste)
             </button>
@@ -344,7 +344,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
               <button
                 type="button"
                 onClick={openEditEvent}
-                className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#00665C]"
+                className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#0E4D3F]"
               >
                 <Pencil className="w-3 h-3" /> Corriger la date ou le nom de ce culte
               </button>
@@ -409,7 +409,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
                 type="button"
                 onClick={handleCreateEvent}
                 disabled={isCreatingEvent}
-                className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+                className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
               >
                 {isCreatingEvent ? 'Création...' : 'Créer et sélectionner'}
               </button>
@@ -470,7 +470,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
                 type="button"
                 onClick={handleSaveEditEvent}
                 disabled={isSavingEdit}
-                className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+                className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
               >
                 {isSavingEdit ? 'Enregistrement...' : 'Enregistrer la correction'}
               </button>
@@ -495,7 +495,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       )}
 
       {reportType === 'adn' && adnPrefillCount !== null && (
-        <p className="text-xs bg-[#00665C]/5 text-[#00665C] border border-[#00665C]/20 rounded-md px-3 py-2">
+        <p className="text-xs bg-[#0E4D3F]/5 text-[#0E4D3F] border border-[#0E4D3F]/20 rounded-md px-3 py-2">
           Pré-rempli à partir de {adnPrefillCount} âme{adnPrefillCount > 1 ? 's' : ''} déjà enregistrée{adnPrefillCount > 1 ? 's' : ''} pour ce culte — vérifiez avant de soumettre.
         </p>
       )}
@@ -525,7 +525,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 disabled:opacity-50"
+          className="flex-1 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 disabled:opacity-50"
         >
           {isSubmitting ? 'Enregistrement...' : savedReport ? 'Réessayer la fiche de débrief' : 'Enregistrer le rapport'}
         </button>

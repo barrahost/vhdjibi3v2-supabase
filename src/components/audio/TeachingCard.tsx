@@ -44,7 +44,7 @@ export function TeachingCard({
     <div
       onClick={onClick}
       className={`group bg-white rounded-xl shadow-sm border overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md ${
-        isSelected ? 'ring-2 ring-[#00665C]' : ''
+        isSelected ? 'ring-2 ring-[#0E4D3F]' : ''
       }`}
     >
       {/* Mobile: horizontal layout (~80px) | Desktop (sm+): vertical */}
@@ -67,13 +67,13 @@ export function TeachingCard({
           {/* Hover play overlay — desktop/tablet only */}
           <div className="hidden sm:flex absolute inset-0 bg-black/40 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
             <div className="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center shadow-lg transform transition-transform duration-200 group-hover:scale-110">
-              <Play className="w-5 h-5 text-[#00665C] ml-0.5" />
+              <Play className="w-5 h-5 text-[#0E4D3F] ml-0.5" />
             </div>
           </div>
 
           {/* "En cours" badge when this teaching is currently playing */}
           {isPlaying && (
-            <div className="absolute top-2 left-2 flex items-center gap-1 bg-[#00665C] text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
+            <div className="absolute top-2 left-2 flex items-center gap-1 bg-[#0E4D3F] text-white text-[10px] sm:text-xs px-2 py-0.5 rounded-full shadow-md">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               En cours
             </div>
@@ -94,7 +94,7 @@ export function TeachingCard({
                     À la une
                   </span>
                 )}
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
                   {category}
                 </span>
               </div>
@@ -108,7 +108,7 @@ export function TeachingCard({
             {/* Theme — desktop only */}
             {theme && (
               <p className="hidden sm:block text-sm text-gray-600 line-clamp-1 mb-1">
-                <span className="font-medium text-[#00665C]">Thème:</span> {theme}
+                <span className="font-medium text-[#0E4D3F]">Thème:</span> {theme}
               </p>
             )}
           </div>
@@ -127,7 +127,7 @@ export function TeachingCard({
               )}
             </div>
 
-            <div className="hidden sm:block text-xs font-medium text-[#00665C]">
+            <div className="hidden sm:block text-xs font-medium text-[#0E4D3F]">
               Écouter
             </div>
           </div>

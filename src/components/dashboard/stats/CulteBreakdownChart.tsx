@@ -56,7 +56,7 @@ export function CulteBreakdownChart({ reports, breakdowns, legendPosition = 'bot
             key={b.key}
             onClick={() => setActiveKey(b.key)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-              b.key === activeKey ? 'bg-[#00665C] text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              b.key === activeKey ? 'bg-[#0E4D3F] text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
             {b.label}

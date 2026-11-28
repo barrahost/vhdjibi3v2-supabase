@@ -54,7 +54,7 @@ export default function AttendanceManagement() {
     <button
       onClick={() => setActiveTab(id)}
       className={`px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium rounded-md ${
-        activeTab === id ? 'bg-[#00665C] text-white' : 'text-gray-700 bg-white border border-gray-300'
+        activeTab === id ? 'bg-[#0E4D3F] text-white' : 'text-gray-700 bg-white border border-gray-300'
       }`}
     >
       {label}
@@ -81,7 +81,7 @@ export default function AttendanceManagement() {
           <p className="text-sm text-red-800 flex-1">Impossible de charger vos âmes. Vérifiez votre connexion internet puis réessayez.</p>
           <button
             onClick={() => setAttempt((n) => n + 1)}
-            className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] rounded-md"
+            className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] rounded-md"
           >
             <RefreshCw className="w-4 h-4" /> Réessayer
           </button>
@@ -104,7 +104,7 @@ export default function AttendanceManagement() {
       {state === 'ready' && user && (activeTab === 'list' ? (
         <div className="space-y-6">
           <div ref={formRef} className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border scroll-mt-20">
-            <h2 className="text-lg font-semibold text-[#00665C] mb-4">Pointer les présences</h2>
+            <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Pointer les présences</h2>
             <BatchAttendanceForm user={user} souls={souls} day={day} onDayChange={setDay} onSaved={onSaved} version={version} />
           </div>
           <AttendanceList user={user} souls={souls} version={version} onChanged={onSaved} onEditDay={editDay} />

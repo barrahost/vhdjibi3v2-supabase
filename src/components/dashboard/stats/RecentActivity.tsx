@@ -37,7 +37,7 @@ export function RecentActivity() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h2 className="text-lg font-semibold text-[#00665C] mb-4">Âmes récemment ajoutées</h2>
+        <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Âmes récemment ajoutées</h2>
         <div className="space-y-4">
           {recentSouls.map(soul => (
             <div key={soul.id} className="flex items-center justify-between">
@@ -56,7 +56,7 @@ export function RecentActivity() {
       </div>
 
       <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h2 className="text-lg font-semibold text-[#00665C] mb-4">Interactions récentes</h2>
+        <h2 className="text-lg font-semibold text-[#0E4D3F] mb-4">Interactions récentes</h2>
         <div className="space-y-4">
           {recentInteractions.map(interaction => (
             <div key={interaction.id} className="flex items-center justify-between">

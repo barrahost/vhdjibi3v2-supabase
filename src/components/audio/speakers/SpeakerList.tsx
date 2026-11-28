@@ -99,14 +99,14 @@ export function SpeakerList() {
           placeholder="Rechercher un orateur..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
       {/* Barre de fusion multi-sélection */}
       {selectedIds.length >= 2 && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-[#00665C]/5 border border-[#00665C]/30 rounded-lg px-4 py-3">
-          <span className="text-sm font-medium text-[#00665C]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-[#0E4D3F]/5 border border-[#0E4D3F]/30 rounded-lg px-4 py-3">
+          <span className="text-sm font-medium text-[#0E4D3F]">
             {selectedIds.length} orateurs sélectionnés
           </span>
           <div className="flex flex-wrap items-center gap-3">
@@ -118,7 +118,7 @@ export function SpeakerList() {
             </button>
             <button
               onClick={() => setMergeConfig({ sources: selectedSpeakers, targetOptions: selectedSpeakers })}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
             >
               <GitMerge className="w-4 h-4" />
               Fusionner la sélection
@@ -142,7 +142,7 @@ export function SpeakerList() {
                       type="checkbox"
                       checked={selectedIds.includes(speaker.id)}
                       onChange={() => toggleSelect(speaker.id)}
-                      className="mt-1 w-4 h-4 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C] cursor-pointer flex-shrink-0"
+                      className="mt-1 w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer flex-shrink-0"
                       title="Sélectionner pour fusion"
                     />
                     <div className="min-w-0">

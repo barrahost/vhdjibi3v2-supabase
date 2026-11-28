@@ -90,7 +90,7 @@ export default function ConvertServantToUserModal({ isOpen, onClose, servant, on
           <select
             value={role}
             onChange={e => setRole(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             {ROLES.map(r => (
               <option key={r.value} value={r.value}>{r.label}</option>
@@ -104,7 +104,7 @@ export default function ConvertServantToUserModal({ isOpen, onClose, servant, on
             type="text"
             value={password}
             onChange={e => setPassword(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C] font-mono"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F] font-mono"
             required
           />
           <p className="text-xs text-gray-500 mt-1">L'utilisateur se connecte avec son numéro et ce mot de passe.</p>
@@ -121,7 +121,7 @@ export default function ConvertServantToUserModal({ isOpen, onClose, servant, on
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-lg disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
             {isSubmitting ? 'Création...' : 'Créer le compte'}

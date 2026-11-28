@@ -53,7 +53,7 @@ export default function AttendanceView() {
       render: (value: string) => {
         const shepherd = shepherds[value];
         return shepherd ? (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
             {shepherd.fullName}
           </span>
         ) : (

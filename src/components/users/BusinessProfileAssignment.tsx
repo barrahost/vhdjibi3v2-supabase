@@ -124,7 +124,7 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
         <button
           type="button"
           onClick={() => setIsOpen(v => !v)}
-          className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-md shadow-sm text-left text-sm flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-md shadow-sm text-left text-sm flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           <span className={selectedCount === 0 ? 'text-gray-400' : 'text-gray-900'}>
             {selectedCount === 0
@@ -144,16 +144,16 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
                   type="button"
                   onClick={() => toggleProfile(profileType)}
                   className={`w-full flex items-start gap-3 px-3 py-2.5 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0 ${
-                    selected ? 'bg-[#00665C]/5' : ''
+                    selected ? 'bg-[#0E4D3F]/5' : ''
                   }`}
                 >
                   <span className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${
-                    selected ? 'bg-[#00665C] border-[#00665C]' : 'border-gray-300'
+                    selected ? 'bg-[#0E4D3F] border-[#0E4D3F]' : 'border-gray-300'
                   }`}>
                     {selected && <Check className="w-3 h-3 text-white" />}
                   </span>
                   <span className="min-w-0">
-                    <span className={`block text-sm font-medium ${selected ? 'text-[#00665C]' : 'text-gray-700'}`}>
+                    <span className={`block text-sm font-medium ${selected ? 'text-[#0E4D3F]' : 'text-gray-700'}`}>
                       {BUSINESS_PROFILE_LABELS[profileType]}
                     </span>
                     <span className="block text-xs text-gray-500 mt-0.5">
@@ -178,7 +178,7 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
                 key={profile.type}
                 className={`inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 text-xs font-semibold rounded-full border ${
                   isPrimary
-                    ? 'bg-[#F2B636]/15 border-[#F2B636]/50 text-[#7a5a00]'
+                    ? 'bg-[#C8922A]/15 border-[#C8922A]/50 text-[#7a5a00]'
                     : 'bg-gray-50 border-gray-200 text-gray-700'
                 }`}
               >
@@ -189,7 +189,7 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
                     title={isPrimary ? 'Profil principal' : 'Définir comme profil principal'}
                     className="flex-shrink-0"
                   >
-                    <Star className={`w-3.5 h-3.5 ${isPrimary ? 'fill-[#F2B636] text-[#F2B636]' : 'text-gray-300 hover:text-[#F2B636]'}`} />
+                    <Star className={`w-3.5 h-3.5 ${isPrimary ? 'fill-[#C8922A] text-[#C8922A]' : 'text-gray-300 hover:text-[#C8922A]'}`} />
                   </button>
                 ) : null}
                 {label}
@@ -231,7 +231,7 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
                     type="checkbox"
                     checked={currentIds.includes(d.id)}
                     onChange={() => toggleDepartment(d.id)}
-                    className="h-4 w-4 text-[#00665C] border-gray-300 rounded focus:ring-[#00665C]"
+                    className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded focus:ring-[#0E4D3F]"
                   />
                   {d.name}
                 </label>
@@ -264,7 +264,7 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
                     type="checkbox"
                     checked={currentIds.includes(d.id)}
                     onChange={() => toggleDepartment(d.id, 'pasteur_assistant')}
-                    className="h-4 w-4 text-[#00665C] border-gray-300 rounded focus:ring-[#00665C]"
+                    className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded focus:ring-[#0E4D3F]"
                   />
                   {d.name}
                 </label>
@@ -297,7 +297,7 @@ export function BusinessProfileAssignment({ selectedProfiles, onChange, allowMul
                     type="checkbox"
                     checked={currentIds.includes(c.id)}
                     onChange={() => toggleClass(c.id)}
-                    className="h-4 w-4 text-[#00665C] border-gray-300 rounded focus:ring-[#00665C]"
+                    className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded focus:ring-[#0E4D3F]"
                   />
                   {c.name}
                 </label>

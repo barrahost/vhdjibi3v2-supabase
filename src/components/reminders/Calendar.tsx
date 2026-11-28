@@ -114,7 +114,7 @@ export function Calendar({ souls, interactions }: CalendarProps) {
               </div>
               {dayInteractions.length > 0 && (
                 <div className="mt-1">
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">
                     {dayInteractions.length} interaction{dayInteractions.length > 1 ? 's' : ''}
                   </span>
                 </div>

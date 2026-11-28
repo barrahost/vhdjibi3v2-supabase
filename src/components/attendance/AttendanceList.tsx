@@ -151,7 +151,7 @@ export default function AttendanceList({ user, souls, version, onChanged, onEdit
             setShown(GROUPS_PER_PAGE);
           }}
           aria-label="Période"
-          className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         >
           {(Object.keys(PERIOD_LABELS) as Period[]).map((p) => (
             <option key={p} value={p}>
@@ -168,7 +168,7 @@ export default function AttendanceList({ user, souls, version, onChanged, onEdit
           placeholder="Rechercher une âme dans l’historique…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -177,7 +177,7 @@ export default function AttendanceList({ user, souls, version, onChanged, onEdit
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
           <p className="text-sm text-red-800 flex-1">Impossible de charger l’historique des présences.</p>
-          <button type="button" onClick={() => setLive((n) => n + 1)} className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] rounded-md">
+          <button type="button" onClick={() => setLive((n) => n + 1)} className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] rounded-md">
             Réessayer
           </button>
         </div>
@@ -209,7 +209,7 @@ export default function AttendanceList({ user, souls, version, onChanged, onEdit
                   <button
                     type="button"
                     onClick={() => onEditDay(group.day)}
-                    className="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#00665C] border border-[#00665C]/30 rounded-md hover:bg-[#00665C]/5"
+                    className="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#0E4D3F] border border-[#0E4D3F]/30 rounded-md hover:bg-[#0E4D3F]/5"
                   >
                     <Pencil className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Compléter / corriger</span><span className="sm:hidden">Modifier</span>
                   </button>
@@ -242,7 +242,7 @@ export default function AttendanceList({ user, souls, version, onChanged, onEdit
       )}
 
       {state === 'ready' && groups.length > shown && (
-        <button type="button" onClick={() => setShown((n) => n + GROUPS_PER_PAGE)} className="w-full py-2 text-sm font-medium text-[#00665C] border border-[#00665C]/30 rounded-md hover:bg-[#00665C]/5">
+        <button type="button" onClick={() => setShown((n) => n + GROUPS_PER_PAGE)} className="w-full py-2 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F]/30 rounded-md hover:bg-[#0E4D3F]/5">
           Voir les cultes plus anciens ({groups.length - shown})
         </button>
       )}

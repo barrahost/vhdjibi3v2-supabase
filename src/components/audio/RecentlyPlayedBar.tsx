@@ -68,8 +68,8 @@ export function RecentlyPlayedBar<T extends RecentlyPlayedItem>({
                   loading="lazy"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#00665C]/10">
-                  <Play className="w-6 h-6 text-[#00665C]" />
+                <div className="w-full h-full flex items-center justify-center bg-[#0E4D3F]/10">
+                  <Play className="w-6 h-6 text-[#0E4D3F]" />
                 </div>
               )}
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">

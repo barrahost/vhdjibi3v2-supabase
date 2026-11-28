@@ -145,7 +145,7 @@ export default function SpiritualProgression() {
         <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Progression Spirituelle</h1>
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center px-3 py-1.5 text-sm font-medium text-[#00665C] hover:bg-[#00665C]/10 border border-[#00665C] rounded-md"
+          className="flex items-center px-3 py-1.5 text-sm font-medium text-[#0E4D3F] hover:bg-[#0E4D3F]/10 border border-[#0E4D3F] rounded-md"
         >
           <Filter className="w-4 h-4 mr-1.5" />
           {showFilters ? 'Masquer les filtres' : 'Afficher les filtres'}
@@ -160,7 +160,7 @@ export default function SpiritualProgression() {
           icon={TrendingUp}
           trend={`${stats.totalSouls}`}
           trendLabel="âmes au total"
-          iconClassName="text-[#00665C]"
+          iconClassName="text-[#0E4D3F]"
         />
         <StatCard
           title="Nés de nouveau"
@@ -242,7 +242,7 @@ export default function SpiritualProgression() {
                 placeholder="Rechercher une âme par nom..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
               />
             </div>
             <p className="mt-1 text-sm text-gray-500">

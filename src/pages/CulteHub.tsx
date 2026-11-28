@@ -114,7 +114,7 @@ export default function CulteHub() {
   const renderDay = (date: string, dayEvents: CulteEventInfo[], isPast: boolean) => {
     const badge = dayBadge(date);
     return (
-      <Card key={date} className={date === todayISO() ? 'border-[#00665C]/50' : ''}>
+      <Card key={date} className={date === todayISO() ? 'border-[#0E4D3F]/50' : ''}>
         <div className="flex items-center justify-between px-4 pt-3 pb-1">
           <h3 className="font-semibold text-gray-900">{capitalize(formatDayFr(date))}</h3>
           <Pill tone={badge.tone}>{badge.text}</Pill>
@@ -135,21 +135,22 @@ export default function CulteHub() {
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Cultes : brief et débrief</h1>
           <p className="text-sm text-gray-500 mt-1">Préparer, contrôler, débriefer, puis suivre les décisions jusqu'au prochain culte.</p>
         </div>
+        <img src="/illustrations/preparation.webp" alt="" width={900} height={672} className="hidden md:block w-48 rounded-2xl mix-blend-multiply" />
         {access.isManager && (
           <div className="flex gap-3 text-sm">
-            <Link to="/parametres-controle" className="inline-flex items-center gap-1.5 text-[#00665C] font-medium hover:underline">
+            <Link to="/parametres-controle" className="inline-flex items-center gap-1.5 text-[#0E4D3F] font-medium hover:underline">
               <Settings2 className="w-4 h-4" /> Modèles de contrôle
             </Link>
-            <Link to="/parametres-programme-recurrent" className="inline-flex items-center gap-1.5 text-[#00665C] font-medium hover:underline">
+            <Link to="/parametres-programme-recurrent" className="inline-flex items-center gap-1.5 text-[#0E4D3F] font-medium hover:underline">
               <CalendarRange className="w-4 h-4" /> Programme
             </Link>
           </div>
         )}
       </div>
 
-      <Link to="/plan-actions" className="block bg-white rounded-xl border border-gray-200 shadow-sm hover:border-[#00665C]/40 transition-colors p-4">
+      <Link to="/plan-actions" className="block bg-white rounded-xl border border-gray-200 shadow-sm hover:border-[#0E4D3F]/40 transition-colors p-4">
         <div className="flex items-center gap-3">
-          <ClipboardList className="w-6 h-6 text-[#00665C] flex-shrink-0" />
+          <ClipboardList className="w-6 h-6 text-[#0E4D3F] flex-shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-gray-900">Plan d'actions</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
@@ -168,7 +169,7 @@ export default function CulteHub() {
           {access.isManager ? (
             <>
               Activez « Brief et contrôle » sur vos cultes dans{' '}
-              <Link to="/parametres-programme-recurrent" className="text-[#00665C] font-medium hover:underline">Programme récurrent</Link>.
+              <Link to="/parametres-programme-recurrent" className="text-[#0E4D3F] font-medium hover:underline">Programme récurrent</Link>.
             </>
           ) : (
             'Demandez à un responsable du culte de les activer.'

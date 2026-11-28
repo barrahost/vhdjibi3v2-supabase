@@ -125,13 +125,13 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
             <label className="block text-sm font-medium text-gray-700 mb-1">Nom et Prénoms *</label>
             <input type="text" required value={data.fullName}
               onChange={(e) => setData({ ...data, fullName: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Surnom</label>
             <input type="text" value={data.nickname}
               onChange={(e) => setData({ ...data, nickname: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
         </div>
 
@@ -146,7 +146,7 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
             <label className="block text-sm font-medium text-gray-700 mb-1">Lieu d'habitation</label>
             <input type="text" value={data.location}
               onChange={(e) => setData({ ...data, location: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
         </div>
 
@@ -155,13 +155,13 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
             <label className="block text-sm font-medium text-gray-700 mb-1">Date d'évangélisation</label>
             <input type="date" value={data.evangelizationDate}
               onChange={(e) => setData({ ...data, evangelizationDate: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Lieu d'évangélisation</label>
             <input type="text" value={data.evangelizationLocation}
               onChange={(e) => setData({ ...data, evangelizationLocation: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
           </div>
         </div>
 
@@ -169,14 +169,14 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
           <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
           <textarea rows={3} value={data.notes}
             onChange={(e) => setData({ ...data, notes: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Communauté fréquentée</label>
           <input type="text" value={data.attendedCommunity}
             onChange={(e) => setData({ ...data, attendedCommunity: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
         </div>
 
         <div>
@@ -187,7 +187,7 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
                 <input type="radio" name="edit_gaveLifeToJesus" value={opt.value}
                   checked={data.gaveLifeToJesus === opt.value}
                   onChange={() => setData({ ...data, gaveLifeToJesus: opt.value })}
-                  className="text-[#00665C] focus:ring-[#00665C]" />
+                  className="text-[#0E4D3F] focus:ring-[#0E4D3F]" />
                 {opt.label}
               </label>
             ))}
@@ -205,7 +205,7 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
                 <input type="radio" name="edit_willJoinVH" value={opt.value}
                   checked={data.willJoinVH === opt.value}
                   onChange={() => setData({ ...data, willJoinVH: opt.value })}
-                  className="text-[#00665C] focus:ring-[#00665C]" />
+                  className="text-[#0E4D3F] focus:ring-[#0E4D3F]" />
                 {opt.label}
               </label>
             ))}
@@ -219,7 +219,7 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
           <label className="block text-sm font-medium text-gray-700 mb-1">À quel culte pensez-vous venir ?</label>
           <select value={data.plannedService}
             onChange={(e) => setData({ ...data, plannedService: e.target.value as PlannedService | '' })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
             <option value="">— Sélectionner —</option>
             {plannedServiceChoices(data.plannedService).map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -232,7 +232,7 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
             <label className="block text-sm font-medium text-gray-700 mb-1">Famille orientée</label>
             <select value={data.serviceFamilyId}
               onChange={(e) => setData({ ...data, serviceFamilyId: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
               <option value="">-- Sélectionner --</option>
               {families.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
@@ -243,21 +243,21 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
           <label className="block text-sm font-medium text-gray-700 mb-1">Personne ayant conduit l'entretien</label>
           <input type="text" value={data.interviewerName}
             onChange={(e) => setData({ ...data, interviewerName: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Sujets de prière</label>
           <textarea rows={3} value={data.prayerTopics}
             onChange={(e) => setData({ ...data, prayerTopics: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]" />
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]" />
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
           <select value={data.status}
             onChange={(e) => setData({ ...data, status: e.target.value as 'active' | 'inactive' | 'imported' })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]">
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
             <option value="active">Actif</option>
             <option value="inactive">Inactif</option>
           </select>
@@ -279,7 +279,7 @@ export default function EditEvangelizedSoulModal({ soul, isOpen, onClose, onUpda
             Annuler
           </button>
           <button type="submit" disabled={submitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-60">
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-60">
             {submitting ? 'Enregistrement...' : 'Enregistrer'}
           </button>
         </div>

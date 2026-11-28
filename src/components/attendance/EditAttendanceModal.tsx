@@ -84,7 +84,7 @@ export default function EditAttendanceModal({ attendance, soulName, isOpen, onCl
                 type="radio"
                 checked={formData.present}
                 onChange={() => setFormData(prev => ({ ...prev, present: true }))}
-                className="form-radio text-[#00665C] focus:ring-[#00665C]"
+                className="form-radio text-[#0E4D3F] focus:ring-[#0E4D3F]"
               />
               <span className="ml-2">Présent(e)</span>
             </label>
@@ -108,7 +108,7 @@ export default function EditAttendanceModal({ attendance, soulName, isOpen, onCl
             value={formData.notes}
             onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#00665C] focus:border-[#00665C]"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
             placeholder="Notes optionnelles..."
           />
         </div>
@@ -125,7 +125,7 @@ export default function EditAttendanceModal({ attendance, soulName, isOpen, onCl
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md disabled:opacity-50"
           >
             {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
           </button>

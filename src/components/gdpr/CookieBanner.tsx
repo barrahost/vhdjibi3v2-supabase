@@ -49,7 +49,7 @@ export function CookieBanner() {
               Nous utilisons des cookies pour améliorer votre expérience sur notre site. 
               En continuant à naviguer, vous acceptez notre utilisation des cookies.
               Pour en savoir plus, consultez notre{' '}
-              <a href="/privacy-policy" className="text-[#00665C] hover:underline">
+              <a href="/privacy-policy" className="text-[#0E4D3F] hover:underline">
                 politique de confidentialité
               </a>.
             </p>
@@ -63,13 +63,13 @@ export function CookieBanner() {
             </button>
             <button
               onClick={acceptAll}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-md"
+              className="px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-md"
             >
               Accepter tous les cookies
             </button>
             <button
               onClick={() => setShowPreferences(true)}
-              className="px-4 py-2 text-sm font-medium text-[#00665C] border border-[#00665C] hover:bg-[#00665C]/10 rounded-md"
+              className="px-4 py-2 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded-md"
             >
               Personnaliser
             </button>

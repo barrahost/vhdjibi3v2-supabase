@@ -81,8 +81,8 @@ export default function PrayerRequestForm() {
 
   if (churchLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#00665C] animate-spin" aria-label="Chargement" />
+      <div className="min-h-screen bg-laine flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-[#0E4D3F] animate-spin" aria-label="Chargement" />
       </div>
     );
   }
@@ -106,8 +106,8 @@ export default function PrayerRequestForm() {
           .prf-animate { animation: prf-fade-up 400ms ease-out both; }
           @media (prefers-reduced-motion: reduce) { .prf-animate { animation: none; } }
         `}</style>
-        <div className="min-h-screen bg-gray-50 flex flex-col">
-          <div className="bg-[#00665C] text-white px-4 pt-10 pb-8 text-center prf-animate">
+        <div className="min-h-screen bg-laine flex flex-col">
+          <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-8 text-center prf-animate">
             <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-white/15 flex items-center justify-center">
               <Check className="w-8 h-8" strokeWidth={2.5} aria-hidden="true" />
             </div>
@@ -159,7 +159,7 @@ export default function PrayerRequestForm() {
 
             <button
               onClick={handleReset}
-              className="w-full min-h-[44px] border-2 border-gray-200 text-gray-600 font-medium rounded-xl hover:border-[#00665C]/50 hover:text-[#00665C] transition-colors active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00665C]/40 prf-animate"
+              className="w-full min-h-[44px] border-2 border-gray-200 text-gray-600 font-medium rounded-xl hover:border-[#0E4D3F]/50 hover:text-[#0E4D3F] transition-colors active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E4D3F]/40 prf-animate"
               style={{ animationDelay: '200ms' }}
             >
               Soumettre un autre sujet
@@ -177,10 +177,10 @@ export default function PrayerRequestForm() {
         .prf-animate { animation: prf-fade-up 400ms ease-out both; }
         @media (prefers-reduced-motion: reduce) { .prf-animate { animation: none; } }
       `}</style>
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="min-h-screen bg-laine flex flex-col">
 
         {/* Bandeau */}
-        <div className="bg-[#00665C] text-white px-4 pt-10 pb-8">
+        <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-8">
           <div className="max-w-md mx-auto text-center">
             <p className="text-xs text-amber-300 mb-1 uppercase tracking-widest font-semibold">
               Vases d'Honneur — Assemblée Grâce Confondante (AGC)
@@ -212,13 +212,13 @@ export default function PrayerRequestForm() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setCategory(cat)}
-                    className={`flex flex-col items-center justify-center gap-1.5 text-center px-3 py-3.5 min-h-[84px] rounded-xl border-2 transition-all active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00665C]/40 ${
+                    className={`flex flex-col items-center justify-center gap-1.5 text-center px-3 py-3.5 min-h-[84px] rounded-xl border-2 transition-all active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E4D3F]/40 ${
                       selected
-                        ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                        ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                         : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                     }`}
                   >
-                    <Icon className={`w-5 h-5 ${selected ? 'text-[#00665C]' : 'text-gray-400'}`} aria-hidden="true" />
+                    <Icon className={`w-5 h-5 ${selected ? 'text-[#0E4D3F]' : 'text-gray-400'}`} aria-hidden="true" />
                     <span className={`text-xs leading-tight font-medium ${selected ? 'font-semibold' : ''}`}>
                       {cat}
                     </span>
@@ -243,7 +243,7 @@ export default function PrayerRequestForm() {
               onChange={e => setSubject(e.target.value.slice(0, SUBJECT_MAX_LENGTH))}
               rows={5}
               placeholder="Écris ton sujet de prière ici..."
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] resize-none"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] resize-none"
             />
           </div>
 
@@ -253,11 +253,11 @@ export default function PrayerRequestForm() {
                 type="checkbox"
                 checked={wantsContact}
                 onChange={e => setWantsContact(e.target.checked)}
-                className="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]/40"
+                className="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]/40"
               />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-gray-700">
-                  <UserCircle2 className="w-4 h-4 text-[#00665C]" aria-hidden="true" />
+                  <UserCircle2 className="w-4 h-4 text-[#0E4D3F]" aria-hidden="true" />
                   Je souhaite être identifié(e)
                 </span>
                 <span className="block text-xs text-gray-400 mt-0.5 leading-relaxed">
@@ -274,7 +274,7 @@ export default function PrayerRequestForm() {
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
                   placeholder="Ton nom et prénoms"
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
                 <PhoneInput
                   value={phone}
@@ -327,7 +327,7 @@ export default function PrayerRequestForm() {
             <button
               onClick={handleSubmit}
               disabled={!canSubmit || pageState === 'submitting'}
-              className="w-full h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-40 transition-all active:scale-[0.98] text-sm flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00665C]/50"
+              className="w-full h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-40 transition-all active:scale-[0.98] text-sm flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E4D3F]/50"
             >
               {pageState === 'submitting' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               {pageState === 'submitting' ? 'Envoi en cours...' : 'Envoyer'}

@@ -128,7 +128,7 @@ export function AdminDashboard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-6 h-6 animate-spin text-[#00665C] mr-2" />
+        <Loader2 className="w-6 h-6 animate-spin text-[#0E4D3F] mr-2" />
         <span className="text-gray-500">Chargement du tableau de bord...</span>
       </div>
     );

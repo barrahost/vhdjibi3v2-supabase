@@ -289,10 +289,10 @@ export function SoulMap({ className = '' }: SoulMapProps) {
             'soul', [
               'case',
               ['get', 'hasShepherd'],
-              '#00665C', // Âme assignée
-              '#F2B636' // Âme non assignée
+              '#0E4D3F', // Âme assignée
+              '#C8922A' // Âme non assignée
             ],
-            '#F2B636' // Couleur par défaut
+            '#C8922A' // Couleur par défaut
           ],
           'circle-radius': 12,
           // Double bordure
@@ -339,8 +339,8 @@ export function SoulMap({ className = '' }: SoulMapProps) {
                    properties.type === 'shepherd' 
                      ? 'text-red-600' 
                      : properties.hasShepherd 
-                       ? 'text-[#00665C]' 
-                       : 'text-[#F2B636]'
+                       ? 'text-[#0E4D3F]' 
+                       : 'text-[#C8922A]'
                  }">
                    ${
                      properties.type === 'shepherd'
@@ -436,11 +436,11 @@ export function SoulMap({ className = '' }: SoulMapProps) {
         </div>
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-[#00665C] ring-2 ring-white shadow-sm" />
+            <div className="w-3 h-3 rounded-full bg-[#0E4D3F] ring-2 ring-white shadow-sm" />
             <span className="text-sm text-gray-600">Assignée</span>
           </div>
           <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-[#F2B636] ring-2 ring-white shadow-sm" />
+            <div className="w-3 h-3 rounded-full bg-[#C8922A] ring-2 ring-white shadow-sm" />
             <span className="text-sm text-gray-600">Non assignée</span>
           </div>
           <div className="flex items-center space-x-2">

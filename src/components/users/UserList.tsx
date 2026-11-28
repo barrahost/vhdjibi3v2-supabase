@@ -95,7 +95,7 @@ function ActionButtons({
       {canPromote && (
         <button
           onClick={(e) => { e.stopPropagation(); onPromoteShepherd(user.id, user.fullName); }}
-          className="p-1 text-[#00665C] hover:bg-[#00665C]/10 rounded transition-colors"
+          className="p-1 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded transition-colors"
           title="Promouvoir responsable de département"
         >
           <Building2 className="w-4 h-4" />
@@ -477,11 +477,11 @@ export default function UserList({ filter, statusFilter, selectedUserIds = [], o
                 <span
                   key={p.type}
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${profileBadgeColor(p.type)} ${
-                    p.isPrimary ? 'ring-2 ring-[#F2B636]' : ''
+                    p.isPrimary ? 'ring-2 ring-[#C8922A]' : ''
                   }`}
                   title={p.isPrimary ? 'Profil principal (par défaut à la connexion)' : ''}
                 >
-                  {p.isPrimary && <span className="text-[#F2B636]">★</span>}
+                  {p.isPrimary && <span className="text-[#C8922A]">★</span>}
                   {profileLabel(p.type)}
                 </span>
               ))}
@@ -550,7 +550,7 @@ export default function UserList({ filter, statusFilter, selectedUserIds = [], o
           placeholder="Rechercher un utilisateur..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 

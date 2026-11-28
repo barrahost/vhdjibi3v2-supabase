@@ -322,7 +322,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                             {a.responsibleName || 'Pas de responsable'}{a.dueDate ? ` · avant le ${formatDateFr(a.dueDate)}` : ''}
                           </span>
                         </span>
-                        {canEdit && <button type="button" onClick={() => setActionEditor({ action: a })} className="text-xs text-[#00665C] hover:underline flex-shrink-0">Modifier</button>}
+                        {canEdit && <button type="button" onClick={() => setActionEditor({ action: a })} className="text-xs text-[#0E4D3F] hover:underline flex-shrink-0">Modifier</button>}
                       </li>
                     ))}
                   </ul>
@@ -330,7 +330,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                     <button
                       type="button"
                       onClick={() => setActionEditor({ draft: { eventId: event.id, source: 'debrief', departmentName: name } })}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#00665C] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0E4D3F] hover:underline"
                     >
                       <Plus className="w-4 h-4" /> Ajouter une décision (avec responsable et échéance)
                     </button>
@@ -373,7 +373,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
       {/* Points à arbitrer par la direction */}
       {arbitration.length > 0 && (
         <Card>
-          <CardHeader title="À arbitrer par la direction" action={<Link to="/plan-actions" className="text-xs text-[#00665C] font-medium hover:underline">Plan d'actions</Link>} />
+          <CardHeader title="À arbitrer par la direction" action={<Link to="/plan-actions" className="text-xs text-[#0E4D3F] font-medium hover:underline">Plan d'actions</Link>} />
           <ul className="px-4 pb-4 space-y-2">
             {arbitration.map((a) => (
               <li key={a.id} className="text-sm text-gray-800">

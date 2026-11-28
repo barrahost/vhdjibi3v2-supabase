@@ -58,7 +58,7 @@ function ShareLinkCard() {
   return (
     <div className="bg-white rounded-lg shadow-sm border">
       <button type="button" onClick={() => setOpen((v) => !v)} className="w-full flex items-center gap-3 px-4 py-3 text-left" aria-expanded={open}>
-        <Share2 className="w-5 h-5 text-[#00665C] flex-shrink-0" />
+        <Share2 className="w-5 h-5 text-[#0E4D3F] flex-shrink-0" />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-semibold text-gray-900">Recueillir des témoignages</span>
           <span className="block text-xs text-gray-500 truncate">Lien, message WhatsApp et QR code à afficher</span>
@@ -73,7 +73,7 @@ function ShareLinkCard() {
           <div className="space-y-2.5 min-w-0">
             <p className="text-xs text-gray-600 font-mono break-all bg-gray-50 border rounded-md px-3 py-2">{link}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button type="button" onClick={copy} className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-[#00665C] rounded-md">
+              <button type="button" onClick={copy} className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-[#0E4D3F] rounded-md">
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Copié' : 'Copier le lien'}
               </button>
               <a
@@ -84,7 +84,7 @@ function ShareLinkCard() {
               >
                 <MessageCircle className="w-4 h-4" /> WhatsApp
               </a>
-              <button type="button" onClick={downloadQr} className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-[#00665C] border border-[#00665C] rounded-md">
+              <button type="button" onClick={downloadQr} className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F] rounded-md">
                 <Download className="w-4 h-4" /> QR code
               </button>
             </div>
@@ -180,7 +180,7 @@ export default function TestimoniesManagement() {
 
   const chip = (active: boolean, dark = false) =>
     `flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-      active ? (dark ? 'bg-gray-800 text-white' : 'bg-[#00665C] text-white') : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+      active ? (dark ? 'bg-gray-800 text-white' : 'bg-[#0E4D3F] text-white') : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
     }`;
 
   if (loading) {
@@ -200,7 +200,7 @@ export default function TestimoniesManagement() {
         </div>
         <button
           onClick={() => (filtered.length === 0 ? toast.error('Aucun témoignage à exporter') : exportTestimonies(filtered))}
-          className="self-start flex items-center px-3 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#00665C] border border-[#00665C] rounded-md hover:bg-[#00665C]/10"
+          className="self-start flex items-center px-3 py-1.5 text-xs sm:text-sm font-medium sm:px-4 sm:py-2 text-[#0E4D3F] border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10"
         >
           <FileSpreadsheet className="w-4 h-4 mr-1" /> Excel ({filtered.length})
         </button>
@@ -214,7 +214,7 @@ export default function TestimoniesManagement() {
             Impossible de charger les témoignages. Si c'est la première utilisation, le script <code>supabase_testimonies.sql</code> doit être
             exécuté dans Supabase.
           </span>
-          <button onClick={() => load()} className="px-3 py-1.5 text-sm font-medium text-white bg-[#00665C] rounded-md">
+          <button onClick={() => load()} className="px-3 py-1.5 text-sm font-medium text-white bg-[#0E4D3F] rounded-md">
             Réessayer
           </button>
         </div>
@@ -244,11 +244,11 @@ export default function TestimoniesManagement() {
 
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={onlyAudio} onChange={(e) => setOnlyAudio(e.target.checked)} className="rounded border-gray-300 text-[#00665C]" />
+          <input type="checkbox" checked={onlyAudio} onChange={(e) => setOnlyAudio(e.target.checked)} className="rounded border-gray-300 text-[#0E4D3F]" />
           Avec audio
         </label>
         <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={onlyShareable} onChange={(e) => setOnlyShareable(e.target.checked)} className="rounded border-gray-300 text-[#00665C]" />
+          <input type="checkbox" checked={onlyShareable} onChange={(e) => setOnlyShareable(e.target.checked)} className="rounded border-gray-300 text-[#0E4D3F]" />
           Partage autorisé
         </label>
       </div>
@@ -260,7 +260,7 @@ export default function TestimoniesManagement() {
           placeholder="Rechercher dans les témoignages..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -276,10 +276,10 @@ export default function TestimoniesManagement() {
               <button
                 type="button"
                 onClick={() => setSelected(t)}
-                className="w-full h-full text-left bg-white rounded-lg border shadow-sm p-4 hover:border-[#00665C]/40 transition-colors"
+                className="w-full h-full text-left bg-white rounded-lg border shadow-sm p-4 hover:border-[#0E4D3F]/40 transition-colors"
               >
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#00665C]/10 text-[#00665C]">{t.category}</span>
+                  <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">{t.category}</span>
                   <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium ${STATUS_COLORS[t.status]}`}>{TESTIMONY_STATUS_LABELS[t.status]}</span>
                   {t.audioUrl && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-100 text-purple-700">
@@ -303,7 +303,7 @@ export default function TestimoniesManagement() {
                 <p className="text-xs text-gray-400 mt-2 flex items-center gap-1.5 flex-wrap">
                   <span>{dateFr(t.submittedAt)}</span>
                   {t.fullName ? (
-                    <span className="flex items-center gap-1 text-[#00665C]">
+                    <span className="flex items-center gap-1 text-[#0E4D3F]">
                       <UserCircle2 className="w-3.5 h-3.5" />
                       {t.fullName}
                     </span>
@@ -325,14 +325,14 @@ export default function TestimoniesManagement() {
         <Modal isOpen={!!selected} onClose={() => setSelected(null)} title="Témoignage">
           <div className="p-5 space-y-4 overflow-y-auto">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-[#00665C]/10 text-[#00665C]">{selected.category}</span>
+              <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-[#0E4D3F]/10 text-[#0E4D3F]">{selected.category}</span>
               <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[selected.status]}`}>{TESTIMONY_STATUS_LABELS[selected.status]}</span>
             </div>
 
             {selected.audioUrl && (
               <div className="space-y-1.5">
                 <audio controls preload="metadata" src={selected.audioUrl} className="w-full" />
-                <a href={selected.audioUrl} target="_blank" rel="noopener noreferrer" download className="inline-flex items-center gap-1 text-xs text-[#00665C] hover:underline">
+                <a href={selected.audioUrl} target="_blank" rel="noopener noreferrer" download className="inline-flex items-center gap-1 text-xs text-[#0E4D3F] hover:underline">
                   <Download className="w-3.5 h-3.5" /> Télécharger l'audio {selected.audioDuration ? `(${formatDuration(selected.audioDuration)})` : ''}
                 </a>
               </div>
@@ -356,12 +356,12 @@ export default function TestimoniesManagement() {
             {selected.fullName ? (
               <div className="p-3 bg-gray-50 rounded-xl space-y-2">
                 <p className="text-sm font-medium text-gray-800 flex items-center gap-1.5">
-                  <UserCircle2 className="w-4 h-4 text-[#00665C]" />
+                  <UserCircle2 className="w-4 h-4 text-[#0E4D3F]" />
                   {selected.fullName}
                 </p>
                 {selected.phone && (
                   <div className="flex gap-2">
-                    <a href={telHref(selected.phone) ?? undefined} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#00665C] bg-white border border-[#00665C] rounded-md">
+                    <a href={telHref(selected.phone) ?? undefined} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-md">
                       <Phone className="w-3.5 h-3.5" /> Appeler
                     </a>
                     <a
@@ -388,7 +388,7 @@ export default function TestimoniesManagement() {
                     onClick={() => handleStatusChange(selected.id, s)}
                     disabled={selected.status === s}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors disabled:cursor-default ${
-                      selected.status === s ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      selected.status === s ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                     }`}
                   >
                     {TESTIMONY_STATUS_LABELS[s]}

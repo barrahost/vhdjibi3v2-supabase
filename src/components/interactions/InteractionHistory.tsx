@@ -113,8 +113,8 @@ export default function InteractionHistory({ soulId }: InteractionHistoryProps) 
                 )}
                 <div className="relative flex space-x-3">
                   <div>
-                    <span className="h-8 w-8 rounded-full bg-[#00665C]/10 flex items-center justify-center ring-8 ring-white">
-                      <Icon className="h-5 w-5 text-[#00665C]" />
+                    <span className="h-8 w-8 rounded-full bg-[#0E4D3F]/10 flex items-center justify-center ring-8 ring-white">
+                      <Icon className="h-5 w-5 text-[#0E4D3F]" />
                     </span>
                   </div>
                   <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">

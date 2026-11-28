@@ -87,7 +87,7 @@ export function SoulEvolutionChart() {
 
   if (loading) {
     return (
-      <div className="bg-white p-6 rounded-lg shadow-sm border border-l-4 border-l-[#00665C] animate-pulse">
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-l-4 border-l-[#0E4D3F] animate-pulse">
         <div className="h-8 bg-gray-200 rounded mb-4"></div>
         <div className="h-64 bg-gray-200 rounded"></div>
       </div>
@@ -100,22 +100,22 @@ export function SoulEvolutionChart() {
   const growthPercentage = previousWeekTotal > 0 ? ((growth / previousWeekTotal) * 100).toFixed(1) : '0';
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm border border-l-4 border-l-[#00665C]">
+    <div className="bg-white p-6 rounded-lg shadow-sm border border-l-4 border-l-[#0E4D3F]">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-base font-medium text-gray-600">
             Évolution des âmes enregistrées (13 semaines)
           </h3>
           <div className="flex items-center space-x-2 mt-1">
-            <TrendingUp className="w-4 h-4 text-[#00665C]" />
+            <TrendingUp className="w-4 h-4 text-[#0E4D3F]" />
             <span className="text-sm text-gray-500">
-              <span className="font-medium text-[#F2B636]">+{growth}</span> cette semaine
+              <span className="font-medium text-[#8A5A0B]">+{growth}</span> cette semaine
               ({growthPercentage > '0' ? '+' : ''}{growthPercentage}%)
             </span>
           </div>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-semibold text-[#00665C]">{totalSouls}</div>
+          <div className="text-2xl font-semibold text-[#0E4D3F]">{totalSouls}</div>
           <div className="text-sm text-gray-500">Total actuel</div>
         </div>
       </div>
@@ -151,30 +151,30 @@ export function SoulEvolutionChart() {
           <Line 
             type="monotone" 
             dataKey="cumulative" 
-            stroke="#00665C" 
+            stroke="#0E4D3F" 
             strokeWidth={3}
-            dot={{ fill: '#00665C', strokeWidth: 2, r: 4 }}
-            activeDot={{ r: 6, stroke: '#00665C', strokeWidth: 2, fill: 'white' }}
+            dot={{ fill: '#0E4D3F', strokeWidth: 2, r: 4 }}
+            activeDot={{ r: 6, stroke: '#0E4D3F', strokeWidth: 2, fill: 'white' }}
           />
           <Line 
             type="monotone" 
             dataKey="count" 
-            stroke="#F2B636" 
+            stroke="#C8922A" 
             strokeWidth={2}
             strokeDasharray="5 5"
-            dot={{ fill: '#F2B636', strokeWidth: 2, r: 3 }}
-            activeDot={{ r: 5, stroke: '#F2B636', strokeWidth: 2, fill: 'white' }}
+            dot={{ fill: '#C8922A', strokeWidth: 2, r: 3 }}
+            activeDot={{ r: 5, stroke: '#C8922A', strokeWidth: 2, fill: 'white' }}
           />
         </LineChart>
       </ResponsiveContainer>
       
       <div className="flex justify-center mt-4 space-x-6 text-sm">
         <div className="flex items-center space-x-2">
-          <div className="w-3 h-0.5 bg-[#00665C]"></div>
+          <div className="w-3 h-0.5 bg-[#0E4D3F]"></div>
           <span className="text-gray-600">Total cumulé</span>
         </div>
         <div className="flex items-center space-x-2">
-          <div className="w-3 h-0.5 bg-[#F2B636] opacity-70" style={{ borderTop: '2px dashed #F2B636' }}></div>
+          <div className="w-3 h-0.5 bg-[#C8922A] opacity-70" style={{ borderTop: '2px dashed #C8922A' }}></div>
           <span className="text-gray-600">Nouvelles par semaine</span>
         </div>
       </div>

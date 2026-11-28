@@ -71,7 +71,7 @@ export function ProgressionTimeline({ spiritualProfile, compact = false }: Progr
         <div className="flex-1">
           <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-[#00665C] transition-all duration-500"
+              className="h-full bg-[#0E4D3F] transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -90,7 +90,7 @@ export function ProgressionTimeline({ spiritualProfile, compact = false }: Progr
         <div className="flex-1">
           <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-[#00665C] transition-all duration-500"
+              className="h-full bg-[#0E4D3F] transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -108,7 +108,7 @@ export function ProgressionTimeline({ spiritualProfile, compact = false }: Progr
                 {idx !== steps.length - 1 && (
                   <span
                     className={`absolute top-4 left-4 -ml-px h-full w-0.5 ${
-                      step.completed ? 'bg-[#00665C]' : 'bg-gray-200'
+                      step.completed ? 'bg-[#0E4D3F]' : 'bg-gray-200'
                     }`}
                     aria-hidden="true"
                   />

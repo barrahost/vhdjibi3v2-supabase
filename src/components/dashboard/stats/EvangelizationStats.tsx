@@ -151,14 +151,14 @@ export function EvangelizationStats() {
                 <div key={ev.evangelistId} className="p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-gray-800 truncate">{ev.fullName}</span>
-                    <span className="text-sm font-semibold text-[#00665C] flex-shrink-0">{ev.conversionRate}%</span>
+                    <span className="text-sm font-semibold text-[#0E4D3F] flex-shrink-0">{ev.conversionRate}%</span>
                   </div>
                   <div className="mt-1 flex items-center gap-4 text-xs text-gray-500">
                     <span>Total : <span className="font-semibold text-gray-700">{ev.total}</span></span>
                     <span>Reçues : <span className="font-semibold text-gray-700">{ev.imported}</span></span>
                   </div>
                   <div className="mt-2 w-full bg-gray-200 rounded h-2">
-                    <div style={{ width: `${ev.conversionRate}%`, background: '#00665C', height: '8px', borderRadius: '4px' }} />
+                    <div style={{ width: `${ev.conversionRate}%`, background: '#0E4D3F', height: '8px', borderRadius: '4px' }} />
                   </div>
                 </div>
               ))}
@@ -185,7 +185,7 @@ export function EvangelizationStats() {
                     <td className="px-4 py-2 text-right">{ev.conversionRate}%</td>
                     <td className="px-4 py-2">
                       <div className="w-28 bg-gray-200 rounded h-2">
-                        <div style={{ width: `${ev.conversionRate}%`, background: '#00665C', height: '8px', borderRadius: '4px' }} />
+                        <div style={{ width: `${ev.conversionRate}%`, background: '#0E4D3F', height: '8px', borderRadius: '4px' }} />
                       </div>
                     </td>
                   </tr>

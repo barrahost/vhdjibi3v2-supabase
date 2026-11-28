@@ -28,7 +28,7 @@ export default function ReceptionQrCode() {
     <div className="p-4 sm:p-6 max-w-2xl mx-auto space-y-5">
       <div>
         <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-          <QrCode className="w-5 h-5 text-[#00665C]" />
+          <QrCode className="w-5 h-5 text-[#0E4D3F]" />
           QR code d'accueil
         </h1>
         <p className="text-sm text-gray-400 mt-0.5">
@@ -51,14 +51,14 @@ export default function ReceptionQrCode() {
           <div className="flex items-center gap-2">
             <button
               onClick={copyLink}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-[#00665C] text-white text-sm font-medium rounded-xl hover:bg-[#00665C]/90 transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-[#0E4D3F] text-white text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/90 transition-colors"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copied ? 'Copié !' : 'Copier le lien'}
             </button>
             <button
               onClick={downloadPng}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[#00665C] border border-[#00665C] text-sm font-medium rounded-xl hover:bg-[#00665C]/10 transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[#0E4D3F] border border-[#0E4D3F] text-sm font-medium rounded-xl hover:bg-[#0E4D3F]/10 transition-colors"
             >
               <Download className="w-4 h-4" />
               Télécharger

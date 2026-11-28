@@ -58,7 +58,7 @@ export function LeaveRequestList({ requests, onApprove, onReject, onDelete }: Pr
             onClick={() => setFilter(f)}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
               filter === f
-                ? 'bg-[#00665C] text-white'
+                ? 'bg-[#0E4D3F] text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >

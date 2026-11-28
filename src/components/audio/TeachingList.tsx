@@ -121,7 +121,7 @@ export function TeachingList({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + MOBILE_PAGE_SIZE)}
-                  className="w-full py-3 text-sm font-medium text-[#00665C] border border-[#00665C] rounded-xl mt-4 hover:bg-[#00665C]/5 transition-colors"
+                  className="w-full py-3 text-sm font-medium text-[#0E4D3F] border border-[#0E4D3F] rounded-xl mt-4 hover:bg-[#0E4D3F]/5 transition-colors"
                 >
                   Charger plus ({remaining} restant{remaining > 1 ? 's' : ''})
                 </button>
@@ -172,7 +172,7 @@ export function TeachingList({
                     onClick={() => onPageChange(page)}
                     className={`relative inline-flex items-center px-4 py-2 text-sm font-semibold ${
                       page === currentPage
-                        ? 'z-10 bg-[#00665C] text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00665C]'
+                        ? 'z-10 bg-[#0E4D3F] text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E4D3F]'
                         : 'text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0'
                     }`}
                   >

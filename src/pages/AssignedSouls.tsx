@@ -96,7 +96,7 @@ export default function AssignedSouls() {
               href={telHref(soul.phone)!}
               onClick={(e) => e.stopPropagation()}
               title="Appeler"
-              className="inline-flex items-center justify-center w-7 h-7 text-[#00665C] border border-[#00665C]/40 rounded hover:bg-[#00665C]/10 transition-colors"
+              className="inline-flex items-center justify-center w-7 h-7 text-[#0E4D3F] border border-[#0E4D3F]/40 rounded hover:bg-[#0E4D3F]/10 transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
             </a>
@@ -118,7 +118,7 @@ export default function AssignedSouls() {
               e.stopPropagation();
               setInteractingSoul(soul);
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded transition-colors"
             title="Enregistrer une interaction"
           >
             <Phone className="w-3.5 h-3.5" />
@@ -263,7 +263,7 @@ export default function AssignedSouls() {
           <select
             value={sortField}
             onChange={(e) => setSortField(e.target.value as SortField)}
-            className="px-3 py-1.5 border border-gray-300 rounded-md focus:ring-[#00665C] focus:border-[#00665C]"
+            className="px-3 py-1.5 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
           >
             <option value="lastContact">Dernier contact</option>
             <option value="fullName">Nom</option>
@@ -278,7 +278,7 @@ export default function AssignedSouls() {
           placeholder="Rechercher une âme..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#00665C] focus:border-[#00665C]"
+          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F]"
         />
       </div>
 
@@ -312,7 +312,7 @@ export default function AssignedSouls() {
               <div className="flex-shrink-0 flex items-center gap-1" onClick={e => e.stopPropagation()}>
                 {telHref(soul.phone) && (
                   <a href={telHref(soul.phone)!} title="Appeler"
-                    className="inline-flex items-center justify-center w-7 h-7 text-brand-700 border border-[#00665C]/40 rounded hover:bg-brand-700/10 transition-colors">
+                    className="inline-flex items-center justify-center w-7 h-7 text-brand-700 border border-[#0E4D3F]/40 rounded hover:bg-brand-700/10 transition-colors">
                     <Phone className="w-3.5 h-3.5" />
                   </a>
                 )}

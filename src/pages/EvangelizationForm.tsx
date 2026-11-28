@@ -73,7 +73,7 @@ function StepIndicator({ step }: { step: 1 | 2 | 3 }) {
           return (
             <div key={n} className="flex items-center flex-1 last:flex-none">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold transition-colors ${
-                done || active ? 'bg-white text-[#00665C]' : 'bg-white/20 text-white/70'
+                done || active ? 'bg-white text-[#0E4D3F]' : 'bg-white/20 text-white/70'
               }`}>
                 {done ? <Check className="w-3 h-3" /> : n}
               </div>
@@ -204,25 +204,25 @@ export default function EvangelizationForm() {
 
   if (churchLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#00665C] animate-spin" />
+      <div className="min-h-screen bg-laine flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-[#0E4D3F] animate-spin" />
       </div>
     );
   }
 
   if (pageState === 'done') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-laine flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-sm">
-          <CheckCircle2 className="w-14 h-14 text-[#00665C] mx-auto" />
+          <CheckCircle2 className="w-14 h-14 text-[#0E4D3F] mx-auto" />
           <h1 className="text-xl font-bold text-gray-800">Fiche enregistrée !</h1>
           <p className="text-sm text-gray-600">
-            <span className="font-semibold text-[#00665C]">{data.fullName}</span> a bien été enregistré(e).
+            <span className="font-semibold text-[#0E4D3F]">{data.fullName}</span> a bien été enregistré(e).
           </p>
           <p className="text-xs text-gray-400">L'équipe d'évangélisation assurera le suivi.</p>
           <button
             onClick={handleReset}
-            className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#00665C] hover:bg-[#00665C]/90 rounded-xl"
+            className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-xl"
           >
             <Plus className="w-4 h-4" /> Enregistrer une autre fiche
           </button>
@@ -234,8 +234,8 @@ export default function EvangelizationForm() {
   if (accessMode === 'choice' || accessMode === 'login') {
     return (
       <>
-        <div className="min-h-screen bg-gray-50 flex flex-col">
-          <div className="bg-[#00665C] text-white px-4 pt-10 pb-8">
+        <div className="min-h-screen bg-laine flex flex-col">
+          <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-8">
             <div className="max-w-lg mx-auto">
               <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">
                 Vases d'Honneur — Assemblée Grâce Confondante (AGC)
@@ -257,7 +257,7 @@ export default function EvangelizationForm() {
                 </p>
                 <button
                   onClick={() => setAccessMode('login')}
-                  className="w-full flex items-center justify-center gap-2 h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 transition-colors text-sm"
+                  className="w-full flex items-center justify-center gap-2 h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 transition-colors text-sm"
                 >
                   <LogIn className="w-4 h-4" /> Se connecter
                 </button>
@@ -286,14 +286,14 @@ export default function EvangelizationForm() {
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleLogin(); }}
-                    className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                    className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                   />
                 </div>
                 {loginError && <p className="text-xs text-red-500">{loginError}</p>}
                 <button
                   onClick={handleLogin}
                   disabled={loggingIn}
-                  className="w-full flex items-center justify-center gap-2 h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-50 transition-colors text-sm"
+                  className="w-full flex items-center justify-center gap-2 h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-50 transition-colors text-sm"
                 >
                   {loggingIn && <Loader2 className="w-4 h-4 animate-spin" />}
                   {loggingIn ? 'Connexion...' : 'Se connecter'}
@@ -314,8 +314,8 @@ export default function EvangelizationForm() {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 flex flex-col">
-        <div className="bg-[#00665C] text-white px-4 pt-10 pb-5">
+      <div className="min-h-screen bg-laine flex flex-col">
+        <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-5">
           <div className="max-w-lg mx-auto">
             <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">
               Vases d'Honneur — Assemblée Grâce Confondante (AGC)
@@ -347,7 +347,7 @@ export default function EvangelizationForm() {
                   type="date"
                   value={data.evangelizationDate}
                   onChange={e => setData(d => ({ ...d, evangelizationDate: e.target.value }))}
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -365,7 +365,7 @@ export default function EvangelizationForm() {
                   required
                   value={data.fullName}
                   onChange={e => setData(d => ({ ...d, fullName: e.target.value }))}
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -387,7 +387,7 @@ export default function EvangelizationForm() {
                   required
                   value={data.location}
                   onChange={e => setData(d => ({ ...d, location: e.target.value }))}
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export default function EvangelizationForm() {
                   value={data.attendedCommunity}
                   onChange={e => setData(d => ({ ...d, attendedCommunity: e.target.value }))}
                   placeholder="Église ou communauté actuelle (optionnel)"
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                 />
               </div>
             </div>
@@ -417,7 +417,7 @@ export default function EvangelizationForm() {
                       onClick={() => setData(d => ({ ...d, gaveLifeToJesus: opt.value }))}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors ${
                         data.gaveLifeToJesus === opt.value
-                          ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                          ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                           : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                       }`}
                     >
@@ -437,7 +437,7 @@ export default function EvangelizationForm() {
                       onClick={() => setData(d => ({ ...d, willJoinVH: opt.value }))}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-colors ${
                         data.willJoinVH === opt.value
-                          ? 'border-[#00665C] bg-[#00665C]/5 text-[#00665C]'
+                          ? 'border-[#0E4D3F] bg-[#0E4D3F]/5 text-[#0E4D3F]'
                           : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                       }`}
                     >
@@ -452,7 +452,7 @@ export default function EvangelizationForm() {
                 <select
                   value={data.plannedService}
                   onChange={e => setData(d => ({ ...d, plannedService: e.target.value as PlannedService | '' }))}
-                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] bg-white"
+                  className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] bg-white"
                 >
                   <option value="">-- Sélectionner --</option>
                   {plannedServiceChoices(data.plannedService).map(o => (
@@ -467,7 +467,7 @@ export default function EvangelizationForm() {
                   <select
                     value={data.serviceFamilyId}
                     onChange={e => setData(d => ({ ...d, serviceFamilyId: e.target.value }))}
-                    className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] bg-white"
+                    className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] bg-white"
                   >
                     <option value="">-- Sélectionner --</option>
                     {families.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
@@ -487,7 +487,7 @@ export default function EvangelizationForm() {
                   value={data.prayerTopics}
                   onChange={e => setData(d => ({ ...d, prayerTopics: e.target.value }))}
                   placeholder="Notes, sujets de prière partagés par l'âme... (optionnel)"
-                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C] resize-none"
+                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] resize-none"
                 />
               </div>
 
@@ -506,7 +506,7 @@ export default function EvangelizationForm() {
                     value={data.interviewerName}
                     onChange={e => setData(d => ({ ...d, interviewerName: e.target.value }))}
                     placeholder="Ton nom (optionnel)"
-                    className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00665C]/30 focus:border-[#00665C]"
+                    className="w-full h-12 px-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F]"
                   />
                 </div>
               )}
@@ -531,7 +531,7 @@ export default function EvangelizationForm() {
             {step < 3 ? (
               <button
                 onClick={goNext}
-                className="flex-1 h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 transition-colors text-sm flex items-center justify-center gap-2"
+                className="flex-1 h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 transition-colors text-sm flex items-center justify-center gap-2"
               >
                 Suivant
                 <ChevronRight className="w-4 h-4" />
@@ -540,7 +540,7 @@ export default function EvangelizationForm() {
               <button
                 onClick={handleSubmit}
                 disabled={pageState === 'submitting' || navLocked}
-                className="flex-1 h-12 bg-[#00665C] text-white font-semibold rounded-xl hover:bg-[#00665C]/90 disabled:opacity-40 transition-colors text-sm flex items-center justify-center gap-2"
+                className="flex-1 h-12 bg-[#0E4D3F] text-white font-semibold rounded-xl hover:bg-[#0E4D3F]/90 disabled:opacity-40 transition-colors text-sm flex items-center justify-center gap-2"
               >
                 {pageState === 'submitting' && <Loader2 className="w-4 h-4 animate-spin" />}
                 {pageState === 'submitting' ? 'Envoi en cours...' : 'Enregistrer'}

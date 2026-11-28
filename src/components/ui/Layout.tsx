@@ -21,12 +21,12 @@ export default function Layout() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-laine">
       {/* Desktop sidebar — fixed, desktop only */}
-      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-100 z-20">
+      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-64 bg-white border-r border-filet z-20">
         <div className="p-6 flex-shrink-0 flex flex-col items-center gap-2">
           <Logo className="h-16 w-auto" />
-          <span className="text-sm font-semibold text-[#00665C] text-center">
+          <span className="text-sm font-semibold text-[#0E4D3F] text-center">
             {church?.shortName || church?.name || 'Bergerie'}
           </span>
         </div>

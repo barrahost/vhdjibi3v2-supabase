@@ -86,12 +86,12 @@ export default function CulteActionsPlan() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ClipboardList className="w-6 h-6 text-[#00665C]" /> Plan d'actions
+            <ClipboardList className="w-6 h-6 text-[#0E4D3F]" /> Plan d'actions
           </h1>
           <p className="text-sm text-gray-500 mt-1">Constats, décisions et besoins des cultes, avec un responsable et une échéance.</p>
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/cultes" className="text-sm text-[#00665C] font-medium hover:underline">Cultes</Link>
+          <Link to="/cultes" className="text-sm text-[#0E4D3F] font-medium hover:underline">Cultes</Link>
           <button type="button" onClick={() => setCreating(true)} className={primaryBtn}>
             <Plus className="w-4 h-4" /> Nouvelle action
           </button>
@@ -109,14 +109,14 @@ export default function CulteActionsPlan() {
         <div className="flex flex-wrap gap-2">
           <div className="inline-flex rounded-lg bg-gray-100 p-1 gap-1" role="tablist" aria-label="Affichage">
             {([['all', 'Toutes'], ['mine', `Mes actions${mineOpen ? ` (${mineOpen})` : ''}`]] as [View, string][]).map(([key, label]) => (
-              <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`px-3 py-1.5 text-sm rounded-md ${view === key ? 'bg-white shadow-sm font-semibold text-[#00665C]' : 'text-gray-600'}`}>
+              <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`px-3 py-1.5 text-sm rounded-md ${view === key ? 'bg-white shadow-sm font-semibold text-[#0E4D3F]' : 'text-gray-600'}`}>
                 {label}
               </button>
             ))}
           </div>
           <div className="inline-flex rounded-lg bg-gray-100 p-1 gap-1" role="tablist" aria-label="Statut">
             {([['open', 'Ouvertes'], ['closed', 'Terminées'], ['all', 'Toutes']] as [StatusFilter, string][]).map(([key, label]) => (
-              <button key={key} type="button" role="tab" aria-selected={status === key} onClick={() => setStatus(key)} className={`px-3 py-1.5 text-sm rounded-md ${status === key ? 'bg-white shadow-sm font-semibold text-[#00665C]' : 'text-gray-600'}`}>
+              <button key={key} type="button" role="tab" aria-selected={status === key} onClick={() => setStatus(key)} className={`px-3 py-1.5 text-sm rounded-md ${status === key ? 'bg-white shadow-sm font-semibold text-[#0E4D3F]' : 'text-gray-600'}`}>
                 {label}
               </button>
             ))}
@@ -128,11 +128,11 @@ export default function CulteActionsPlan() {
             {departmentNames.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
           <label className="flex items-center gap-2 text-sm text-gray-600">
-            <input type="checkbox" checked={onlyOverdue} onChange={(e) => setOnlyOverdue(e.target.checked)} className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]" />
+            <input type="checkbox" checked={onlyOverdue} onChange={(e) => setOnlyOverdue(e.target.checked)} className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]" />
             En retard
           </label>
           <label className="flex items-center gap-2 text-sm text-gray-600">
-            <input type="checkbox" checked={onlyArbitration} onChange={(e) => setOnlyArbitration(e.target.checked)} className="rounded border-gray-300 text-[#00665C] focus:ring-[#00665C]" />
+            <input type="checkbox" checked={onlyArbitration} onChange={(e) => setOnlyArbitration(e.target.checked)} className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]" />
             À arbitrer
           </label>
         </div>

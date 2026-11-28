@@ -152,7 +152,7 @@ export default function StatistiquesAdmin() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <BarChart2 className="w-6 h-6 text-[#00665C]" />
+            <BarChart2 className="w-6 h-6 text-[#0E4D3F]" />
             Statistiques
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -163,7 +163,7 @@ export default function StatistiquesAdmin() {
           <button
             onClick={handleExportCsv}
             disabled={exporting}
-            className="self-start inline-flex items-center gap-2 px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium text-[#00665C] bg-white border border-[#00665C] rounded-md hover:bg-[#00665C]/10 disabled:opacity-60"
+            className="self-start inline-flex items-center gap-2 px-2.5 py-1.5 text-xs sm:text-sm sm:px-4 sm:py-2 font-medium text-[#0E4D3F] bg-white border border-[#0E4D3F] rounded-md hover:bg-[#0E4D3F]/10 disabled:opacity-60"
           >
             <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             {exporting ? 'Export en cours...' : 'Exporter (CSV)'}
@@ -181,7 +181,7 @@ export default function StatistiquesAdmin() {
               className={`
                 flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors
                 ${activeTab === tab.id
-                  ? 'border-[#00665C] text-[#00665C]'
+                  ? 'border-[#0E4D3F] text-[#0E4D3F]'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}
               `}
             >
@@ -193,7 +193,7 @@ export default function StatistiquesAdmin() {
       </div>
 
       {/* Description de l'onglet actif */}
-      <div className="bg-[#00665C]/5 border border-[#00665C]/20 rounded-md px-4 py-2 flex items-center gap-2 text-sm text-[#00665C]">
+      <div className="bg-[#0E4D3F]/5 border border-[#0E4D3F]/20 rounded-md px-4 py-2 flex items-center gap-2 text-sm text-[#0E4D3F]">
         {active.icon}
         <span>{active.description}</span>
       </div>

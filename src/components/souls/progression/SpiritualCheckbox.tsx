@@ -15,7 +15,7 @@ export function SpiritualCheckbox({ label, checked, onChange, date }: SpiritualC
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="h-4 w-4 text-[#00665C] border-gray-300 rounded focus:ring-[#00665C]"
+          className="h-4 w-4 text-[#0E4D3F] border-gray-300 rounded focus:ring-[#0E4D3F]"
         />
       </div>
       <div className="flex-1 min-w-0">
