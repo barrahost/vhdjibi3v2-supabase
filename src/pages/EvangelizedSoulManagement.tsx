@@ -93,7 +93,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         .delete()
         .in('id', selectedSoulIds);
       if (error) throw error;
-      toast.success(selectedSoulIds.length + ' ame' + (selectedSoulIds.length > 1 ? 's' : '') + ' supprimee' + (selectedSoulIds.length > 1 ? 's' : ''));
+      toast.success(selectedSoulIds.length + ' âme' + (selectedSoulIds.length > 1 ? 's' : '') + ' supprimée' + (selectedSoulIds.length > 1 ? 's' : ''));
       setSelectedSoulIds([]);
       setShowBulkDeleteConfirm(false);
     } catch (err) {
@@ -261,37 +261,37 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
   };
 
   const handleDelete = async (id: string) => {
-    const _confirmed = await confirm('Supprimer cette ame evangelisee ?');
+    const _confirmed = await confirm('Supprimer cette âme évangélisée ?');
     if (!_confirmed) return;
     try {
       const { error } = await supabase.from('evangelized_souls').delete().eq('id', id);
       if (error) throw error;
       setSouls(prev => prev.filter(s => s.id !== id));
-      toast.success('Ame supprimee');
+      toast.success('Âme supprimée');
     } catch { toast.error('Erreur lors de la suppression'); }
   };
 
   const handleExport = async () => {
     const rows = filtered.map(s => ({
-      'Nom et Prenoms': s.fullName, 'Surnom': s.nickname || '',
-      'Genre': formatGender(s.gender), 'Telephone': (s.phone || '').replace('+225', ''),
+      'Nom et prénoms': s.fullName, 'Surnom': s.nickname || '',
+      'Genre': formatGender(s.gender), 'Téléphone': (s.phone || '').replace('+225', ''),
       "Lieu d'habitation": s.location,
-      "Date d'evangelisation": s.evangelizationDate ? formatDateForExcel(s.evangelizationDate) : '',
-      "Lieu d'evangelisation": s.evangelizationLocation || '',
+      "Date d'évangélisation": s.evangelizationDate ? formatDateForExcel(s.evangelizationDate) : '',
+      "Lieu d'évangélisation": s.evangelizationLocation || '',
       'Communaute frequentee': s.attendedCommunity || '',
-      'A donne sa vie a Jesus': gaveLifeLabel(s.gaveLifeToJesus),
+      'A donné sa vie à Jésus': gaveLifeLabel(s.gaveLifeToJesus),
       "Rejoindra l'eglise AGC": willJoinVHLabel(s.willJoinVH),
-      'Famille orientee': s.serviceFamilyId ? (familyNames[s.serviceFamilyId] || s.serviceFamilyId) : '',
-      'Culte envisage': plannedServiceLabel(s.plannedService),
+      'Famille orientée': s.serviceFamilyId ? (familyNames[s.serviceFamilyId] || s.serviceFamilyId) : '',
+      'Culte envisagé': plannedServiceLabel(s.plannedService),
       'Sujets de priere': s.prayerTopics || '',
       "Personne ayant conduit l'entretien": s.interviewerName || '',
       'Commentaires': s.notes || '',
-      'Evangeliste': s.evangelistId ? (evangelistNames[s.evangelistId] || s.evangelistId) : 'Non attribue',
-      'Statut': s.status === 'imported' ? 'Recue' : s.status === 'active' ? 'Actif' : 'Inactif',
-      'Recue le': s.importedAt ? formatDateForExcel(s.importedAt) : '',
+      'Évangéliste': s.evangelistId ? (evangelistNames[s.evangelistId] || s.evangelistId) : 'Non attribuée',
+      'Statut': s.status === 'imported' ? 'Reçue' : s.status === 'active' ? 'Active' : 'Inactive',
+      'Reçue le': s.importedAt ? formatDateForExcel(s.importedAt) : '',
     }));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Ames evangelisees');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Âmes évangélisées');
     XLSX.writeFile(wb, 'ames-evangelisees-' + new Date().toISOString().slice(0, 10) + '.xlsx');
   };
 
@@ -314,7 +314,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       key: 'checkbox',
       title: (
         <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer"
-          checked={allPageSelected} onChange={toggleSelectAllOnPage} title="Tout selectionner" />
+          checked={allPageSelected} onChange={toggleSelectAllOnPage} title="Tout sélectionner" />
       ),
       render: (_: any, s: EvangelizedSoul) => (
         <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F] cursor-pointer"
@@ -324,7 +324,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       ),
     }] : []),
     {
-      key: 'fullName', title: 'Nom et Prenoms',
+      key: 'fullName', title: 'Nom et prénoms',
       render: (value: string, s: EvangelizedSoul) => (
         <div>
           <span className="font-medium text-gray-900">{value}</span>
@@ -340,14 +340,14 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         </span>
       ),
     },
-    { key: 'phone', title: 'Telephone', render: (v: string) => <span className="text-gray-600">{v || '-'}</span> },
+    { key: 'phone', title: 'Téléphone', render: (v: string) => <span className="text-gray-600">{v || '-'}</span> },
     { key: 'location', title: "Lieu d'habitation", render: (v: string) => <span className="text-gray-600">{v || '-'}</span> },
     {
-      key: 'evangelizationDate', title: "Date d'evangelisation",
+      key: 'evangelizationDate', title: "Date d'évangélisation",
       render: (v: Date) => <span className="text-gray-600">{v ? formatDate(v) : '-'}</span>,
     },
     {
-      key: 'gaveLifeToJesus', title: 'Vie a Jesus',
+      key: 'gaveLifeToJesus', title: 'Vie à Jésus',
       render: (v: string) => {
         if (!v) return <span className="text-gray-400">-</span>;
         const colors: Record<string, string> = { yes: 'bg-green-100 text-green-800', no: 'bg-red-100 text-red-800', not_yet: 'bg-amber-100 text-amber-800' };
@@ -355,7 +355,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       },
     },
     {
-      key: 'plannedService', title: 'Culte envisage',
+      key: 'plannedService', title: 'Culte envisagé',
       render: (v: string) => {
         if (!v || v === 'undecided') return <span className="text-gray-400">-</span>;
         const short: Record<string, string> = { wednesday_evening: 'Mer. 19h', sunday_first: 'Dim. 7h', sunday_second: 'Dim. 10h' };
@@ -363,14 +363,14 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       },
     },
     {
-      key: 'serviceFamilyId', title: 'Famille orientee',
+      key: 'serviceFamilyId', title: 'Famille orientée',
       render: (v: string | null) => {
         if (!v) return <span className="text-gray-400">-</span>;
         return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">{familyNames[v] || v}</span>;
       },
     },
     ...(canAssignEvangelist ? [{
-      key: 'evangelistId', title: 'Evangeliste',
+      key: 'evangelistId', title: 'Évangéliste',
       render: (v: string | null) => {
         if (!v) return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">
@@ -390,7 +390,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         const isImported = !!s.importedToSoulId || s.status === 'imported';
         return isImported ? (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
-            title={s.importedAt ? 'Recue le ' + formatDate(new Date(s.importedAt)) : 'Recue'}>
+            title={s.importedAt ? 'Reçue le ' + formatDate(new Date(s.importedAt)) : 'Reçue'}>
             <CheckCircle2 className="w-3 h-3" /> Recue
           </span>
         ) : (
@@ -513,7 +513,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-[400px]">
-      <div className="text-gray-500">Chargement des ames evangelisees...</div>
+      <div className="text-gray-500">Chargement des âmes évangélisées...</div>
     </div>
   );
 
@@ -642,14 +642,14 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       <div className="bg-blue-50 border border-blue-200 rounded-md p-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-blue-900">
-          <p>Les <strong>ames evangelisees</strong> ne sont <strong>pas comptabilisees</strong> parmi les ames de l'eglise tant qu'elles n'ont pas effectue leur premiere visite au culte.</p>
-          {canImportToSouls && <p className="mt-1">Le jour ou l'ame vient au culte, cliquez sur <strong>Recevoir</strong> pour l'ajouter a la liste des ames de l'eglise.</p>}
+          <p>Les <strong>âmes évangélisées</strong> ne sont <strong>pas comptées</strong> parmi les âmes de l'église tant qu'elles ne sont pas venues une première fois au culte.</p>
+          {canImportToSouls && <p className="mt-1">Le jour où l'âme vient au culte, cliquez sur <strong>Recevoir</strong> pour l'ajouter à la liste des âmes de l'église.</p>}
         </div>
       </div>
 
       {showForm && canCreateEvangelized && (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
-          <h2 className="text-xl font-semibold text-[#0E4D3F] mb-4">Ajouter une ame evangelisee</h2>
+          <h2 className="text-xl font-semibold text-[#0E4D3F] mb-4">Ajouter une âme évangélisée</h2>
           <EvangelizedSoulForm onCreated={() => { setShowForm(false); fetchSouls(); }} />
         </div>
       )}
@@ -659,7 +659,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         storageKey="filters:evangelized:open"
         resetButton={hasActiveFilters ? (
           <button onClick={resetFilters} className="flex items-center gap-1 text-sm text-[#0E4D3F] hover:underline">
-            <RotateCcw className="w-4 h-4" /> Reinitialiser
+            <RotateCcw className="w-4 h-4" /> Réinitialiser
           </button>
         ) : undefined}
       >
@@ -681,7 +681,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
             <select value={importFilter} onChange={e => setImportFilter(e.target.value as any)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
               <option value="pending">En suivi</option>
-              <option value="imported">Recues</option>
+              <option value="imported">Reçues</option>
               <option value="all">Toutes</option>
             </select>
           </div>
@@ -702,17 +702,17 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
               <select value={attributionFilter} onChange={e => setAttributionFilter(e.target.value as any)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
                 <option value="all">Toutes</option>
-                <option value="unassigned">Non attribuees uniquement</option>
+                <option value="unassigned">Non attribuées uniquement</option>
               </select>
             </div>
           )}
         </div>
         {canAssignEvangelist && Object.keys(evangelistNames).length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Evangeliste</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Évangéliste</label>
             <select value={evangelistFilter} onChange={e => setEvangelistFilter(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-[#0E4D3F] focus:border-[#0E4D3F]">
-              <option value="">Tous les evangelistes</option>
+              <option value="">Tous les évangélistes</option>
               {Object.entries(evangelistNames)
                 .sort(([, a], [, b]) => a.localeCompare(b))
                 .map(([id, name]) => (
@@ -722,7 +722,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           </div>
         )}
         <p className="text-sm text-gray-500">
-          {filtered.length} resultat{filtered.length !== 1 ? 's' : ''} trouve{filtered.length !== 1 ? 's' : ''}
+          {filtered.length} résultat{filtered.length !== 1 ? 's' : ''} trouvé{filtered.length !== 1 ? 's' : ''}
           {canAssignEvangelist && souls.filter(s => !s.evangelistId).length > 0 && (
             <span className="ml-2 inline-flex items-center gap-1 text-gray-400">
               Â· <UserX className="w-3 h-3" /> {souls.filter(s => !s.evangelistId).length} non attribue(s)
@@ -736,7 +736,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
           {!showBulkDeleteConfirm ? (
             <div className="flex items-center justify-between flex-wrap gap-3">
               <span className="text-sm font-medium text-[#0E4D3F]">
-                {selectedSoulIds.length} ame{selectedSoulIds.length > 1 ? 's' : ''} selectionnee{selectedSoulIds.length > 1 ? 's' : ''}
+                {selectedSoulIds.length} âme{selectedSoulIds.length > 1 ? 's' : ''} sélectionnée{selectedSoulIds.length > 1 ? 's' : ''}
               </span>
               <div className="flex items-center gap-3 flex-wrap">
                 <button onClick={() => setSelectedSoulIds([])} className="text-sm text-gray-500 hover:text-gray-700">
@@ -760,7 +760,7 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
             <div className="flex items-center justify-between flex-wrap gap-3">
               <span className="flex items-center gap-2 text-sm font-medium text-red-700">
                 <AlertTriangle className="w-4 h-4" />
-                Supprimer definitivement {selectedSoulIds.length} ame{selectedSoulIds.length > 1 ? 's' : ''} ? Cette action est irreversible.
+                Supprimer définitivement {selectedSoulIds.length} âme{selectedSoulIds.length > 1 ? 's' : ''} ? Cette action est irréversible.
               </span>
               <div className="flex items-center gap-3">
                 <button onClick={() => setShowBulkDeleteConfirm(false)} className="text-sm text-gray-600 hover:text-gray-800">
@@ -784,8 +784,8 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         <CustomTable columns={columns} data={paginated} mobileCard={renderMobileCard} />
         {paginated.length === 0 && (
           <div className="text-center py-10 text-gray-500">
-            {hasActiveFilters ? "Aucune ame evangelisee ne correspond a vos filtres."
-              : "Aucune ame evangelisee pour l'instant."}
+            {hasActiveFilters ? "Aucune âme évangélisée ne correspond à vos filtres."
+              : "Aucune âme évangélisée pour l'instant."}
           </div>
         )}
       </div>
