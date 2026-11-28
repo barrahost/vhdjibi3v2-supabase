@@ -488,7 +488,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
       )}
 
       {/* Barre d'actions, toujours accessible au pouce */}
-      <div className="fixed inset-x-0 bottom-[53px] lg:bottom-0 lg:left-64 z-30 bg-white/95 backdrop-blur border-t border-gray-200 px-4 py-3">
+      <div className="fixed inset-x-0 bottom-[71px] lg:bottom-0 lg:left-64 z-30 bg-white/95 backdrop-blur border-t border-gray-200 px-4 py-3">
         <div className="max-w-3xl mx-auto flex items-center gap-2">
           <p className="hidden sm:block flex-1 text-xs text-gray-500">
             {dirty ? 'Modifications non enregistrées' : meeting?.updatedByName ? `Dernière modification : ${meeting.updatedByName}` : ''}
