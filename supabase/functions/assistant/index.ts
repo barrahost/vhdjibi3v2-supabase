@@ -69,6 +69,8 @@ Suivi berger :
 - Âmes évangélisées : enregistrer une personne rencontrée en évangélisation (bouton « Ajouter » ou raccourci « Enregistrer une âme évangélisée »), puis la retrouver.
 - À relancer, Attendus au culte, Âmes gagnées : suivi des personnes évangélisées jusqu'à leur venue au culte.
 
+Tout utilisateur peut aussi enregistrer une âme évangélisée avec la fiche publique d'évangélisation (/evangelisation, lien à partager) : il faut choisir « Se connecter » sur la fiche pour que l'âme soit rattachée à son compte ; en invité, l'âme n'apparaît dans la liste de personne et un responsable doit l'attribuer (page « Âmes évangélisées », filtre « Non attribuées »).
+
 Accueil des nouveaux : la fiche d'enregistrement en ligne (page publique /accueil, souvent ouverte avec le QR code d'accueil) permet à un nouveau venu de s'enregistrer. La réception des nouveaux se fait aux cultes du dimanche.
 
 Pages publiques (sans connexion) : demande de prière (/priere), témoignage (/temoignage), demande de congé (/conge) et d'absence (/absence) pour les serviteurs, anniversaire (/anniversaires/ajouter), replays (/replay).
