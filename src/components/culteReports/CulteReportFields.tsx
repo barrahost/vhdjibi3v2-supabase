@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CulteReportType } from '../../types/culteReport.types';
-import { CulteReportFormValues } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, formatMoneyInput, moneyValue } from '../../utils/culteReportFormHelpers';
 import { SONO_SECTIONS, type SonoChoice, type SonoSectionKey } from '../../lib/sonoReportFields';
 import { HelpTip } from '../culteBrief/ui';
 
@@ -50,6 +50,27 @@ function NumField({ label, value, onChange, hint }: { label: string; value: stri
       <span className={labelCls}>{label}</span>
       <input type="number" inputMode="numeric" min="0" onFocus={selectOnFocus} value={value} onChange={onChange} className={inputCls} />
       {hint && <span className="block mt-1 text-xs text-[#5B6461]">{hint}</span>}
+    </label>
+  );
+}
+
+/** Montant FCFA : pavé numérique, chiffres groupés par 3 pendant la saisie (« 1 250 000 »). */
+function MoneyField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block">
+      <span className={labelCls}>{label}</span>
+      <div className="relative">
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          onFocus={selectOnFocus}
+          value={value}
+          onChange={(e) => onChange(formatMoneyInput(e.target.value))}
+          className={`${inputCls} pr-16`}
+        />
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#5B6461]">FCFA</span>
+      </div>
     </label>
   );
 }
@@ -193,14 +214,29 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
   }
 
   if (reportType === 'finance') {
-    const total = num(v.tithes) + num(v.regularOfferings) + num(v.specialOfferings);
+    const total = moneyValue(v.tithes) + moneyValue(v.regularOfferings) + moneyValue(v.specialOfferings);
+    const money = (key: 'tithes' | 'regularOfferings' | 'specialOfferings') => (val: string) => onChange(key, val);
     return (
-      <Section title="Offrandes" intro="Les montants en francs CFA, en chiffres seulement (sans espace ni point).">
-        <NumField label="Dîmes" value={v.tithes} onChange={set('tithes')} />
-        <NumField label="Offrandes régulières" value={v.regularOfferings} onChange={set('regularOfferings')} />
-        <NumField label="Offrandes spéciales" value={v.specialOfferings} onChange={set('specialOfferings')} />
-        <Total label="Total" value={total} suffix="FCFA" />
-      </Section>
+      <>
+        <Section title="Offrandes" intro="Les montants en francs CFA. Les espaces s'ajoutent tout seuls (ex. 1 250 000).">
+          <MoneyField label="Dîmes" value={v.tithes} onChange={money('tithes')} />
+          <MoneyField label="Offrandes régulières" value={v.regularOfferings} onChange={money('regularOfferings')} />
+          <MoneyField label="Offrandes spéciales" value={v.specialOfferings} onChange={money('specialOfferings')} />
+          {moneyValue(v.specialOfferings) > 0 && (
+            <label className="block">
+              <span className={labelCls}>Motif des offrandes spéciales</span>
+              <input type="text" value={v.specialOfferingReason} onChange={set('specialOfferingReason')} placeholder="Ex. construction, action de grâce, mission…" className={inputCls} />
+            </label>
+          )}
+          <Total label="Total" value={total} suffix="FCFA" />
+        </Section>
+        <Section title="Comptage" intro="Qui a compté l'argent ? Écrivez les noms, séparés par une virgule.">
+          <label className="block">
+            <span className={labelCls}>Compté par</span>
+            <input type="text" value={v.countedBy} onChange={set('countedBy')} placeholder="Ex. Marie K., Jean A." className={inputCls} />
+          </label>
+        </Section>
+      </>
     );
   }
 
