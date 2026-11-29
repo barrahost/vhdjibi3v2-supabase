@@ -190,6 +190,10 @@ export default function TestimonyForm() {
           Mon témoignage
         </h1>
         <p className="text-sm text-white/70 mt-2">Raconte ce que Dieu a fait pour toi, par écrit ou en audio.</p>
+        <div className="mx-auto mt-5 w-full max-w-[240px] rounded-[28px] bg-[#FAF7F1] p-2 shadow-lg shadow-black/10">
+          <img src="/illustrations/temoignage.webp" alt="Un jeune homme partage son témoignage devant des frères et sœurs" width={900} height={678} className="w-full rounded-[22px]" />
+        </div>
+        
         {showAnniversary() && (
           <div className="mt-4 rounded-xl bg-white/10 px-3 py-2.5 text-left flex items-start gap-2.5" data-testid="anniversary-banner">
             <PartyPopper className="w-5 h-5 text-amber-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
