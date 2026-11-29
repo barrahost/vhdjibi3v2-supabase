@@ -6,7 +6,7 @@ import { CulteReportTodoService, type ReportTodo } from '../../services/culteRep
 import { CULTE_REPORT_TYPE_LABELS } from '../../types/culteReport.types';
 
 /** « Rapports à faire » : les cultes terminés (avec brief) dont le rapport du département n'est pas encore envoyé. */
-export default function ReportTodoCard({ departmentIds }: { departmentIds: string[] }) {
+export default function ReportTodoCard({ departmentIds, onLoaded }: { departmentIds: string[]; onLoaded?: (todos: ReportTodo[]) => void }) {
   const navigate = useNavigate();
   const { enabled } = useCulteModule();
   const [todos, setTodos] = useState<ReportTodo[]>([]);
@@ -16,7 +16,11 @@ export default function ReportTodoCard({ departmentIds }: { departmentIds: strin
     if (!enabled || departmentIds.length === 0) return;
     let cancelled = false;
     CulteReportTodoService.list(departmentIds)
-      .then((list) => !cancelled && setTodos(list))
+      .then((list) => {
+        if (cancelled) return;
+        setTodos(list);
+        onLoaded?.(list);
+      })
       .catch((error) => console.error('Rapports à faire :', error));
     return () => {
       cancelled = true;

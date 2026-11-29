@@ -139,15 +139,28 @@ export default function InternShortcuts() {
           'Enregistrer une âme évangélisée',
           'Juste après l’entretien, pour la retrouver dans votre liste',
         )}
-      {reports.map((reportType) =>
-        button(
-          reportType,
-          () => navigate(`/rapports/${reportType}?nouveau=1`),
-          <FileText className="h-5 w-5 text-white" />,
-          `Faire le rapport — ${CULTE_REPORT_TYPE_LABELS[reportType]}`,
-          'Saisir le rapport du culte et voir les rapports déjà envoyés',
-        ),
-      )}
+      {reports.map((reportType) => {
+        // Département suivi par brief : les rapports attendus sont dans « Rapports à faire » ; ici, l'accès aux rapports
+        const viaBrief =
+          culteModule &&
+          !!involvedIds &&
+          departments.some((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)] === reportType && involvedIds.has(d.id));
+        return viaBrief
+          ? button(
+              reportType,
+              () => navigate(`/rapports/${reportType}`),
+              <FileText className="h-5 w-5 text-white" />,
+              `Mes rapports — ${CULTE_REPORT_TYPE_LABELS[reportType]}`,
+              'Voir les rapports envoyés ; les rapports attendus s’affichent dans « Rapports à faire »',
+            )
+          : button(
+              reportType,
+              () => navigate(`/rapports/${reportType}?nouveau=1`),
+              <FileText className="h-5 w-5 text-white" />,
+              `Faire le rapport — ${CULTE_REPORT_TYPE_LABELS[reportType]}`,
+              'Saisir le rapport du culte et voir les rapports déjà envoyés',
+            );
+      })}
       {culteModule &&
         debriefOnly.length > 0 &&
         button(
