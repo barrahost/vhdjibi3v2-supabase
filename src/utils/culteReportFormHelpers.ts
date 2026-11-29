@@ -213,3 +213,55 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
       return null;
   }
 }
+
+// ── Aides au remplissage (formulaire des responsables et page « Rapport de culte ») ─────────────────
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const isoDay = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+/** Cultes du plus récent au plus ancien ; le même jour, le 1er culte avant le 2e. */
+export function sortReportEvents<T extends { serviceDate: string; meetingTypeName: string }>(events: T[]): T[] {
+  return [...events].sort(
+    (a, b) => b.serviceDate.localeCompare(a.serviceDate) || a.meetingTypeName.localeCompare(b.meetingTypeName, 'fr', { numeric: true })
+  );
+}
+
+/** « Aujourd'hui — 1er Culte… », « Hier — … », sinon la date. */
+export function reportEventLabel(ev: { serviceDate: string; meetingTypeName: string }, frDate: (iso: string) => string): string {
+  const day = ev.serviceDate.slice(0, 10);
+  const now = new Date();
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const when = day === isoDay(now) ? `Aujourd'hui (${frDate(day)})` : day === isoDay(yesterday) ? `Hier (${frDate(day)})` : frDate(day);
+  return `${when} — ${ev.meetingTypeName}`;
+}
+
+const NUMBER_FIELDS: Partial<Record<CulteReportType, (keyof CulteReportFormValues)[]>> = {
+  worship: ['adultMen', 'adultWomen', 'childBoys', 'childGirls', 'servedMen', 'servedWomen', 'blooms'],
+  adn: ['newVisitorMen', 'newVisitorWomen', 'undecided', 'wantsToJoinMen', 'wantsToJoinWomen', 'wantsLifeMen', 'wantsLifeWomen'],
+  finance: ['tithes', 'regularOfferings', 'specialOfferings'],
+  sainte_cene: ['painsPreparees', 'vinsPreparees', 'painsDistribuees', 'vinsDistribuees'],
+  academie: ['actualStudents', 'presentStudents'],
+};
+
+/**
+ * Oubli probable avant d'envoyer : tous les chiffres à 0, ou des points Sono sans réponse.
+ * Renvoie la question à poser (la personne peut confirmer et continuer), ou null.
+ */
+export function reportGapWarning(
+  reportType: CulteReportType,
+  values: CulteReportFormValues,
+  sonoSections: { key: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'; title: string; points: { key: string }[] }[],
+  onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'
+): string | null {
+  if (reportType === 'sono') {
+    const missing = sonoSections
+      .filter((s) => !onlySection || s.key === onlySection)
+      .flatMap((s) => s.points.filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim()).map(() => s.title));
+    if (missing.length === 0) return null;
+    return `${missing.length} point${missing.length > 1 ? 's' : ''} sans réponse${onlySection ? '' : ` (${Array.from(new Set(missing)).join(', ')})`}. Continuer quand même ?`;
+  }
+  const fields = NUMBER_FIELDS[reportType];
+  if (!fields) return null;
+  const allZero = fields.every((f) => !(Number(values[f]) > 0));
+  return allZero ? 'Tous les chiffres sont à 0. Est-ce bien le cas pour ce culte ? Sinon, revenez les saisir.' : null;
+}
