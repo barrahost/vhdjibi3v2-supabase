@@ -17,6 +17,8 @@ import { MeetingTypeService } from '../services/meetingTypeSpeaker.service';
 import EditCulteReportModal from '../components/culteReports/EditCulteReportModal';
 import CulteReportPreviewModal from '../components/culteReports/CulteReportPreviewModal';
 import CulteReportSubmitModal from '../components/culteReports/CulteReportSubmitModal';
+import SonoAfterPending, { isSonoAfterPending } from '../components/culteReports/SonoAfterPending';
+import { answeredSonoPoints } from '../lib/sonoReportFields';
 import { exportCulteReportPdf } from '../utils/culteReportPdf';
 import { CulteBreakdownChart, ChartBreakdown } from '../components/dashboard/stats/CulteBreakdownChart';
 import {
@@ -174,25 +176,22 @@ function defaultSearchFields(r: CulteReport): string[] {
 
 function computeSonoScores(r: CulteReport): { avant: number; pendant: number; apres: number; global: number } {
   const d = r.data as SonoReportData;
-  const bs = d.beforeService;
-  const ds = d.duringService;
-  const as_ = d.afterService;
-  const okV = (v?: string) => (v === 'OK' ? 1 : 0);
-  const effectV = (v?: string) => (v === 'EFFECTUEE' ? 1 : 0);
-  const satV = (v?: string) => (v === 'SATISFAISANT' ? 1 : 0);
-  const qualV = (v?: string) => (v === 'BONNE' ? 1 : v === 'MOYENNE' ? 0.5 : 0);
-  const ouiV = (v?: string) => (v === 'OUI' ? 1 : 0);
-  const vidV = (v?: string) => (v === 'OK' ? 1 : v === 'EN_COURS' ? 0.5 : 0);
-
-  const avantVals = [okV(bs?.materialCheck), okV(bs?.soundQualityTest), okV(bs?.liveStreamingTest), okV(bs?.onlineSoundTest), okV(bs?.onlineVideoTest), okV(bs?.photoEquipmentPrep)];
-  const pendantVals = [okV(ds?.proclamationLaunch), satV(ds?.roomSoundQuality), ouiV(ds?.liveStreaming), qualV(ds?.onlineSoundQuality), qualV(ds?.onlineVideoQuality), ouiV(ds?.photoshootDuringService)];
-  const apresVals = [effectV(as_?.servantsPhotos), effectV(as_?.photoMasking), okV(as_?.audioReplayPublication), vidV(as_?.videoReplayPublication), okV(as_?.fileArchiving)];
-
-  const avg = (vals: number[]) => Math.round((vals.reduce((s, v) => s + v, 0) / vals.length) * 100);
-  const avant = avg(avantVals);
-  const pendant = avg(pendantVals);
-  const apres = avg(apresVals);
-  return { avant, pendant, apres, global: Math.round((avant + pendant + apres) / 3) };
+  // Chaque réponse vaut 1 (bien), 0,5 (à moitié) ou 0 (problème) ; les points sans réponse (sans direct, ancien rapport…) ne comptent pas
+  const toneValue = { good: 1, warn: 0.5, bad: 0 } as const;
+  const score = (section: 'sonoBefore' | 'sonoDuring' | 'sonoAfter', values: Record<string, string | undefined> | undefined) => {
+    const pts = answeredSonoPoints(section, values).filter((p) => p.tone);
+    return pts.length ? Math.round((pts.reduce((sum, p) => sum + toneValue[p.tone!], 0) / pts.length) * 100) : null;
+  };
+  const avant = score('sonoBefore', d.beforeService as Record<string, string | undefined>);
+  const pendant = score('sonoDuring', d.duringService as Record<string, string | undefined>);
+  const apres = d.afterPending ? null : score('sonoAfter', d.afterService as Record<string, string | undefined>);
+  const parts = [avant, pendant, apres].filter((x): x is number => x !== null);
+  return {
+    avant: avant ?? 0,
+    pendant: pendant ?? 0,
+    apres: apres ?? 0,
+    global: parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0,
+  };
 }
 
 function scoreValueClass(v: number): string {
@@ -616,7 +615,7 @@ function getConfig(reportType: CulteReportType): Omit<DeptViewConfig, 'columns'>
           { label: 'Score global moy.', bgClass: 'bg-indigo-50', valueClass: scoreValueClass, suffix: '%', compute: (r) => avg(r.map((x) => computeSonoScores(x).global)) },
           { label: 'Score avant', bgClass: 'bg-blue-50', valueClass: scoreValueClass, suffix: '%', compute: (r) => avg(r.map((x) => computeSonoScores(x).avant)) },
           { label: 'Score pendant', bgClass: 'bg-green-50', valueClass: scoreValueClass, suffix: '%', compute: (r) => avg(r.map((x) => computeSonoScores(x).pendant)) },
-          { label: 'Score après', bgClass: 'bg-amber-50', valueClass: scoreValueClass, suffix: '%', compute: (r) => avg(r.map((x) => computeSonoScores(x).apres)) },
+          { label: 'Score après', bgClass: 'bg-amber-50', valueClass: scoreValueClass, suffix: '%', compute: (r) => avg(r.filter((x) => !isSonoAfterPending(x)).map((x) => computeSonoScores(x).apres)) },
         ],
         breakdowns: [
           {
@@ -723,7 +722,7 @@ function getColumns(
         { key: 'serviceDate', title: 'Date', render: (r) => new Date(`${r.serviceDate}T00:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) },
         { key: 'materialCheck', title: 'Matériel Sono', render: (r) => {
           const v = (r.data as SonoReportData).beforeService?.materialCheck;
-          return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${v === 'OK' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{v}</span>;
+          return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${v === 'OK' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{v === 'NOK' ? 'Pas OK' : v}</span>;
         } },
         { key: 'liveStreaming', title: 'Live Streaming', render: (r) => {
           const v = (r.data as SonoReportData).duringService?.liveStreaming;
@@ -731,12 +730,16 @@ function getColumns(
         } },
         { key: 'audioReplay', title: 'Audio Replay', render: (r) => {
           const v = (r.data as SonoReportData).afterService?.audioReplayPublication;
-          return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${v === 'OK' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{v}</span>;
+          if (isSonoAfterPending(r)) return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">À compléter</span>;
+          if (!v) return '-';
+          return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${v === 'OK' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{v === 'NOK' ? 'Pas OK' : v}</span>;
         } },
-        { key: 'videoReplay', title: 'Vidéo Replay', render: (r) => {
-          const v = (r.data as SonoReportData).afterService?.videoReplayPublication;
-          const cls = v === 'OK' ? 'bg-green-100 text-green-800' : v === 'EN_COURS' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800';
-          return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${cls}`}>{v === 'EN_COURS' ? 'En cours' : v}</span>;
+        { key: 'archive', title: 'Archivage NAS', render: (r) => {
+          if (isSonoAfterPending(r)) return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">À compléter</span>;
+          const v = (r.data as SonoReportData).afterService?.fileArchiving;
+          if (!v) return '-';
+          const cls = v === 'OK' ? 'bg-green-100 text-green-800' : v === 'PARTIEL' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800';
+          return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${cls}`}>{v === 'OK' ? 'Tout archivé' : v === 'PARTIEL' ? 'En partie' : 'Pas archivé'}</span>;
         } },
         actionsColumn(onView, onEdit, onDelete, onDownloadPdf),
       ];
@@ -875,6 +878,8 @@ export default function CulteReportDepartmentView() {
           Nouveau rapport
         </button>
       </div>
+
+      {type === 'sono' && <SonoAfterPending reports={allReports} onChanged={() => { loadChartReports(); loadAllReports(); }} />}
 
       {config.statsSource === 'chart' && (
         <div className="flex items-center justify-between flex-wrap gap-2">

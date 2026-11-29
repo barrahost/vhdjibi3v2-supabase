@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import SonoAfterPending from '../culteReports/SonoAfterPending';
 import { useNavigate } from 'react-router-dom';
 
 import { Servant } from '../../types/servant.types';
@@ -266,6 +267,9 @@ export default function DepartmentLeaderDashboard() {
           <ChevronRight className="h-5 w-5 text-white flex-shrink-0" />
         </button>
       )}
+
+      {/* Com & Sono : rapports dont « Après le culte » reste à compléter */}
+      {reportType === 'sono' && hasPermission('MANAGE_CULTE_REPORTS') && <SonoAfterPending />}
 
       {/* Département sans rapport de culte à lui : sa fiche de débrief en tient lieu */}
       {!reportType && culteModule && culteInvolved && (

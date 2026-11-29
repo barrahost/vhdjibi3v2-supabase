@@ -8,7 +8,7 @@ import {
   SonoReportData,
   AcademieReportData,
 } from '../types/culteReport.types';
-import { sonoPointLabel } from '../lib/sonoReportFields';
+import { answeredSonoPoints } from '../lib/sonoReportFields';
 
 const GREEN = [0, 102, 92] as [number, number, number]; // #0E4D3F
 const GOLD = [242, 182, 54] as [number, number, number]; // #C8922A
@@ -33,14 +33,6 @@ function fmtDate(iso: string): string {
   });
 }
 
-const OK_NOK: Record<string, string> = {
-  OK: '✓ OK', NOK: '✗ NOK', OUI: 'Oui', NON: 'Non',
-  SATISFAISANT: 'Satisfaisant', NON_SATISFAISANT: 'Non satisfaisant',
-  BONNE: 'Bonne', MOYENNE: 'Moyenne', MAUVAISE: 'Mauvaise',
-  EFFECTUEE: 'Effectuée', NON_EFFECTUEE: 'Non effectuée',
-  PROBLEME: '⚠ Problème', EN_COURS: 'En cours',
-};
-const fmtStatus = (v: string) => OK_NOK[v] ?? v;
 
 class PdfBuilder {
   doc: jsPDF;
@@ -336,35 +328,28 @@ function buildSono(b: PdfBuilder, report: CulteReport) {
   b.row('Date', fmtDate(report.serviceDate));
   b.row('Soumis par', report.submittedByName);
 
-  b.section('Avant le culte');
-  b.tableRow('Vérification', 'Statut', true);
-  b.tableRow(sonoPointLabel('materialCheck'), fmtStatus(d.beforeService?.materialCheck));
-  b.tableRow(sonoPointLabel('soundQualityTest'), fmtStatus(d.beforeService?.soundQualityTest));
-  b.tableRow(sonoPointLabel('liveStreamingTest'), fmtStatus(d.beforeService?.liveStreamingTest));
-  b.tableRow(sonoPointLabel('onlineSoundTest'), fmtStatus(d.beforeService?.onlineSoundTest));
-  b.tableRow(sonoPointLabel('onlineVideoTest'), fmtStatus(d.beforeService?.onlineVideoTest));
-  b.tableRow(sonoPointLabel('photoEquipmentPrep'), fmtStatus(d.beforeService?.photoEquipmentPrep));
-
-  b.section('Pendant le culte');
-  b.tableRow('Élément', 'Statut', true);
-  b.tableRow(sonoPointLabel('proclamationLaunch'), fmtStatus(d.duringService?.proclamationLaunch));
-  b.tableRow(sonoPointLabel('roomSoundQuality'), fmtStatus(d.duringService?.roomSoundQuality));
-  b.tableRow(sonoPointLabel('liveStreaming'), fmtStatus(d.duringService?.liveStreaming));
-  b.tableRow(sonoPointLabel('onlineSoundQuality'), fmtStatus(d.duringService?.onlineSoundQuality));
-  b.tableRow(sonoPointLabel('onlineVideoQuality'), fmtStatus(d.duringService?.onlineVideoQuality));
-  b.tableRow(sonoPointLabel('photoshootDuringService'), fmtStatus(d.duringService?.photoshootDuringService));
+  const table = (title: string, section: 'sonoBefore' | 'sonoDuring' | 'sonoAfter', values: Record<string, string | undefined> | undefined) => {
+    b.section(title);
+    b.tableRow('Point', 'Réponse', true);
+    for (const p of answeredSonoPoints(section, values)) {
+      b.tableRow(p.label, p.value);
+      if (d.problemNotes?.[p.key]) b.tableRow('   → ce qui s’est passé', d.problemNotes[p.key]);
+    }
+  };
+  table('Avant le culte', 'sonoBefore', d.beforeService as Record<string, string | undefined>);
+  table('Pendant le culte', 'sonoDuring', d.duringService as Record<string, string | undefined>);
+  if (d.duringService?.liveStreaming === 'NON') b.row('Qualité en ligne', 'Sans objet (pas de direct)');
   if (d.duringService?.technicalProblems) {
     b.y += 2;
-    b.notes('Problèmes techniques : ' + d.duringService.technicalProblems);
+    b.notes('Autres problèmes techniques : ' + d.duringService.technicalProblems);
   }
-
-  b.section('Après le culte');
-  b.tableRow('Élément', 'Statut', true);
-  b.tableRow(sonoPointLabel('servantsPhotos'), fmtStatus(d.afterService?.servantsPhotos));
-  b.tableRow(sonoPointLabel('photoMasking'), fmtStatus(d.afterService?.photoMasking));
-  b.tableRow(sonoPointLabel('audioReplayPublication'), fmtStatus(d.afterService?.audioReplayPublication));
-  b.tableRow(sonoPointLabel('videoReplayPublication'), fmtStatus(d.afterService?.videoReplayPublication));
-  b.tableRow(sonoPointLabel('fileArchiving'), fmtStatus(d.afterService?.fileArchiving));
+  if (d.afterPending) {
+    b.section('Après le culte');
+    b.row('Statut', 'À compléter');
+  } else {
+    table('Après le culte', 'sonoAfter', d.afterService as Record<string, string | undefined>);
+    if (d.afterService?.audioReplayTime) b.row('Publication du replay audio', d.afterService.audioReplayTime);
+  }
 
   if (d.generalObservations) b.notes(d.generalObservations);
   if (report.notes) b.notes(report.notes);

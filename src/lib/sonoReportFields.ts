@@ -16,6 +16,8 @@ export interface SonoPoint {
   label: string;
   hint?: string;
   choices: SonoChoice[];
+  /** Point sans objet si le culte n'a pas été diffusé en direct (masqué, pas à cocher) */
+  onlyIfLive?: boolean;
 }
 
 const OK_NOK: SonoChoice[] = [
@@ -68,21 +70,30 @@ export const SONO_SECTIONS: { key: SonoSectionKey; title: string; intro: string;
         ],
       },
       { key: 'liveStreaming', label: 'Le culte a été diffusé en direct', choices: YES_NO },
-      { key: 'onlineSoundQuality', label: 'Qualité du son en ligne', choices: QUALITY },
-      { key: 'onlineVideoQuality', label: 'Qualité de la vidéo en ligne', choices: QUALITY },
+      { key: 'onlineSoundQuality', label: 'Qualité du son en ligne', choices: QUALITY, onlyIfLive: true },
+      { key: 'onlineVideoQuality', label: 'Qualité de la vidéo en ligne', choices: QUALITY, onlyIfLive: true },
+      {
+        key: 'verseProjection',
+        label: 'Affichage des versets (projection)',
+        hint: 'Les versets s’affichent à l’écran au moment où le prédicateur les cite.',
+        choices: [
+          { value: 'A_TEMPS', label: 'À temps', tone: 'good' },
+          { value: 'LEGER_RETARD', label: 'Un peu en retard', tone: 'warn' },
+          { value: 'EN_RETARD', label: 'Trop en retard', tone: 'bad' },
+        ],
+      },
       { key: 'photoshootDuringService', label: 'Photos prises pendant le culte', choices: YES_NO },
     ],
   },
   {
     key: 'sonoAfter',
     title: 'Après le culte',
-    intro: 'Ce qui a été fait après le culte. Cochez chaque point.',
+    intro: 'Ce qui a été fait après le culte. Cochez chaque point. Cette partie peut être complétée plus tard.',
     points: [
-      { key: 'servantsPhotos', label: 'Photos des serviteurs faites', choices: YES_NO },
       {
         key: 'photoMasking',
-        label: 'Masquage des photos',
-        hint: 'Les photos à ne pas diffuser ont été masquées.',
+        label: 'Habillage des photos',
+        hint: 'Date, logo et annotations ajoutés sur les photos.',
         choices: [
           { value: 'EFFECTUEE', label: 'Effectué', tone: 'good' },
           { value: 'NON_EFFECTUEE', label: 'Pas effectué', tone: 'bad' },
@@ -90,24 +101,74 @@ export const SONO_SECTIONS: { key: SonoSectionKey; title: string; intro: string;
       },
       { key: 'audioReplayPublication', label: 'Replay audio publié', choices: OK_NOK },
       {
-        key: 'videoReplayPublication',
-        label: 'Replay vidéo publié',
+        key: 'fileArchiving',
+        label: 'Médias archivés sur le NAS',
+        hint: 'Photos, audio et vidéo du culte copiés sur le NAS, le stockage des médias de l’église.',
         choices: [
-          { value: 'OK', label: 'OK', tone: 'good' },
-          { value: 'EN_COURS', label: 'En cours', tone: 'warn' },
-          { value: 'NOK', label: 'Pas OK', tone: 'bad' },
+          { value: 'OK', label: 'Tout archivé', tone: 'good' },
+          { value: 'PARTIEL', label: 'En partie', tone: 'warn' },
+          { value: 'NOK', label: 'Pas archivé', tone: 'bad' },
         ],
       },
-      { key: 'fileArchiving', label: 'Fichiers archivés', choices: OK_NOK },
     ],
   },
 ];
 
-/** Libellé d'un point, pour l'aperçu et le PDF. */
-export function sonoPointLabel(key: string): string {
+/** Points retirés du rapport : encore affichés dans les anciens rapports qui les contiennent. */
+const LEGACY_POINTS: SonoPoint[] = [
+  { key: 'servantsPhotos', label: 'Photos des serviteurs faites', choices: YES_NO },
+  {
+    key: 'videoReplayPublication',
+    label: 'Replay vidéo publié',
+    choices: [
+      { value: 'OK', label: 'OK', tone: 'good' },
+      { value: 'EN_COURS', label: 'En cours', tone: 'warn' },
+      { value: 'NOK', label: 'Pas OK', tone: 'bad' },
+    ],
+  },
+];
+
+function findPoint(key: string): SonoPoint | undefined {
   for (const section of SONO_SECTIONS) {
     const point = section.points.find((p) => p.key === key);
-    if (point) return point.label;
+    if (point) return point;
   }
-  return key;
+  return LEGACY_POINTS.find((p) => p.key === key);
+}
+
+/** Libellé d'un point, pour l'aperçu et le PDF. */
+export function sonoPointLabel(key: string): string {
+  return findPoint(key)?.label ?? key;
+}
+
+/** Libellé d'une réponse (« NOK » → « Pas OK », « LEGER_RETARD » → « Un peu en retard »). */
+export function sonoChoiceLabel(key: string, value: string | undefined | null): string {
+  if (!value) return '—';
+  return findPoint(key)?.choices.find((c) => c.value === value)?.label ?? value;
+}
+
+/** Ton de la réponse choisie (good / warn / bad), ou null si pas de réponse. */
+export function sonoChoiceTone(key: string, value: string | undefined | null): SonoChoice['tone'] | null {
+  if (!value) return null;
+  return findPoint(key)?.choices.find((c) => c.value === value)?.tone ?? null;
+}
+
+/** Points d'une section à remplir, compte tenu du direct (sans direct : pas de qualité en ligne). */
+export function visibleSonoPoints(sectionKey: SonoSectionKey, duringValues: Record<string, string | undefined> | undefined): SonoPoint[] {
+  const section = SONO_SECTIONS.find((s) => s.key === sectionKey);
+  if (!section) return [];
+  const noLive = duringValues?.liveStreaming === 'NON';
+  return section.points.filter((p) => !(p.onlyIfLive && noLive));
+}
+
+/** Points d'un rapport (anciens compris) à afficher dans l'aperçu ou le PDF : ceux qui ont une réponse. */
+export function answeredSonoPoints(
+  sectionKey: SonoSectionKey,
+  values: Record<string, string | undefined> | undefined
+): { key: string; label: string; value: string; tone: SonoChoice['tone'] | null }[] {
+  const section = SONO_SECTIONS.find((s) => s.key === sectionKey);
+  const keys = [...(section?.points.map((p) => p.key) ?? []), ...(sectionKey === 'sonoAfter' ? LEGACY_POINTS.map((p) => p.key) : [])];
+  return keys
+    .filter((k) => values?.[k])
+    .map((k) => ({ key: k, label: sonoPointLabel(k), value: sonoChoiceLabel(k, values?.[k]), tone: sonoChoiceTone(k, values?.[k]) }));
 }

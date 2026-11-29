@@ -8,6 +8,7 @@ import {
   SonoReportData,
   AcademieReportData,
 } from '../types/culteReport.types';
+import { SONO_SECTIONS, sonoChoiceLabel, sonoChoiceTone, visibleSonoPoints } from '../lib/sonoReportFields';
 
 export interface CulteReportFormValues {
   messageTheme: string;
@@ -29,8 +30,12 @@ export interface CulteReportFormValues {
   servedBy: string;
 
   sonoBefore: Record<string, string>;
-  sonoDuring: { proclamationLaunch: string; roomSoundQuality: string; liveStreaming: string; onlineSoundQuality: string; onlineVideoQuality: string; photoshootDuringService: string; technicalProblems: string };
-  sonoAfter: { servantsPhotos: string; photoMasking: string; audioReplayPublication: string; audioReplayTime: string; videoReplayPublication: string; fileArchiving: string };
+  sonoDuring: { proclamationLaunch: string; roomSoundQuality: string; liveStreaming: string; onlineSoundQuality: string; onlineVideoQuality: string; verseProjection: string; photoshootDuringService: string; technicalProblems: string };
+  sonoAfter: { photoMasking: string; audioReplayPublication: string; audioReplayTime: string; fileArchiving: string };
+  /** Sono : explication de chaque point en problème (clé du point → texte) */
+  sonoProblems: Record<string, string>;
+  /** Sono : « Après le culte » sera complété plus tard */
+  sonoAfterPending: boolean;
   generalObservations: string;
 
   className: string; actualStudents: string; presentStudents: string; moderator: string;
@@ -79,13 +84,12 @@ export function blankFormValues(): CulteReportFormValues {
     },
     sonoDuring: {
       proclamationLaunch: '', roomSoundQuality: '', liveStreaming: '',
-      onlineSoundQuality: '', onlineVideoQuality: '', photoshootDuringService: '',
+      onlineSoundQuality: '', onlineVideoQuality: '', verseProjection: '', photoshootDuringService: '',
       technicalProblems: '',
     },
-    sonoAfter: {
-      servantsPhotos: '', photoMasking: '', audioReplayPublication: '',
-      audioReplayTime: '', videoReplayPublication: '', fileArchiving: '',
-    },
+    sonoAfter: { photoMasking: '', audioReplayPublication: '', audioReplayTime: '', fileArchiving: '' },
+    sonoProblems: {},
+    sonoAfterPending: false,
     generalObservations: '',
 
     className: '', actualStudents: '0', presentStudents: '0', moderator: '',
@@ -145,8 +149,17 @@ export function valuesFromExistingData(reportType: CulteReportType, data: CulteR
       return {
         ...blank,
         sonoBefore: { ...blank.sonoBefore, ...(d.beforeService || {}) },
-        sonoDuring: { ...blank.sonoDuring, ...(d.duringService || {}), technicalProblems: d.duringService?.technicalProblems || '' },
-        sonoAfter: { ...blank.sonoAfter, ...(d.afterService || {}), audioReplayTime: d.afterService?.audioReplayTime || '' },
+        sonoDuring: {
+          ...blank.sonoDuring,
+          ...Object.fromEntries(Object.entries(d.duringService || {}).map(([k, val]) => [k, val ?? ''])),
+          technicalProblems: d.duringService?.technicalProblems || '',
+        },
+        sonoAfter: {
+          photoMasking: d.afterService?.photoMasking || '', audioReplayPublication: d.afterService?.audioReplayPublication || '',
+          audioReplayTime: d.afterService?.audioReplayTime || '', fileArchiving: d.afterService?.fileArchiving || '',
+        },
+        sonoProblems: { ...(d.problemNotes || {}) },
+        sonoAfterPending: !!d.afterPending,
         generalObservations: d.generalObservations || '',
       };
     }
@@ -223,10 +236,21 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
       return data;
     }
     case 'sono': {
+      const noLive = v.sonoDuring.liveStreaming === 'NON';
+      const clean = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).filter(([, val]) => val !== ''));
+      const during = clean({ ...v.sonoDuring, ...(noLive ? { onlineSoundQuality: '', onlineVideoQuality: '' } : {}) });
+      const after = v.sonoAfterPending ? {} : clean(v.sonoAfter);
+      // On ne garde que les explications des points encore en problème
+      const problemKeys = new Set(sonoProblemPoints(v).map((p) => p.key));
+      const notes = Object.fromEntries(
+        Object.entries(v.sonoProblems).filter(([k, text]) => problemKeys.has(k) && text.trim()).map(([k, text]) => [k, text.trim()])
+      );
       const data: SonoReportData = {
         beforeService: v.sonoBefore as SonoReportData['beforeService'],
-        duringService: { ...v.sonoDuring, technicalProblems: v.sonoDuring.technicalProblems || undefined } as SonoReportData['duringService'],
-        afterService: { ...v.sonoAfter, audioReplayTime: v.sonoAfter.audioReplayTime || undefined } as SonoReportData['afterService'],
+        duringService: during as SonoReportData['duringService'],
+        afterService: after as SonoReportData['afterService'],
+        problemNotes: Object.keys(notes).length ? notes : undefined,
+        afterPending: v.sonoAfterPending || undefined,
         generalObservations: v.generalObservations || undefined,
       };
       return data;
@@ -285,11 +309,10 @@ export function reportGapWarning(
   onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'
 ): string | null {
   if (reportType === 'sono') {
-    const missing = sonoSections
-      .filter((s) => !onlySection || s.key === onlySection)
-      .flatMap((s) => s.points.filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim()).map(() => s.title));
+    void sonoSections;
+    const missing = sonoMissingPoints(values, null, onlySection);
     if (missing.length === 0) return null;
-    return `${missing.length} point${missing.length > 1 ? 's' : ''} sans réponse${onlySection ? '' : ` (${Array.from(new Set(missing)).join(', ')})`}. Continuer quand même ?`;
+    return `${missing.length} point${missing.length > 1 ? 's' : ''} sans réponse (${missing.join(', ')}). Continuer quand même ?`;
   }
   const fields = NUMBER_FIELDS[reportType];
   if (!fields) return null;
@@ -300,12 +323,45 @@ export function reportGapWarning(
 /** Points Sono pas encore cochés (libellés), pour une section ou pour tout le rapport. */
 export function sonoMissingPoints(
   values: CulteReportFormValues,
-  sonoSections: { key: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'; points: { key: string; label: string }[] }[],
+  _sonoSections: unknown,
   onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'
 ): string[] {
-  return sonoSections
+  return SONO_SECTIONS
     .filter((s) => !onlySection || s.key === onlySection)
-    .flatMap((s) => s.points.filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim()).map((p) => p.label));
+    .filter((s) => !(s.key === 'sonoAfter' && values.sonoAfterPending))
+    .flatMap((s) =>
+      visibleSonoPoints(s.key, values.sonoDuring)
+        .filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim())
+        .map((p) => p.label)
+    );
+}
+
+/** Points Sono en problème (réponse « rouge » : Pas OK, Problème, Mauvaise…), pour une section ou tout le rapport. */
+export function sonoProblemPoints(
+  values: CulteReportFormValues,
+  onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'
+): { key: string; label: string; answer: string; section: string }[] {
+  return SONO_SECTIONS
+    .filter((s) => !onlySection || s.key === onlySection)
+    .filter((s) => !(s.key === 'sonoAfter' && values.sonoAfterPending))
+    .flatMap((s) =>
+      visibleSonoPoints(s.key, values.sonoDuring)
+        .filter((p) => sonoChoiceTone(p.key, (values[s.key] as Record<string, string>)?.[p.key]) === 'bad')
+        .map((p) => ({ key: p.key, label: p.label, answer: sonoChoiceLabel(p.key, (values[s.key] as Record<string, string>)?.[p.key]), section: s.title }))
+    );
+}
+
+/** Points en problème sans explication (libellés). */
+export function sonoProblemsWithoutNote(values: CulteReportFormValues, onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'): string[] {
+  return sonoProblemPoints(values, onlySection).filter((p) => !values.sonoProblems[p.key]?.trim()).map((p) => p.label);
+}
+
+/** Une ligne par problème, pour le plan d'actions du débrief (« Sono — Qualité du son en ligne : Mauvaise. Coupure… »). */
+export function sonoProblemActionLines(values: CulteReportFormValues, onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'): string[] {
+  return sonoProblemPoints(values, onlySection).map((p) => {
+    const note = values.sonoProblems[p.key]?.trim();
+    return `Com & Sono — ${p.label} : ${p.answer}${note ? `. ${note}` : ''}`;
+  });
 }
 
 /** Emmeraude : ce qui manque avant d'envoyer (motif des offrandes spéciales). « Compté par » reste facultatif. */

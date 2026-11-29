@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
+import { CulteActionService } from '../../services/culteAction.service';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
@@ -15,7 +16,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sonoProblemsWithoutNote, sonoProblemActionLines, sonoMissingPoints } from '../../utils/culteReportFormHelpers';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ReportDebriefSection, useReportDebrief } from '../culteBrief/ReportDebrief';
@@ -250,6 +251,12 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       return;
     }
     // Oubli probable (tout à 0, points Sono sans réponse) : on demande avant d'envoyer
+    if (reportType === 'sono') {
+      const missing = sonoMissingPoints(values, null);
+      if (missing.length > 0) { toast.error(`Cochez chaque point avant d'envoyer. Reste${missing.length > 1 ? 'nt' : ''} : ${missing.join(', ')}.`, { duration: 6000 }); return; }
+      const unexplained = sonoProblemsWithoutNote(values);
+      if (unexplained.length > 0) { toast.error(`Dites en quelques mots ce qui s'est passé : ${unexplained.join(', ')}.`, { duration: 6000 }); return; }
+    }
     if (reportType === 'sainte_cene') {
       const err = sainteCeneError(values);
       if (err) { toast.error(err, { duration: 6000 }); return; }
@@ -290,6 +297,16 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         reportId = report.id;
         setSavedReport({ id: report.id, eventId: selectedEvent.id });
         toast.success('Rapport enregistré avec succès');
+        if (reportType === 'sono') {
+          try {
+            await CulteActionService.createNeedsFromLines(
+              { eventId: selectedEvent.id, reportId, departmentName, text: sonoProblemActionLines(values).join('\n'), source: 'rapport', priority: 'high' },
+              { id: user?.id || null, name: user?.fullName || 'Inconnu' }
+            );
+          } catch (actionError) {
+            console.error('Error creating sono problem actions:', actionError);
+          }
+        }
       }
       if (debrief.enabled) {
         try {
@@ -522,7 +539,13 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
           Pré-rempli à partir de {adnPrefillCount} âme{adnPrefillCount > 1 ? 's' : ''} déjà enregistrée{adnPrefillCount > 1 ? 's' : ''} pour ce culte — vérifiez avant de soumettre.
         </p>
       )}
-      <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} />
+      {reportType === 'sono' && (
+        <label className="flex items-start gap-2 rounded-xl bg-[#F7F5F0] px-3 py-2 text-sm text-[#1C2321]">
+          <input type="checkbox" className="mt-0.5" checked={values.sonoAfterPending} onChange={(e) => handleFieldChange('sonoAfterPending', e.target.checked)} />
+          <span>Je complèterai « Après le culte » plus tard (replay, archivage…)</span>
+        </label>
+      )}
+      <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoHideAfter={reportType === 'sono' && values.sonoAfterPending} />
 
       {debrief.enabled ? (
         <ReportDebriefSection values={debrief.values} onChange={debrief.setValues} preloaded={debrief.preloaded} />

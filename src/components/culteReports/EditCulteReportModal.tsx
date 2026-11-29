@@ -72,7 +72,13 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
           </div>
         )}
 
-        <CulteReportFields reportType={report.reportType} values={values} onChange={handleFieldChange} />
+        {report.reportType === 'sono' && (
+          <label className="flex items-start gap-2 rounded-xl bg-[#F7F5F0] px-3 py-2 text-sm text-[#1C2321]">
+            <input type="checkbox" className="mt-0.5" checked={values.sonoAfterPending} onChange={(e) => handleFieldChange('sonoAfterPending', e.target.checked)} />
+            <span>« Après le culte » sera complété plus tard</span>
+          </label>
+        )}
+        <CulteReportFields reportType={report.reportType} values={values} onChange={handleFieldChange} sonoHideAfter={report.reportType === 'sono' && values.sonoAfterPending} />
 
         <div>
           <label className={labelCls}>Notes</label>
