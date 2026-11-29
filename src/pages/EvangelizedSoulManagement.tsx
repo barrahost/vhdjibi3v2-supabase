@@ -639,6 +639,29 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
         </div>
       </div>
 
+      {/* Évangéliste ou stagiaire : sa mission en 3 temps, illustrée */}
+      {!isAdmin && !isADN && !embedded && souls.length > 0 && (
+        <div className="bg-white border border-[#E7E1D6] rounded-2xl p-3 flex items-center gap-3">
+          <img src="/illustrations/evangelisation.webp" alt="" width={900} height={678} className="w-20 h-16 object-cover rounded-xl flex-shrink-0" />
+          <p className="text-sm text-[#3F4744]">
+            <strong className="text-[#1C2321]">Votre mission :</strong> enregistrer chaque rencontre, la relancer (page « À relancer »), l'accompagner jusqu'au culte.
+          </p>
+        </div>
+      )}
+      {!isAdmin && !isADN && !embedded && souls.length === 0 && (
+        <div className="bg-white border border-[#E7E1D6] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+          <img src="/illustrations/evangelisation.webp" alt="" width={900} height={678} className="w-full max-w-[260px] sm:w-56 rounded-2xl flex-shrink-0" />
+          <div className="text-sm text-[#1C2321] space-y-2">
+            <p className="font-semibold text-base">Votre mission : accompagner chaque personne rencontrée jusqu'au culte.</p>
+            <ol className="list-decimal pl-5 space-y-1 text-[#3F4744]">
+              <li><strong>Enregistrez</strong> la personne juste après la rencontre (« Ajouter une âme »).</li>
+              <li><strong>Relancez-la</strong> : la page « À relancer » vous dit qui appeler, puis « Noter le résultat ».</li>
+              <li>Quand elle vient au culte, elle devient une âme de l'église.</li>
+            </ol>
+          </div>
+        </div>
+      )}
+
       <div className="bg-blue-50 border border-blue-200 rounded-md p-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-blue-900">
@@ -781,13 +804,27 @@ export default function EvangelizedSoulManagement({ embedded = false }: Evangeli
       )}
 
       <div className="bg-white rounded-lg border overflow-hidden">
-        <CustomTable columns={columns} data={paginated} mobileCard={renderMobileCard} />
-        {paginated.length === 0 && (
-          <div className="text-center py-10 text-gray-500">
-            {hasActiveFilters ? "Aucune âme évangélisée ne correspond à vos filtres."
-              : "Aucune âme évangélisée pour l'instant."}
-          </div>
-        )}
+        <CustomTable
+          columns={columns}
+          data={paginated}
+          mobileCard={renderMobileCard}
+          emptyMessage={
+            hasActiveFilters ? (
+              'Aucune âme évangélisée ne correspond à vos filtres.'
+            ) : (
+              <div className="space-y-2 px-4 py-2 text-sm">
+                {/* L'illustration est déjà en tête de page pour un évangéliste ou un stagiaire */}
+                {(isAdmin || isADN || embedded) && (
+                  <img src="/illustrations/evangelisation.webp" alt="" width={900} height={678} className="mx-auto w-full max-w-[300px] rounded-2xl" />
+                )}
+                <p className="font-medium text-gray-700">Aucune âme évangélisée pour l'instant.</p>
+                {canCreateEvangelized && (
+                  <p>Après chaque rencontre, touchez « Ajouter une âme » pour enregistrer la personne : vous pourrez ensuite la relancer et la suivre jusqu'à sa venue au culte.</p>
+                )}
+              </div>
+            )
+          }
+        />
       </div>
 
       {totalPages > 1 && (

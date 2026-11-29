@@ -291,6 +291,7 @@ export default function AssignedSouls() {
             'Aucune âme ne correspond à cette recherche.'
           ) : (
             <div className="space-y-2 px-4 text-sm">
+              <img src="/illustrations/berger.webp" alt="" width={900} height={678} className="mx-auto w-full max-w-[300px] rounded-2xl" />
               <p className="font-medium text-gray-700">Aucune âme ne vous est confiée pour le moment.</p>
               <p>
                 Ici apparaissent les âmes venues au culte qu'un responsable vous a confiées pour les suivre comme berger(e).

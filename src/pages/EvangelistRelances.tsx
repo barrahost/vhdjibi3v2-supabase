@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
 import { EvangelizedSoul } from '../types/evangelized.types';
 import { telHref } from '../utils/phoneValidation';
-import { Phone, Sparkles, Clock } from 'lucide-react';
+import { Phone, Clock } from 'lucide-react';
 import InteractionModal from '../components/interactions/InteractionModal';
 import toast from 'react-hot-toast';
 
@@ -119,10 +119,12 @@ export default function EvangelistRelances() {
       </div>
 
       {queue.length === 0 ? (
-        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-8 flex flex-col items-center gap-2 text-center">
-          <Sparkles className="w-6 h-6 text-brand-700" />
-          <p className="text-sm font-semibold text-brand-900">Aucune relance en attente</p>
-          <p className="text-xs text-brand-700">Votre file est à jour.</p>
+        <div className="bg-white border border-[#E7E1D6] rounded-2xl p-6 flex flex-col items-center gap-2 text-center">
+          <img src="/illustrations/relances-ok.webp" alt="" width={900} height={678} className="w-full max-w-[280px] rounded-2xl" />
+          <p className="text-base font-semibold text-[#1C2321]">Aucune relance en attente, bravo !</p>
+          <p className="text-sm text-[#5B6461]">
+            Toutes vos âmes évangélisées ont été contactées ces {RELANCE_THRESHOLD_DAYS} derniers jours. Une personne revient ici quand son dernier contact date de plus de {RELANCE_THRESHOLD_DAYS} jours.
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
