@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ChevronDown, ChevronRight, Plus, Sparkles } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { AmosAvatar } from '../assistant/AmosAvatar';
 import toast from 'react-hot-toast';
 import { DEBRIEF_QUESTIONS } from '../../data/culteGuide';
 import { addDaysISO, formatDateFr, formatDayFr, shortServiceLabel, todayISO } from '../../lib/culteTiming';
@@ -294,7 +295,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
             {access.isManager && !isClosed && (
               <div className="rounded-xl border border-[#0E4D3F]/20 bg-[#E3EEE9]/50 p-3 space-y-2" data-testid="debrief-synthesis-cta">
                 <button type="button" onClick={prepareSynthesis} disabled={synthesizing || !canSynthesize} className={secondaryBtn}>
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <AmosAvatar size={20} />
                   {synthesizing ? `${ASSISTANT_NAME} lit les fiches…` : `Préparer la synthèse avec ${ASSISTANT_NAME}`}
                 </button>
                 <p className="text-xs text-[#3F4744]">

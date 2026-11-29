@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { RotateCcw, Send, X } from 'lucide-react';
+import { AmosAvatar } from './AmosAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigationItems, type NavItem } from '../../hooks/useNavigationItems';
 import { getPageTitle } from '../../utils/pageTitle';
@@ -212,12 +213,10 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
       >
         {/* En-tête */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-[#E7E1D6] flex-shrink-0">
-          <span className="w-10 h-10 rounded-full bg-[#0E4D3F] text-white flex items-center justify-center flex-shrink-0">
-            <Sparkles className="w-5 h-5" />
-          </span>
+          <AmosAvatar size={40} className="ring-1 ring-[#E7E1D6]" />
           <div className="flex-1 min-w-0">
             <p className="font-display text-lg font-semibold text-[#1C2321] leading-tight">{ASSISTANT_NAME}</p>
-            <p className="text-xs text-[#5B6461]">L'assistant de l'appli Bergerie</p>
+            <p className="text-xs text-[#5B6461]">Assistant IA de l'appli Bergerie</p>
           </div>
           {messages.length > 0 && (
             <button
@@ -244,14 +243,14 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
             <div className="space-y-4">
               <img
                 src="/illustrations/amos.webp"
-                alt={`${ASSISTANT_NAME}, un berger souriant, une tablette à la main, entouré de brebis`}
+                alt={`Le symbole d'${ASSISTANT_NAME} : une lampe allumée`}
                 width={900}
                 height={678}
-                className="mx-auto w-full max-w-[200px] mix-blend-multiply"
+                className="mx-auto w-full max-w-[180px] rounded-2xl"
               />
               <div className="rounded-2xl bg-white border border-[#E7E1D6] p-4 text-sm text-[#1C2321] space-y-2">
                 <p>
-                  Bonjour{firstName ? ` ${firstName}` : ''} ! Je suis <strong>{ASSISTANT_NAME}</strong>. Je vous explique comment faire dans l'appli,
+                  Bonjour{firstName ? ` ${firstName}` : ''} ! Je suis <strong>{ASSISTANT_NAME}</strong>, l'assistant IA de l'appli (un programme, pas une personne). Je vous explique comment faire dans l'appli,
                   et je réponds aux questions sur les données que vous pouvez voir : vos âmes, votre département, les cultes, les chiffres…
                 </p>
                 <p className="text-[#5B6461]">Posez votre question avec vos mots, ou choisissez-en une ci-dessous.</p>
@@ -277,8 +276,9 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
                 <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[#0E4D3F] text-white px-4 py-2.5 text-sm whitespace-pre-line">{m.content}</div>
               </div>
             ) : (
-              <div key={i} className="flex justify-start">
-                <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-white border border-[#E7E1D6] px-4 py-3 text-sm text-[#1C2321]" data-testid="assistant-reply">
+              <div key={i} className="flex justify-start items-end gap-2">
+                <AmosAvatar size={28} className="mb-1" />
+                <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white border border-[#E7E1D6] px-4 py-3 text-sm text-[#1C2321]" data-testid="assistant-reply">
                   <RichText text={m.content} onLink={onClose} />
                 </div>
               </div>
@@ -286,7 +286,8 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
           )}
 
           {sending && (
-            <div className="flex justify-start">
+            <div className="flex justify-start items-end gap-2">
+              <AmosAvatar size={28} className="mb-1" />
               <div className="rounded-2xl rounded-bl-md bg-white border border-[#E7E1D6] px-4 py-3 text-sm text-[#5B6461]">
                 {ASSISTANT_NAME} écrit<span className="animate-pulse">…</span>
               </div>

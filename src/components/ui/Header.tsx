@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getPageTitle } from '../../utils/pageTitle';
 import { useUserProfile } from '../../contexts/UserProfileContext';
-import { User as UserIcon, LogOut, ChevronDown, Sparkles } from 'lucide-react';
+import { User as UserIcon, LogOut, ChevronDown } from 'lucide-react';
+import { AmosAvatar } from '../assistant/AmosAvatar';
 import { AssistantPanel } from '../assistant/AssistantPanel';
 import { ASSISTANT_NAME } from '../../lib/assistant';
 import { NotificationBell } from '../notifications/NotificationBell';
@@ -132,7 +133,7 @@ export function Header() {
             aria-label={`Ouvrir l'assistant ${ASSISTANT_NAME}`}
             className="inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3 rounded-full bg-[#E3EEE9] text-[#0E4D3F] text-sm font-semibold"
           >
-            <Sparkles className="w-4 h-4" /> {ASSISTANT_NAME}
+            <AmosAvatar size={22} /> {ASSISTANT_NAME}
           </button>
           {showNotificationBell && <NotificationBell />}
           <button
@@ -162,7 +163,7 @@ export function Header() {
             onClick={() => setAssistantOpen(true)}
             className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#E3EEE9] text-[#0E4D3F] text-sm font-semibold hover:bg-[#d5e6de]"
           >
-            <Sparkles className="w-4 h-4" /> Demander à {ASSISTANT_NAME}
+            <AmosAvatar size={24} /> Demander à {ASSISTANT_NAME}
           </button>
           {showNotificationBell && <NotificationBell />}
 

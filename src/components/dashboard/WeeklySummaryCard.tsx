@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Lightbulb, RefreshCw, Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Lightbulb, RefreshCw } from 'lucide-react';
+import { AmosAvatar } from '../assistant/AmosAvatar';
 import { useAuth } from '../../contexts/AuthContext';
 import { ASSISTANT_NAME } from '../../lib/assistant';
 import { WeeklySummaryService, WEEKLY_SUMMARY_MAX_AGE_DAYS, type WeeklySummary } from '../../services/weeklySummary.service';
@@ -65,7 +66,7 @@ export function WeeklySummaryCard() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-semibold text-[#1C2321] flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#0E4D3F]" aria-hidden="true" /> Résumé de la semaine
+            <AmosAvatar size={22} /> Résumé de la semaine
           </h2>
           {summary && (
             <p className="text-xs text-[#5B6461] mt-0.5">
