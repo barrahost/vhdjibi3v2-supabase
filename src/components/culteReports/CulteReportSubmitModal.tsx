@@ -24,7 +24,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, sortReportEvents } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, financeMissing, financeUnusualWarning, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
   isOpen: boolean;
@@ -69,6 +69,8 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const [done, setDone] = useState<{ actions: number; culte: string } | null>(null);
 
   const [events, setEvents] = useState<CulteEvent[]>([]);
+  // Rapports déjà envoyés de ce type (le plus récent d'abord) : sert à repérer un montant inhabituel
+  const [pastReports, setPastReports] = useState<{ data: unknown }[]>([]);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [loadingEvents, setLoadingEvents] = useState(true);
   const selectedEvent = events.find((ev) => ev.id === selectedEventId) || null;
@@ -137,6 +139,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         CulteReportService.getHistory({ reportType }),
         CulteEventService.getDismissedEventIds(reportType),
       ]);
+      setPastReports(departmentId ? ownReports.filter((r) => r.departmentId === departmentId) : ownReports);
       const alreadyUsed = new Set(ownReports.map((r) => r.eventId).filter((id): id is string => !!id));
       setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id)));
     } catch (error) {
@@ -345,8 +348,17 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           return;
         }
       }
+      // Emmeraude : qui a compté, motif des offrandes spéciales
+      if (reportType === 'finance') {
+        const missing = financeMissing(values);
+        if (missing) { toast.error(missing, { duration: 6000 }); return; }
+      }
       const gap = reportGapWarning(reportType, values, SONO_SECTIONS, section);
       if (gap && !(await confirm(gap, { title: 'Avant de continuer', confirmLabel: 'Continuer quand même', variant: 'warning' }))) return;
+      if (reportType === 'finance' && !gap) {
+        const unusual = financeUnusualWarning(values, pastReports);
+        if (unusual && !(await confirm(unusual, { title: 'Montant inhabituel', confirmLabel: 'Le montant est correct', variant: 'warning' }))) return;
+      }
     }
     setStepIndex((i) => Math.min(i + 1, steps.length - 1));
   };

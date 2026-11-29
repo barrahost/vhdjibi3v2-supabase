@@ -80,6 +80,10 @@ export interface FinanceReportData {
   regularOfferings: number;
   specialOfferings: number;
   totalFinances: number;
+  /** Motif des offrandes spéciales (construction, action de grâce…) */
+  specialOfferingReason?: string;
+  /** Personnes qui ont compté l'argent */
+  countedBy?: string;
 }
 
 export interface SainteCeneReportData {

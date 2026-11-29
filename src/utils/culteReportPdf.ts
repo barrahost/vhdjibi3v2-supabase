@@ -238,9 +238,11 @@ function buildFinance(b: PdfBuilder, report: CulteReport) {
   b.section('Détail des finances');
   b.tableRow('Libellé', 'Montant (FCFA)', true);
   b.tableRow('Dîmes', `${formatNumber(d.tithes || 0)} FCFA`);
-  b.tableRow('Offrandes ordinaires', `${formatNumber(d.regularOfferings || 0)} FCFA`);
+  b.tableRow('Offrandes régulières', `${formatNumber(d.regularOfferings || 0)} FCFA`);
   b.tableRow('Offrandes spéciales', `${formatNumber(d.specialOfferings || 0)} FCFA`);
   b.totalBox('Total des entrées', `${formatNumber(d.totalFinances || 0)} FCFA`);
+  if (d.specialOfferingReason) b.row('Motif des offrandes spéciales', d.specialOfferingReason);
+  if (d.countedBy) b.row('Compté par', d.countedBy);
 
   if (report.notes) b.notes(report.notes);
 }

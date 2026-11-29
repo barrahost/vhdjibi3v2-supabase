@@ -129,9 +129,15 @@ function renderBody(report: CulteReport) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Field label="Dîmes" value={`${(d.tithes || 0).toLocaleString('fr-FR')} FCFA`} />
-            <Field label="Offrandes ordinaires" value={`${(d.regularOfferings || 0).toLocaleString('fr-FR')} FCFA`} />
+            <Field label="Offrandes régulières" value={`${(d.regularOfferings || 0).toLocaleString('fr-FR')} FCFA`} />
             <Field label="Offrandes spéciales" value={`${(d.specialOfferings || 0).toLocaleString('fr-FR')} FCFA`} />
           </div>
+          {(d.specialOfferingReason || d.countedBy) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              {d.specialOfferingReason && <Field label="Motif des offrandes spéciales" value={d.specialOfferingReason} />}
+              {d.countedBy && <Field label="Compté par" value={d.countedBy} />}
+            </div>
+          )}
           <div className="mt-4 p-4 bg-[#0E4D3F]/8 rounded-lg">
             <p className="text-[#0A3A30] font-semibold">Total des entrées : {(d.totalFinances || 0).toLocaleString('fr-FR')} FCFA</p>
           </div>

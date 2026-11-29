@@ -15,7 +15,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning } from '../../utils/culteReportFormHelpers';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ReportDebriefSection, useReportDebrief } from '../culteBrief/ReportDebrief';
@@ -84,6 +84,9 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
   const [isEditCustomMeetingType, setIsEditCustomMeetingType] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
+  // Rapports déjà envoyés de ce type : sert à repérer un montant inhabituel (Emmeraude)
+  const [pastReports, setPastReports] = useState<{ data: unknown; departmentId: string | null }[]>([]);
+
   const loadEvents = async () => {
     setLoadingEvents(true);
     try {
@@ -96,6 +99,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         CulteReportService.getHistory({ reportType }),
         CulteEventService.getDismissedEventIds(reportType),
       ]);
+      setPastReports(ownReports);
       const alreadyUsed = new Set(ownReports.map((r) => r.eventId).filter((id): id is string => !!id));
       setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id)));
     } catch (error) {
@@ -245,8 +249,16 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       return;
     }
     // Oubli probable (tout à 0, points Sono sans réponse) : on demande avant d'envoyer
+    if (reportType === 'finance') {
+      const missing = financeMissing(values);
+      if (missing) { toast.error(missing, { duration: 6000 }); return; }
+    }
     const gap = !savedReport ? reportGapWarning(reportType, values, SONO_SECTIONS) : null;
     if (gap && !(await confirm(gap, { title: 'Vérifier avant d’envoyer', confirmLabel: 'Envoyer quand même', variant: 'warning' }))) return;
+    if (reportType === 'finance' && !savedReport && !gap) {
+      const unusual = financeUnusualWarning(values, departmentId ? pastReports.filter((r) => r.departmentId === departmentId) : pastReports);
+      if (unusual && !(await confirm(unusual, { title: 'Montant inhabituel', confirmLabel: 'Le montant est correct', variant: 'warning' }))) return;
+    }
 
     setIsSubmitting(true);
     try {

@@ -23,6 +23,7 @@ export interface CulteReportFormValues {
   wantsToJoinMen: string; wantsToJoinWomen: string; wantsLifeMen: string; wantsLifeWomen: string;
 
   tithes: string; regularOfferings: string; specialOfferings: string;
+  specialOfferingReason: string; countedBy: string;
 
   painsPreparees: string; vinsPreparees: string; painsDistribuees: string; vinsDistribuees: string;
 
@@ -41,6 +42,18 @@ function n(v: string): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
+/** Montant FCFA saisi avec ou sans espaces/points (« 1 250 000 », « 1.250.000 ») → 1250000. */
+export function moneyValue(v: string | undefined | null): number {
+  const digits = String(v ?? '').replace(/\D/g, '');
+  return digits ? parseInt(digits, 10) : 0;
+}
+
+/** Affichage d'un montant pendant la saisie : chiffres groupés par 3 (« 1 250 000 »). */
+export function formatMoneyInput(v: string): string {
+  const digits = v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  return digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '';
+}
+
 export function blankFormValues(): CulteReportFormValues {
   return {
     messageTheme: '', messageSource: '', speakerName: '', actualStart: '', actualEnd: '',
@@ -53,6 +66,7 @@ export function blankFormValues(): CulteReportFormValues {
     wantsToJoinMen: '0', wantsToJoinWomen: '0', wantsLifeMen: '0', wantsLifeWomen: '0',
 
     tithes: '0', regularOfferings: '0', specialOfferings: '0',
+    specialOfferingReason: '', countedBy: '',
 
     painsPreparees: '0', vinsPreparees: '0', painsDistribuees: '0', vinsDistribuees: '0',
 
@@ -108,7 +122,12 @@ export function valuesFromExistingData(reportType: CulteReportType, data: CulteR
     }
     case 'finance': {
       const d = data as FinanceReportData;
-      return { ...blank, tithes: String(d.tithes ?? 0), regularOfferings: String(d.regularOfferings ?? 0), specialOfferings: String(d.specialOfferings ?? 0) };
+      return {
+        ...blank,
+        tithes: formatMoneyInput(String(d.tithes ?? 0)) || '0', regularOfferings: formatMoneyInput(String(d.regularOfferings ?? 0)) || '0',
+        specialOfferings: formatMoneyInput(String(d.specialOfferings ?? 0)) || '0',
+        specialOfferingReason: d.specialOfferingReason ?? '', countedBy: d.countedBy ?? '',
+      };
     }
     case 'sainte_cene': {
       const d = data as SainteCeneReportData;
@@ -183,8 +202,10 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
     }
     case 'finance': {
       const data: FinanceReportData = {
-        tithes: n(v.tithes), regularOfferings: n(v.regularOfferings), specialOfferings: n(v.specialOfferings),
-        totalFinances: n(v.tithes) + n(v.regularOfferings) + n(v.specialOfferings),
+        tithes: moneyValue(v.tithes), regularOfferings: moneyValue(v.regularOfferings), specialOfferings: moneyValue(v.specialOfferings),
+        totalFinances: moneyValue(v.tithes) + moneyValue(v.regularOfferings) + moneyValue(v.specialOfferings),
+        specialOfferingReason: moneyValue(v.specialOfferings) > 0 ? v.specialOfferingReason.trim() || undefined : undefined,
+        countedBy: v.countedBy.trim() || undefined,
       };
       return data;
     }
@@ -268,7 +289,7 @@ export function reportGapWarning(
   }
   const fields = NUMBER_FIELDS[reportType];
   if (!fields) return null;
-  const allZero = fields.every((f) => !(Number(values[f]) > 0));
+  const allZero = fields.every((f) => !(moneyValue(values[f] as string) > 0));
   return allZero ? 'Tous les chiffres sont à 0. Est-ce bien le cas pour ce culte ? Sinon, revenez les saisir.' : null;
 }
 
@@ -281,4 +302,36 @@ export function sonoMissingPoints(
   return sonoSections
     .filter((s) => !onlySection || s.key === onlySection)
     .flatMap((s) => s.points.filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim()).map((p) => p.label));
+}
+
+/** Emmeraude : ce qui manque avant d'envoyer (qui a compté, motif des offrandes spéciales). */
+export function financeMissing(values: CulteReportFormValues): string | null {
+  if (!values.countedBy.trim()) return 'Indiquez qui a compté l\'argent (« Compté par »).';
+  if (moneyValue(values.specialOfferings) > 0 && !values.specialOfferingReason.trim()) return 'Indiquez le motif des offrandes spéciales.';
+  return null;
+}
+
+/**
+ * Emmeraude : montant très éloigné de la moyenne des derniers rapports (zéro en trop ou oublié ?).
+ * Compare chaque ligne à la moyenne des 8 derniers rapports où elle était renseignée.
+ */
+export function financeUnusualWarning(values: CulteReportFormValues, past: { data: unknown }[]): string | null {
+  const recent = past.slice(0, 8).map((r) => (r.data ?? {}) as Partial<FinanceReportData>);
+  const lines: { key: 'tithes' | 'regularOfferings' | 'specialOfferings'; label: string }[] = [
+    { key: 'tithes', label: 'Dîmes' },
+    { key: 'regularOfferings', label: 'Offrandes régulières' },
+    { key: 'specialOfferings', label: 'Offrandes spéciales' },
+  ];
+  const fmt = (x: number) => Math.round(x).toLocaleString('fr-FR');
+  const notes: string[] = [];
+  for (const { key, label } of lines) {
+    const history = recent.map((d) => Number(d[key]) || 0).filter((x) => x > 0);
+    if (history.length < 3) continue;
+    const avg = history.reduce((a, b) => a + b, 0) / history.length;
+    const value = moneyValue(values[key]);
+    if (value >= avg * 3) notes.push(`${label} : ${fmt(value)} FCFA, plus de 3 fois la moyenne habituelle (environ ${fmt(avg)} FCFA)`);
+    else if (key !== 'specialOfferings' && value > 0 && value <= avg / 3) notes.push(`${label} : ${fmt(value)} FCFA, moins du tiers de la moyenne habituelle (environ ${fmt(avg)} FCFA)`);
+  }
+  if (notes.length === 0) return null;
+  return `${notes.join(' ; ')}. Vérifiez qu'il n'y a pas un zéro en trop ou en moins. Le montant est-il correct ?`;
 }
