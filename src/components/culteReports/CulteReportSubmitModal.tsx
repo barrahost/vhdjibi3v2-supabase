@@ -61,6 +61,8 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const [savedReport, setSavedReport] = useState<{ id: string; eventId: string } | null>(null);
   const [values, setValues] = useState<CulteReportFormValues>(blankFormValues());
   const [stepIndex, setStepIndex] = useState(0);
+  // Écran de fin : le rapport est parti (avec le nombre de besoins devenus des actions)
+  const [done, setDone] = useState<{ actions: number; culte: string } | null>(null);
 
   const [events, setEvents] = useState<CulteEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState('');
@@ -298,13 +300,21 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const goBack = () => setStepIndex((i) => Math.max(i - 1, 0));
 
   const handleClose = () => {
+    if (done) return finish();
     resetState();
     onClose();
+  };
+  // Après l'écran de fin : on referme et la page se met à jour
+  const finish = () => {
+    setDone(null);
+    resetState();
+    onSuccess?.();
   };
 
   const handleSubmit = async () => {
     if (!selectedEvent) return;
     setIsSubmitting(true);
+    let actionsCreated = 0;
     try {
       let reportId = savedReport && savedReport.eventId === selectedEvent.id ? savedReport.id : null;
       if (!reportId) {
@@ -328,7 +338,6 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         });
         reportId = report.id;
         setSavedReport({ id: report.id, eventId: selectedEvent.id });
-        toast.success('Rapport enregistré avec succès');
       }
       if (debrief.enabled) {
         try {
@@ -338,7 +347,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
             departmentId,
             actor: { id: user?.id || null, name: user?.fullName || 'Inconnu' },
           });
-          if (actions > 0) toast.success(`${actions} besoin(s) ajouté(s) au plan d'actions`);
+          actionsCreated = actions;
         } catch (debriefError) {
           // Le rapport est enregistré mais la fiche non : on garde les réponses à l'écran pour réessayer
           console.error('Error saving department debrief:', debriefError);
@@ -351,8 +360,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           return;
         }
       }
-      resetState();
-      onSuccess?.();
+      setDone({ actions: actionsCreated, culte: reportEventLabel(selectedEvent, frDate) });
     } catch (error: any) {
       console.error('Error submitting culte report:', error);
       toast.error(
@@ -368,6 +376,32 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     <>
     <ConfirmModal {...confirmModalProps} />
     <Modal isOpen={isOpen} onClose={handleClose} title={`Nouveau rapport — ${CULTE_REPORT_TYPE_LABELS[reportType]}`}>
+      {done ? (
+        <>
+          <div className="p-6 space-y-4 text-center overflow-y-auto flex-1" role="status">
+            <img src="/illustrations/rapport-envoye.webp" alt="" width={900} height={678} className="mx-auto w-full max-w-[320px] rounded-2xl" />
+            <h3 className="text-xl font-semibold text-[#1C2321]">Rapport envoyé, merci !</h3>
+            <p className="text-sm text-[#5B6461]">
+              Le rapport {CULTE_REPORT_TYPE_LABELS[reportType]} du culte « {done.culte} » est enregistré. La direction peut le consulter dès maintenant.
+            </p>
+            {done.actions > 0 && (
+              <p className="text-sm text-[#1E6B3F] bg-[#E3F3E9] rounded-xl px-3 py-2">
+                {done.actions} besoin{done.actions > 1 ? 's sont devenus des actions' : ' est devenu une action'} du plan d'actions.
+              </p>
+            )}
+          </div>
+          <div className="px-6 py-4 border-t border-gray-100 flex justify-end">
+            <button
+              type="button"
+              onClick={finish}
+              className="min-h-[44px] px-5 text-sm font-semibold text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
+            >
+              Terminer
+            </button>
+          </div>
+        </>
+      ) : (
+      <>
       {/* Progression */}
       <div className="px-6 pt-4 flex items-center gap-2">
         {steps.map((s, i) => (
@@ -649,6 +683,8 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           </button>
         )}
       </div>
+      </>
+      )}
     </Modal>
     </>
   );
