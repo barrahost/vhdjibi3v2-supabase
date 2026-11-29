@@ -161,8 +161,8 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
           blooms: n(v.newMemberBlooms), children: n(v.newMemberChildren),
         },
         totalParticipants: n(v.adultMen) + n(v.adultWomen) + n(v.childBoys) + n(v.childGirls) + n(v.servedMen) + n(v.servedWomen),
-        // Bloom : culte à part, pas compté (comme pour le total des participants)
-        totalNewMembers: n(v.newMemberMen) + n(v.newMemberWomen) + n(v.newMemberChildren),
+        // Nouveaux : adultes seulement (comme l'ADN, qui fait foi) ; ni Bloom ni enfants
+        totalNewMembers: n(v.newMemberMen) + n(v.newMemberWomen),
       };
       return data;
     }

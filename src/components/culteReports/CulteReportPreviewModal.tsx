@@ -97,11 +97,11 @@ function renderBody(report: CulteReport) {
               </p>
             </Section>
           )}
-          {(d as any).newcomersSource !== 'adn' && ((d.attendance?.conversions?.men || 0) + (d.attendance?.conversions?.women || 0) + (d.totalNewMembers || 0)) > 0 && (
-            <p className="text-xs text-[#8A5A0B] bg-[#FBF1DC] rounded-lg px-3 py-2">Conversions et nouveaux : chiffres provisoires de la Gestion des cultes, en attente du rapport ADN.</p>
+          {(d as any).newcomersSource !== 'adn' && (d.totalNewMembers || 0) > 0 && (
+            <p className="text-xs text-[#8A5A0B] bg-[#FBF1DC] rounded-lg px-3 py-2">Nouveaux : chiffre provisoire de la Gestion des cultes, en attente du rapport ADN.</p>
           )}
           {(d as any).newcomersSource === 'adn' && (
-            <p className="text-xs text-[#0E4D3F] bg-[#E3EEE9]/60 rounded-lg px-3 py-2">Conversions et nouveaux : chiffres du rapport ADN de ce culte (il fait foi).</p>
+            <p className="text-xs text-[#0E4D3F] bg-[#E3EEE9]/60 rounded-lg px-3 py-2">Nouveaux : chiffres du rapport ADN de ce culte (il fait foi).</p>
           )}
           <Section title="Appel à conversion">
             <div className="grid grid-cols-2 gap-4">
