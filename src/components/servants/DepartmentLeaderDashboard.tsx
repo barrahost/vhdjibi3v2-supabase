@@ -50,6 +50,8 @@ export default function DepartmentLeaderDashboard() {
   const department = ledDepartments.find((d) => d.id === selectedDeptId) || null;
   const reportType = department ? DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(department.name)] : undefined;
   const [loading, setLoading] = useState(true);
+  // Rapports en attente (cultes terminés avec brief) : null tant que la liste n'est pas chargée
+  const [pendingReports, setPendingReports] = useState<number | null>(null);
   const [stats, setStats] = useState({
     totalServants: 0,
     activeServants: 0,
@@ -252,10 +254,32 @@ export default function DepartmentLeaderDashboard() {
       </div>
 
       {/* Le brief déclenche les rapports : cultes terminés dont le rapport est attendu */}
-      {reportType && hasPermission('MANAGE_CULTE_REPORTS') && department && <ReportTodoCard departmentIds={[department.id]} />}
+      {reportType && hasPermission('MANAGE_CULTE_REPORTS') && department && (
+        <ReportTodoCard departmentIds={[department.id]} onLoaded={(list) => setPendingReports(list.length)} />
+      )}
 
       {/* Le rapport de culte du département : l'action la plus fréquente, à portée de main */}
-      {reportType && hasPermission('MANAGE_CULTE_REPORTS') && (
+      {/* Cultes suivis par brief : la carte « Rapports à faire » appelle à l'action ; ici, un simple accès aux rapports envoyés */}
+      {reportType && hasPermission('MANAGE_CULTE_REPORTS') && culteModule && culteInvolved && pendingReports !== null && (
+        <button
+          type="button"
+          onClick={() => navigate(`/rapports/${reportType}`)}
+          className="w-full flex items-center gap-3 rounded-[20px] border border-[#E7E1D6] bg-white px-4 py-3 text-left hover:bg-[#F7F5F0]"
+          data-testid="my-reports-link"
+        >
+          <span className="w-10 h-10 rounded-xl bg-[#E3EEE9] flex items-center justify-center flex-shrink-0">
+            <FileText className="h-5 w-5 text-[#0E4D3F]" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-semibold text-[#1C2321]">Mes rapports — {CULTE_REPORT_TYPE_LABELS[reportType]}</span>
+            <span className="block text-xs text-[#5B6461]">
+              {pendingReports ? 'Voir les rapports envoyés' : 'Aucun rapport en attente · voir les rapports envoyés'}
+            </span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-[#0E4D3F] flex-shrink-0" />
+        </button>
+      )}
+      {reportType && hasPermission('MANAGE_CULTE_REPORTS') && (!culteModule || !culteInvolved) && (
         <button
           type="button"
           onClick={() => navigate(`/rapports/${reportType}?nouveau=1`)}
