@@ -252,6 +252,9 @@ export default function CulteHub() {
               {upcoming.map((e) => <EventRow key={e.id} event={e} summary={summaries[e.id]} past={false} />)}
             </section>
           )}
+          {new Date().getDay() === 0 && (
+            <p className="text-xs text-[#5B6461]">Les cultes de la semaine prochaine apparaîtront à partir de lundi.</p>
+          )}
           {past.length > 0 && (
             <section className="space-y-2.5">
               <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6461]">Récents</h2>
