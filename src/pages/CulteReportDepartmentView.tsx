@@ -780,6 +780,8 @@ export default function CulteReportDepartmentView() {
   const [searchParams, setSearchParams] = useSearchParams();
   // « Faire mon rapport » depuis le tableau de bord : le formulaire s'ouvre directement
   const [showForm, setShowForm] = useState(() => searchParams.get('nouveau') === '1');
+  // Ouvert depuis « Rapports à faire » : le culte à rapporter
+  const [initialEventId] = useState<string | null>(() => searchParams.get('culte'));
   useEffect(() => {
     if (searchParams.get('nouveau') === '1') setSearchParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1096,6 +1098,7 @@ export default function CulteReportDepartmentView() {
         reportType={type}
         departmentId={departmentId}
         departmentName={departmentName}
+        initialEventId={initialEventId}
         onClose={() => setShowForm(false)}
         onSuccess={() => { setShowForm(false); loadChartReports(); loadAllReports(); }}
       />

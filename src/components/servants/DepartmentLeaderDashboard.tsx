@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import SonoAfterPending from '../culteReports/SonoAfterPending';
+import ReportTodoCard from '../culteReports/ReportTodoCard';
 import { useNavigate } from 'react-router-dom';
 
 import { Servant } from '../../types/servant.types';
@@ -249,6 +250,9 @@ export default function DepartmentLeaderDashboard() {
           Bonjour{firstName ? ` ${firstName}` : ''},<br />voici votre semaine.
         </h1>
       </div>
+
+      {/* Le brief déclenche les rapports : cultes terminés dont le rapport est attendu */}
+      {reportType && hasPermission('MANAGE_CULTE_REPORTS') && department && <ReportTodoCard departmentIds={[department.id]} />}
 
       {/* Le rapport de culte du département : l'action la plus fréquente, à portée de main */}
       {reportType && hasPermission('MANAGE_CULTE_REPORTS') && (

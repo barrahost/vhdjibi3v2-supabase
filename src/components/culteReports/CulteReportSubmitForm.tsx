@@ -112,7 +112,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
           .filter((id): id is string => !!id)
           .filter((id) => reportType !== 'academie' || academieSettings.openClasses.every((c) => academieReportedClasses(ownReports, id).has(c)))
       );
-      setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id)));
+      const noCommunion = reportType === 'sainte_cene' ? await CulteReportService.noCommunionEventIds(recentEvents.map((ev) => ev.id)) : new Set<string>();
+      setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id) && !noCommunion.has(ev.id)));
     } catch (error) {
       console.error('Error loading culte events:', error);
       toast.error('Erreur lors du chargement des cultes');

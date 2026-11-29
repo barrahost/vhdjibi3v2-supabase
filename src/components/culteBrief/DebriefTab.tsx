@@ -8,7 +8,9 @@ import { addDaysISO, formatDateFr, formatDayFr, shortServiceLabel, todayISO } fr
 import { synthesizeDebrief, type DebriefSynthesis, type SuggestedAction } from '../../services/assistant.service';
 import { ASSISTANT_NAME } from '../../lib/assistant';
 import { DebriefSynthesisModal } from './DebriefSynthesisModal';
-import { CulteMeetingService } from '../../services/culteBrief.service';
+import { CulteMeetingService, CulteRunSheetService } from '../../services/culteBrief.service';
+import { plannedFromBrief } from '../../lib/timingSheet';
+import type { BriefContent } from '../../types/culteBrief.types';
 import { CulteActionService } from '../../services/culteAction.service';
 import { CulteChecklistService } from '../../services/culteChecklist.service';
 import { blankDebriefSheet, CulteDebriefService, isDebriefSheetEmpty, type DebriefSheetValues } from '../../services/culteDebrief.service';
@@ -37,6 +39,8 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
   const [meeting, setMeeting] = useState<CulteMeeting<DebriefContent> | null>(null);
   const [general, setGeneral] = useState<DebriefContent>({});
   const [generalDirty, setGeneralDirty] = useState(false);
+  // « Qu'est-ce qui était prévu ? » pré-rempli depuis le brief (à vérifier)
+  const [plannedPrefilled, setPlannedFromBrief] = useState(false);
   // Champs du débrief général modifiés ici : seuls ceux-là sont enregistrés, par-dessus la dernière version du serveur
   const dirtyGeneralFields = useRef<Set<keyof DebriefContent>>(new Set());
   const generalDirtyRef = useRef(false);
@@ -72,17 +76,29 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const [debriefMeeting, sheetList, checklist, actionList, depts] = await Promise.all([
+      const [debriefMeeting, sheetList, checklist, actionList, depts, briefMeeting, runSheet] = await Promise.all([
         CulteMeetingService.get<DebriefContent>(event.id, 'debrief'),
         CulteDebriefService.list(event.id),
         CulteChecklistService.list(event.id),
         CulteActionService.list({ eventId: event.id, scope: 'all' }),
         CulteDirectory.departments(),
+        CulteMeetingService.get<BriefContent>(event.id, 'brief').catch(() => null),
+        CulteRunSheetService.list(event.id).catch(() => []),
       ]);
       setInvolvementConfigured(await CulteDirectory.isInvolvementConfigured());
       setMeeting(debriefMeeting);
       // Une saisie en cours dans le débrief général n'est jamais remplacée par une actualisation
-      if (!generalDirtyRef.current) setGeneral(debriefMeeting?.content ?? {});
+      if (!generalDirtyRef.current) {
+        const content = { ...(debriefMeeting?.content ?? {}) };
+        // « Qu'est-ce qui était prévu ? » : repris du brief tant que personne ne l'a rempli (enregistré avec le reste)
+        const planned = !content.planned?.trim() ? plannedFromBrief(briefMeeting?.content, runSheet, event) : '';
+        if (planned) {
+          content.planned = planned;
+          dirtyGeneralFields.current.add('planned');
+        }
+        setPlannedFromBrief(!!planned);
+        setGeneral(content);
+      }
       setSheets(sheetList);
       setForms((prev) => {
         const next: Record<string, DebriefSheetValues> = {};
@@ -318,14 +334,19 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                   <p className={labelCls}>{q.label}</p>
                 )}
                 {access.isManager ? (
+                  <>
                   <textarea
                     id={`general-${q.key}`}
-                    rows={2}
+                    rows={q.key === 'planned' && plannedPrefilled ? 5 : 2}
                     value={general[q.key] ?? ''}
                     onChange={(e) => editGeneral(q.key, e.target.value)}
                     placeholder={q.placeholder}
                     className={inputCls}
                   />
+                  {q.key === 'planned' && plannedPrefilled && (
+                    <p className="mt-1 text-xs text-[#1E6B3F]" data-testid="planned-from-brief">Repris du brief : vérifiez et complétez si besoin.</p>
+                  )}
+                  </>
                 ) : (
                   <p className="text-sm text-gray-800 whitespace-pre-line">{general[q.key] || '—'}</p>
                 )}

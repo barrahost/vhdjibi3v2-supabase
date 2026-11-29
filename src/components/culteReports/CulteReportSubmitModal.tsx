@@ -9,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
-import { CulteMeetingService } from '../../services/culteBrief.service';
+import { CulteCockpitService, CulteMeetingService } from '../../services/culteBrief.service';
 import { CulteActionService } from '../../services/culteAction.service';
 import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
 import type { AcademieReportData } from '../../types/culteReport.types';
@@ -36,6 +36,8 @@ interface CulteReportSubmitModalProps {
   departmentName: string;
   onClose: () => void;
   onSuccess?: () => void;
+  /** Culte à présélectionner (ouvert depuis « Rapports à faire ») */
+  initialEventId?: string | null;
 }
 
 function todayISO() {
@@ -55,8 +57,19 @@ interface Step {
 
 // Date de culte au format JJ/MM/AAAA pour l'affichage
 const frDate = (iso: string) => (iso || '').split('-').reverse().join('/');
+const minutesOf = (t: string) => { const [h, m] = t.slice(0, 5).split(':').map(Number); return h * 60 + m; };
+const hhmm = (t: string) => t.slice(0, 5).replace(':', 'h');
+/** « Début : 15 min de retard » / « Fin : 10 min d'avance » (rien si à l'heure ou non saisi). */
+function gapText(planned: string | null, actual: string, label: string): string {
+  if (!planned || !actual) return '';
+  const d = minutesOf(actual) - minutesOf(planned);
+  if (d === 0) return '';
+  const abs = Math.abs(d);
+  const amount = abs >= 60 ? `${Math.floor(abs / 60)} h ${String(abs % 60).padStart(2, '0')}` : `${abs} min`;
+  return `${label} : ${amount} ${d > 0 ? 'de retard' : "d'avance"}`;
+}
 
-export default function CulteReportSubmitModal({ isOpen, reportType, departmentId, departmentName, onClose, onSuccess }: CulteReportSubmitModalProps) {
+export default function CulteReportSubmitModal({ isOpen, reportType, departmentId, departmentName, onClose, onSuccess, initialEventId }: CulteReportSubmitModalProps) {
   const { user } = useAuth();
   const { confirm, confirmModalProps } = useConfirmModal();
   const [meetingTypes, setMeetingTypes] = useState<CulteReportMeetingType[]>([]);
@@ -154,7 +167,9 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           .filter((id): id is string => !!id)
           .filter((id) => reportType !== 'academie' || academieSettings.openClasses.every((c) => academieReportedClasses(ownReports, id).has(c)))
       );
-      setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id)));
+      // Sainte Cène : les cultes dont le brief indique « Pas de Sainte Cène » ne sont pas proposés
+      const noCommunion = reportType === 'sainte_cene' ? await CulteReportService.noCommunionEventIds(recentEvents.map((ev) => ev.id)) : new Set<string>();
+      setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id) && !noCommunion.has(ev.id)));
     } catch (error) {
       console.error('Error loading culte events:', error);
       toast.error('Erreur lors du chargement des cultes');
@@ -215,6 +230,18 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reportType, selectedEvent?.id]);
+
+  // Rapport du culte : horaires prévus (programme du culte) pour comparer avec les horaires réels
+  const [plannedTimes, setPlannedTimes] = useState<{ start: string; end: string | null } | null>(null);
+  useEffect(() => {
+    setPlannedTimes(null);
+    if (reportType !== 'worship' || !selectedEventId) return;
+    let cancelled = false;
+    CulteCockpitService.getEventInfo(selectedEventId)
+      .then((info) => !cancelled && info?.startTime && setPlannedTimes({ start: info.startTime, end: info.endTime }))
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [reportType, selectedEventId]);
 
   // Rapport du culte : thème et orateur repris du brief de ce culte (à vérifier), sans écraser une saisie
   const [fromBrief, setFromBrief] = useState(false);
@@ -288,9 +315,16 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
       ),
     [events, meetingTypes, reportType, academie]
   );
+  // Ouvert depuis « Rapports à faire » : le culte du brief est déjà choisi
+  useEffect(() => {
+    if (!initialEventId || selectedEventId || loadingEvents) return;
+    if (eligibleEvents.some((ev) => ev.id === initialEventId)) setSelectedEventId(initialEventId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialEventId, eligibleEvents, loadingEvents]);
+
   // Un seul culte aujourd'hui : il est choisi d'office (on peut toujours en choisir un autre)
   useEffect(() => {
-    if (selectedEventId || loadingEvents) return;
+    if (selectedEventId || loadingEvents || (initialEventId && eligibleEvents.some((ev) => ev.id === initialEventId))) return;
     const today = todayISO();
     const todays = eligibleEvents.filter((ev) => ev.serviceDate.slice(0, 10) === today);
     if (todays.length === 1) setSelectedEventId(todays[0].id);
@@ -792,6 +826,20 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                   <p className="self-end pb-3 text-sm text-[#5B6461]">
                     Durée : {(() => { const [h1, m1] = values.actualStart.split(':').map(Number); const [h2, m2] = values.actualEnd.split(':').map(Number); const d = h2 * 60 + m2 - (h1 * 60 + m1); return `${Math.floor(d / 60)} h ${String(d % 60).padStart(2, '0')}`; })()}
                   </p>
+                )}
+                {plannedTimes && (
+                  <div className="sm:col-span-3 rounded-xl bg-[#F7F5F0] px-3 py-2 text-sm text-[#1C2321]" data-testid="planned-vs-actual">
+                    <p>
+                      Prévu au brief : <strong>{hhmm(plannedTimes.start)}{plannedTimes.end ? ` – ${hhmm(plannedTimes.end)}` : ''}</strong>
+                    </p>
+                    {gapText(plannedTimes.start, values.actualStart, 'début') || gapText(plannedTimes.end, values.actualEnd, 'fin') ? (
+                      <p className="text-[#8A5A0B]">
+                        {[gapText(plannedTimes.start, values.actualStart, 'Début'), gapText(plannedTimes.end, values.actualEnd, 'Fin')].filter(Boolean).join(' · ')}
+                      </p>
+                    ) : values.actualStart ? (
+                      <p className="text-[#1E6B3F]">À l'heure prévue.</p>
+                    ) : null}
+                  </div>
                 )}
               </div>
             )}

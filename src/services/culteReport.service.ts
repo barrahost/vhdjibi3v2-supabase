@@ -164,6 +164,19 @@ export const CulteReportService = {
 
   /** Parmi ces culte_events, lesquels ont deja un rapport soumis pour ce type ? -- utilise pour
    * fermer les liens de reception d'ames ADN une fois le rapport ADN du culte soumis. */
+  /** Cultes dont le brief indique « Pas de Sainte Cène » (rapport Sainte Cène sans objet). */
+  async noCommunionEventIds(eventIds: string[]): Promise<Set<string>> {
+    if (eventIds.length === 0) return new Set();
+    const { data, error } = await supabase
+      .from('culte_meetings')
+      .select('event_id, content')
+      .eq('church_id', getChurchId())
+      .eq('kind', 'brief')
+      .in('event_id', eventIds);
+    if (error) return new Set();
+    return new Set((data ?? []).filter((r: any) => r.content?.noCommunion === true).map((r: any) => r.event_id));
+  },
+
   async getReportedEventIds(reportType: CulteReportType, eventIds: string[]): Promise<Set<string>> {
     if (eventIds.length === 0) return new Set();
     const { data, error } = await supabase

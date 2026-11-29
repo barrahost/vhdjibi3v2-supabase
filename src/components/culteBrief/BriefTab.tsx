@@ -143,6 +143,12 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
     markDirty();
   };
 
+  const setNoCommunion = (noCommunion: boolean) => {
+    setContent((prev) => ({ ...prev, noCommunion }));
+    dirtyFields.current.add('noCommunion' as any);
+    markDirty();
+  };
+
   const setMoments = (moments: TimingMoment[]) => {
     setContent((prev) => ({ ...prev, moments }));
     dirtyFields.current.add('moments');
@@ -152,7 +158,12 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
   /** Enregistre ce qui a été modifié ici : champs du cadre, conducteur, consignes. */
   const persist = async (): Promise<void> => {
     if (dirtyFields.current.size > 0) {
-      const patch = Object.fromEntries(Array.from(dirtyFields.current).map((key) => [key, content[key] ?? (key === 'moments' ? [] : '')]));
+      const patch = Object.fromEntries(
+        Array.from(dirtyFields.current).map((key) => [
+          key,
+          (key as string) === 'noCommunion' ? !!content.noCommunion : content[key] ?? (key === 'moments' ? [] : ''),
+        ])
+      );
       await CulteMeetingService.savePatch<BriefContent>(event.id, 'brief', patch, actor);
     }
     if (rowsDirty.current) {
@@ -343,7 +354,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
     content.communionLeads, content.leaderAnnouncements, content.verse, content.ficheTitle,
   ].filter((v) => hasContent(v)).length + (content.moments?.length ? 1 : 0) + openInstructionDepts.length;
   const extrasOpen = showExtras ?? extraFilled > 0;
-  const ficheProps = { content, defaults: ficheDefaults, rows, churchName: church?.name ?? 'Bergerie', onField: setField, onMoments: setMoments };
+  const ficheProps = { content, defaults: ficheDefaults, rows, churchName: church?.name ?? 'Bergerie', onField: setField, onMoments: setMoments, onNoCommunion: setNoCommunion };
 
   return (
     <div className="space-y-4 pb-24">

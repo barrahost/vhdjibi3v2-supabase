@@ -32,6 +32,8 @@ interface TimingSheetCardProps {
   dirty: boolean;
   onField: (key: FicheTextKey, value: string) => void;
   onMoments: (moments: TimingMoment[]) => void;
+  /** Case « Pas de Sainte Cène à ce culte » (affichée avec les responsables de la Sainte Cène) */
+  onNoCommunion?: (value: boolean) => void;
 }
 
 const ANNOUNCEMENT_HINT =
@@ -140,10 +142,12 @@ interface FicheFieldsProps {
   include: FicheFieldKey[];
   onField: (key: FicheTextKey, value: string) => void;
   onMoments: (moments: TimingMoment[]) => void;
+  /** Case « Pas de Sainte Cène à ce culte » (affichée avec les responsables de la Sainte Cène) */
+  onNoCommunion?: (value: boolean) => void;
 }
 
 /** Champs de la fiche de timing, à la demande. */
-export function FicheFields({ content, defaults, rows, churchName, include, onField, onMoments }: FicheFieldsProps) {
+export function FicheFields({ content, defaults, rows, churchName, include, onField, onMoments, onNoCommunion }: FicheFieldsProps) {
   const textField = (key: FicheTextKey, label: string, options: { placeholder?: string; hint?: string; rows?: number; value?: string; long?: LongText } = {}) => {
     const id = `fiche-${key}`;
     const value = options.value ?? content[key] ?? '';
@@ -171,12 +175,25 @@ export function FicheFields({ content, defaults, rows, churchName, include, onFi
       }),
     preacher: () => textField('preacher', 'Prédicateur', { placeholder: 'Pasteur Prénom NOM', long: LONG.preacher }),
     leader: () => textField('leader', 'Dirigeant du culte', { placeholder: 'Prénom NOM', long: LONG.leader }),
-    communionLeads: () =>
-      textField('communionLeads', 'Responsables de la Sainte Cène', {
-        placeholder: 'Respo. Prénom NOM – Respo. Prénom NOM',
-        hint: 'Laissez vide s’il n’y a pas de Sainte Cène.',
-        long: LONG.communion,
-      }),
+    communionLeads: () => (
+      <div key="communionLeads" className="space-y-2">
+        {onNoCommunion && (
+          <label className="flex items-start gap-2 text-sm text-gray-700">
+            <input type="checkbox" className="mt-0.5" checked={!!content.noCommunion} onChange={(e) => onNoCommunion(e.target.checked)} />
+            <span>
+              Pas de Sainte Cène à ce culte
+              <span className="block text-xs text-gray-400">Jeûne ou autre raison : le rapport Sainte Cène ne sera pas demandé pour ce culte.</span>
+            </span>
+          </label>
+        )}
+        {!content.noCommunion &&
+          textField('communionLeads', 'Responsables de la Sainte Cène', {
+            placeholder: 'Respo. Prénom NOM – Respo. Prénom NOM',
+            hint: 'Laissez vide s’il n’y a pas de Sainte Cène.',
+            long: LONG.communion,
+          })}
+      </div>
+    ),
     moments: () => (
       <div key="moments">
         <p className={labelCls}>Moments du culte</p>
@@ -271,7 +288,7 @@ export const ALL_FICHE_FIELDS: FicheFieldKey[] = [
   'ficheTitle', 'preacher', 'leader', 'communionLeads', 'moments', 'pastorAnnouncements', 'leaderAnnouncements', 'verse', 'footerNote',
 ];
 
-export function TimingSheetCard({ content, defaults, rows, event, churchName, branding, canEdit, dirty, onField, onMoments }: TimingSheetCardProps) {
+export function TimingSheetCard({ content, defaults, rows, event, churchName, branding, canEdit, dirty, onField, onMoments, onNoCommunion }: TimingSheetCardProps) {
   return (
     <Card>
       <CardHeader
@@ -281,7 +298,7 @@ export function TimingSheetCard({ content, defaults, rows, event, churchName, br
       <div className="px-4 pb-4 space-y-4">
         {canEdit && (
           <>
-            <FicheFields content={content} defaults={defaults} rows={rows} churchName={churchName} include={ALL_FICHE_FIELDS} onField={onField} onMoments={onMoments} />
+            <FicheFields content={content} defaults={defaults} rows={rows} churchName={churchName} include={ALL_FICHE_FIELDS} onField={onField} onMoments={onMoments} onNoCommunion={onNoCommunion} />
             <p className="text-xs text-gray-400">Les émojis et symboles spéciaux ne s’impriment pas.</p>
           </>
         )}
