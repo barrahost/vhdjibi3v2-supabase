@@ -16,6 +16,7 @@ import { supabase } from '../../lib/supabase';
 import { getChurchId } from '../../lib/churchId';
 import { getProfileDepartmentIds } from '../../types/businessProfile.types';
 import { useCulteModule } from '../../hooks/useCulteModule';
+import { CulteDirectory } from '../../services/culteDirectory.service';
 import { ActionPlanDashboardCard, UpcomingCultesDashboardCard } from '../culteBrief/CulteDashboardCards';
 import { BaptismDashboardCard } from '../dashboard/BaptismDashboardCard';
 import { isBaptismDepartmentName } from '../../lib/baptism';
@@ -63,6 +64,19 @@ export default function DepartmentLeaderDashboard() {
   const firstName = firstWord === firstWord.toUpperCase() ? firstWord.charAt(0) + firstWord.slice(1).toLowerCase() : firstWord;
   // Module « Cultes » : prochains cultes (brief, contrôle) et actions du département
   const { enabled: culteModule } = useCulteModule({ skip: !hasPermission('MANAGE_CULTE_REPORTS') });
+  // Département concerné par le brief et le débrief ? (réglage de la direction du culte ; par défaut oui)
+  const [culteInvolvedIds, setCulteInvolvedIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!culteModule) return;
+    let cancelled = false;
+    CulteDirectory.involvedDepartments()
+      .then((list) => !cancelled && setCulteInvolvedIds(new Set(list.map((d) => d.id))))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [culteModule]);
+  const culteInvolved = !!department && (!culteInvolvedIds || culteInvolvedIds.has(department.id));
 
   // Récupérer le département de l'utilisateur via business profiles
   useEffect(() => {
@@ -254,7 +268,7 @@ export default function DepartmentLeaderDashboard() {
       )}
 
       {/* Département sans rapport de culte à lui : sa fiche de débrief en tient lieu */}
-      {!reportType && culteModule && (
+      {!reportType && culteModule && culteInvolved && (
         <button
           type="button"
           onClick={() => navigate('/mon-debrief')}
@@ -272,7 +286,7 @@ export default function DepartmentLeaderDashboard() {
       )}
 
       {/* Le module Brief & Débrief : à côté du rapport habituel, jamais à sa place */}
-      {culteModule && hasPermission('MANAGE_CULTE_REPORTS') && (
+      {culteModule && culteInvolved && hasPermission('MANAGE_CULTE_REPORTS') && (
         <button
           type="button"
           data-testid="leader-brief-debrief"
@@ -293,7 +307,7 @@ export default function DepartmentLeaderDashboard() {
       {/* Département Baptême : où en sont les âmes (nouvelle naissance, baptême) */}
       {isBaptismDepartmentName(department.name) && hasModule('souls') && <BaptismDashboardCard />}
 
-      {culteModule && (
+      {culteModule && culteInvolved && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <UpcomingCultesDashboardCard />
           <ActionPlanDashboardCard departmentNames={[department.name]} />

@@ -9,6 +9,8 @@ import { DEPARTMENT_NAME_BY_REPORT_TYPE, normalizeDeptName } from '../types/cult
 export interface DirectoryDepartment {
   id: string;
   name: string;
+  /** Concerné par le brief, le contrôle et le débrief des cultes (réglé par la direction du culte). */
+  involved: boolean;
 }
 
 export interface DirectoryUser {
@@ -35,6 +37,8 @@ interface CacheEntry<T> {
 }
 
 let departmentsCache: CacheEntry<DirectoryDepartment[]> | null = null;
+/** La direction a-t-elle coché au moins un département « concerné » ? */
+let involvementConfigured = false;
 let usersCache: CacheEntry<DirectoryUser[]> | null = null;
 
 const fresh = <T>(entry: CacheEntry<T> | null): entry is CacheEntry<T> =>
@@ -43,17 +47,56 @@ const fresh = <T>(entry: CacheEntry<T> | null): entry is CacheEntry<T> =>
 export const CulteDirectory = {
   async departments(): Promise<DirectoryDepartment[]> {
     if (fresh(departmentsCache)) return departmentsCache.data;
-    const { data, error } = await supabase
+    // La colonne culte_involved vient du script 2026-11-29_departements_concernes.sql : sans elle, tous sont concernés
+    let res: { data: any[] | null; error: any } = await supabase
       .from('departments')
-      .select('id, name, status')
+      .select('id, name, status, culte_involved')
       .eq('church_id', getChurchId());
-    if (error) throw error;
-    const list: DirectoryDepartment[] = (data ?? [])
-      .filter((d: any) => !d.status || d.status === 'active')
-      .map((d: any) => ({ id: d.id, name: d.name }))
+    if (res.error) {
+      res = await supabase.from('departments').select('id, name, status').eq('church_id', getChurchId());
+    }
+    if (res.error) throw res.error;
+    const active = (res.data ?? []).filter((d: any) => !d.status || d.status === 'active');
+    // Tant qu'aucun département n'est coché, on garde l'ancien fonctionnement : tous concernés
+    const configured = active.some((d: any) => d.culte_involved === true);
+    involvementConfigured = configured;
+    const list: DirectoryDepartment[] = active
+      .map((d: any) => ({ id: d.id, name: d.name, involved: configured ? d.culte_involved === true : true }))
       .sort((a: DirectoryDepartment, b: DirectoryDepartment) => a.name.localeCompare(b.name, 'fr'));
     departmentsCache = { churchId: getChurchId(), at: Date.now(), data: list };
     return list;
+  },
+
+  /** Vrai quand la liste des départements concernés est réglée (sinon tous le sont, comme avant). */
+  async isInvolvementConfigured(): Promise<boolean> {
+    await this.departments();
+    return involvementConfigured;
+  },
+
+  /** Les départements concernés par le brief et le débrief. */
+  async involvedDepartments(): Promise<DirectoryDepartment[]> {
+    return (await this.departments()).filter((d) => d.involved);
+  },
+
+  /** Coche ou décoche « concerné par le brief et le débrief » (direction du culte). */
+  async setInvolved(departmentId: string, involved: boolean): Promise<void> {
+    const { data, error } = await supabase
+      .from('departments')
+      .update({ culte_involved: involved })
+      .eq('church_id', getChurchId())
+      .eq('id', departmentId)
+      .select('id');
+    // Une règle de sécurité peut bloquer la modification sans erreur : on vérifie qu'une ligne a bien changé
+    if (!error && (!data || data.length === 0)) {
+      throw new Error("La modification n'a pas été enregistrée (droits de la base). Exécutez le script 2026-11-29_departements_concernes.sql.");
+    }
+    if (error) {
+      if (/culte_involved/.test(error.message || '')) {
+        throw new Error('Réglage pas encore activé : exécutez le script 2026-11-29_departements_concernes.sql dans Supabase.');
+      }
+      throw error;
+    }
+    departmentsCache = null;
   },
 
   async users(): Promise<DirectoryUser[]> {
@@ -91,11 +134,17 @@ export const CulteDirectory = {
     return users.filter((u) => u.profileTypes.some((t) => CULTE_ACCESS_ROLES.includes(t)));
   },
 
-  /** Utilisateurs à prévenir pour un brief : responsables de département, assistants et pasteurs. */
+  /** Utilisateurs à prévenir pour un brief : responsables des départements concernés, assistants et pasteurs. */
   async briefAudience(): Promise<DirectoryUser[]> {
-    const users = await this.users();
-    const wanted = new Set(['department_leader', 'pasteur_assistant', 'pasteur']);
-    return users.filter((u) => u.profileTypes.some((t) => wanted.has(t)));
+    const [users, involved] = await Promise.all([this.users(), this.involvedDepartments()]);
+    const involvedIds = new Set(involved.map((d) => d.id));
+    // Pasteurs et assistants toujours ; responsables seulement s'ils dirigent un département concerné
+    return users.filter(
+      (u) =>
+        u.profileTypes.includes('pasteur') ||
+        u.profileTypes.includes('pasteur_assistant') ||
+        (u.profileTypes.includes('department_leader') && u.ledDepartmentIds.some((id) => involvedIds.has(id)))
+    );
   },
 
   /** Responsables du culte à alerter en direct : pasteurs et direction du département « Gestion des cultes ». */

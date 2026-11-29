@@ -54,6 +54,7 @@ import { ROLES, PERMISSIONS } from '../constants/roles';
 import { usePermissions } from './usePermissions';
 import { useAdminNotifications } from './useAdminNotifications';
 import { useCulteModule } from './useCulteModule';
+import { CulteDirectory } from '../services/culteDirectory.service';
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
 import { getProfileDepartmentIds } from '../types/businessProfile.types';
@@ -158,6 +159,23 @@ export function useNavigationItems(): NavItem[] {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  // Départements concernés par le brief et le débrief (réglage de la direction du culte)
+  const [culteInvolvedIds, setCulteInvolvedIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!culteModule) return;
+    let cancelled = false;
+    CulteDirectory.involvedDepartments()
+      .then((list) => !cancelled && setCulteInvolvedIds(new Set(list.map((d) => d.id))))
+      .catch(() => !cancelled && setCulteInvolvedIds(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [culteModule]);
+  /** Tant que la liste n'est pas chargée, on montre le module (ancien fonctionnement). */
+  const isCulteInvolved = (departmentId: string) => !culteInvolvedIds || culteInvolvedIds.has(departmentId);
+  const ledDepartmentIdsForCulte = getProfileDepartmentIds(((user?.businessProfiles as any[]) || []).find((p) => p?.type === 'department_leader'));
+  const ledInvolved = ledDepartmentIdsForCulte.some(isCulteInvolved);
 
   // Stagiaire : rapports de culte des départements où il sert (quand ils en ont un)
   const [internDepartments, setInternDepartments] = useState<InternDepartment[]>([]);
@@ -312,12 +330,13 @@ export function useNavigationItems(): NavItem[] {
         children.push({ id: 'culte-report', label: 'Rapport de culte', href: '/rapport-culte', icon: <FileText className="w-5 h-5" /> });
       }
       // Départements sans rapport de culte à eux : la fiche de débrief du département en tient lieu
-      if (culteModule && ledDebriefOnly) {
+      if (culteModule && ledDebriefOnly && ledInvolved) {
         children.push({ id: 'my-debrief', label: 'Mon débrief', href: '/mon-debrief', icon: <ClipboardList className="w-5 h-5" /> });
       }
     }
     // Puis le module Brief & Débrief (brief, contrôle, débrief de tous les cultes), sous un nom explicite
-    if (culteModule && hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) children.push({ ...cultesNavItem, id: 'leader-brief-debrief', label: 'Brief & Débrief' });
+    // (seulement pour les départements concernés par le brief et le débrief)
+    if (culteModule && ledInvolved && hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) children.push({ ...cultesNavItem, id: 'leader-brief-debrief', label: 'Brief & Débrief' });
     if (culteModule && hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) children.push(needsNavItem('leader-plan-actions'));
     if (hasPermission(PERMISSIONS.MANAGE_SERVANTS) || hasPermission(PERMISSIONS.MANAGE_DEPARTMENT_SERVANTS)) {
       children.push({ id: 'servants', label: 'B.O.S.S', href: '/serviteurs', icon: <UsersRound className="w-5 h-5" /> });
@@ -494,7 +513,7 @@ export function useNavigationItems(): NavItem[] {
         icon: CULTE_REPORT_NAV_ICON[reportType],
       }));
     // Module Cultes : contrôle et débrief de son département, et ses actions
-    if (culteModule && internDepartments.length > 0 && !hasRole(ROLES.DEPARTMENT_LEADER)) {
+    if (culteModule && internDepartments.some((d) => isCulteInvolved(d.id)) && !hasRole(ROLES.DEPARTMENT_LEADER)) {
       if (internDebriefOnly) children.push({ id: 'intern-my-debrief', label: 'Mon débrief', href: '/mon-debrief', icon: <ClipboardList className="w-5 h-5" /> });
       children.push({ ...cultesNavItem, id: 'intern-brief-debrief', label: 'Brief & Débrief' });
       children.push(needsNavItem('intern-plan-actions'));
