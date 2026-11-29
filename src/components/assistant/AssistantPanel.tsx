@@ -20,18 +20,18 @@ const ROLE_LABELS: Record<string, string> = {
 /** Questions proposées selon la page ouverte. */
 function suggestionsFor(path: string): string[] {
   if (path.startsWith('/cultes') || path.startsWith('/plan-actions') || path.startsWith('/mon-debrief')) {
-    return ['Comment préparer le brief du culte ?', 'Comment faire le contrôle avant le culte ?', 'Comment remplir la fiche de débrief ?', 'Comment suivre mes actions ?'];
+    return ['Quelles actions sont en retard ?', 'Qu’ont dit les départements au dernier débrief ?', 'Comment préparer le brief du culte ?', 'Comment remplir la fiche de débrief ?'];
   }
   if (path.startsWith('/rapports') || path.startsWith('/rapport-culte')) {
-    return ['Comment faire le rapport de mon département ?', 'Que mettre dans les besoins ?', 'Puis-je modifier un rapport envoyé ?'];
+    return ['Combien de personnes au dernier culte ?', 'Comment faire le rapport de mon département ?', 'Que mettre dans les besoins ?', 'Puis-je modifier un rapport envoyé ?'];
   }
   if (path.startsWith('/ames-evangelisees') || path.startsWith('/evangelisation')) {
-    return ['Comment enregistrer une âme évangélisée ?', 'Que veut dire « À relancer » ?'];
+    return ['Combien d’âmes ai-je évangélisées ce mois-ci ?', 'Comment enregistrer une âme évangélisée ?', 'Que veut dire « À relancer » ?'];
   }
   if (path.startsWith('/assigned-souls') || path.startsWith('/interactions') || path.startsWith('/ames')) {
-    return ['Comment noter une interaction avec une âme ?', 'Que veut dire « à contacter » ?', 'Comment voir la progression d’une âme ?'];
+    return ['Quelles âmes n’ai-je pas contactées depuis 2 semaines ?', 'Comment noter une interaction avec une âme ?', 'Comment voir la progression d’une âme ?'];
   }
-  return ['Par où commencer dans l’appli ?', 'Comment noter une interaction avec une âme ?', 'Comment fonctionne le brief et le débrief des cultes ?', 'Comment enregistrer une âme évangélisée ?'];
+  return ['Combien d’âmes je suis, et lesquelles n’ont pas eu de contact ce mois-ci ?', 'Quels anniversaires cette semaine ?', 'Par où commencer dans l’appli ?', 'Comment enregistrer une âme évangélisée ?'];
 }
 
 function flattenMenu(items: NavItem[]): { label: string; href: string }[] {
@@ -244,8 +244,8 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
             <div className="space-y-4">
               <div className="rounded-2xl bg-white border border-[#E7E1D6] p-4 text-sm text-[#1C2321] space-y-2">
                 <p>
-                  Bonjour{firstName ? ` ${firstName}` : ''} ! Je suis <strong>{ASSISTANT_NAME}</strong>. Je vous explique comment faire dans l'appli :
-                  où trouver une page, à quoi sert un bouton, comment remplir un rapport…
+                  Bonjour{firstName ? ` ${firstName}` : ''} ! Je suis <strong>{ASSISTANT_NAME}</strong>. Je vous explique comment faire dans l'appli,
+                  et je réponds aux questions sur les données que vous pouvez voir : vos âmes, votre département, les cultes, les chiffres…
                 </p>
                 <p className="text-[#5B6461]">Posez votre question avec vos mots, ou choisissez-en une ci-dessous.</p>
               </div>
@@ -332,7 +332,7 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
             </button>
           </div>
           <p className="mt-1.5 text-[11px] text-[#5B6461]">
-            {ASSISTANT_NAME} est une IA : il peut se tromper. Il ne voit pas les données de l'église. N'y écrivez pas d'informations confidentielles.
+            {ASSISTANT_NAME} est une IA : il peut se tromper. Il ne lit que les données auxquelles votre compte a accès ; vérifiez un chiffre important dans la page concernée.
           </p>
         </form>
       </div>

@@ -13,8 +13,10 @@
 //     -> { summary: { headline, highlights: string[], attention: string[], suggestion } } ou { error }
 //     (seulement des chiffres et des constats d'organisation, aucun nom ni numéro)
 //
-// L'assistant explique comment se servir de l'appli. Il ne lit aucune donnée des membres (âmes, rapports…) :
-// il ne reçoit que la question, la page ouverte et les entrées de menu de la personne.
+// L'assistant explique comment se servir de l'appli et répond aux questions sur les données de l'église
+// avec deux outils de lecture (lire_donnees, compter_donnees). Chaque lecture est limitée aux droits de la
+// personne (ses âmes, son département, tout pour les pasteurs et administrateurs), d'après son compte en base.
+// La date de naissance et l'âge ne sont jamais transmis ; aucun outil n'écrit dans la base.
 // Garde-fous : utilisateur actif vérifié, questions limitées par personne et par église et par jour
 // (table assistant_usage, script 2026-11-28_assistant_ia.sql).
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
@@ -28,6 +30,8 @@ const MAX_PER_USER_PER_DAY = 30;
 const MAX_PER_CHURCH_PER_DAY = 500;
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_HISTORY = 12;
+/** Lectures de données au plus par question (chaque lecture est un aller-retour avec le modèle). */
+const MAX_TOOL_ROUNDS = 6;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -39,17 +43,414 @@ const json = (body: unknown, status = 200) =>
 const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 const anthropic = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') ?? '' });
 
+// ── Données de l'église : ce qu'Amos peut lire, selon les droits de la personne ─────────────────────
+// Toutes les lectures passent par ces outils : la portée (ses âmes, son département, tout) est imposée ici,
+// côté serveur, d'après le compte enregistré en base, jamais d'après ce qu'envoie l'appli.
+// Les dates de naissance et l'âge ne sont jamais transmis au modèle (ni lus, ni filtrables).
+
+type Actor = {
+  id: string;
+  name: string;
+  keys: string[]; // id et uid : un berger peut être enregistré sous l'un ou l'autre
+  full: boolean; // administrateurs et pasteurs : toutes les données
+  allSouls: boolean; // ADN : toutes les âmes
+  deptIds: string[]; // départements dirigés, ou où sert le stagiaire
+  deptNames: string[];
+  familyIds: string[]; // familles de service dont la personne est responsable
+};
+
+const FULL_ACCESS_ROLES = ['admin', 'super_admin', 'pasteur', 'pasteur_assistant'];
+
+async function loadActor(churchId: string, userId: string): Promise<Actor | null> {
+  const { data } = await db
+    .from('users')
+    .select('id, uid, full_name, role, business_profiles, phone')
+    .eq('church_id', churchId)
+    .eq('id', userId)
+    .limit(1);
+  const row: any = data?.[0];
+  if (!row) {
+    const { data: admins } = await db.from('admins').select('id, uid, full_name').eq('id', userId).limit(1);
+    const admin: any = admins?.[0];
+    if (!admin) return null;
+    const keys = [admin.id, admin.uid].filter(Boolean);
+    return { id: admin.id, name: admin.full_name || 'Administrateur', keys, full: true, allSouls: true, deptIds: [], deptNames: [], familyIds: [] };
+  }
+  const profiles: any[] = Array.isArray(row.business_profiles) ? row.business_profiles.filter(Boolean) : [];
+  const types = new Set<string>([row.role, ...profiles.map((p) => p?.type)].filter(Boolean));
+  const keys: string[] = Array.from(new Set([row.id, row.uid].filter(Boolean)));
+  const full = [...types].some((t) => FULL_ACCESS_ROLES.includes(t));
+
+  const deptIds = new Set<string>();
+  for (const p of profiles) {
+    if (p?.type !== 'department_leader' && p?.type !== 'pasteur_assistant') continue;
+    for (const id of [...(Array.isArray(p.departmentIds) ? p.departmentIds : []), p.departmentId]) if (id) deptIds.add(String(id));
+  }
+  // Stagiaire : les départements de sa fiche B.O.S.S (retrouvée par son numéro, comme dans l'appli)
+  const digits = String(row.phone ?? '').replace(/\D/g, '').slice(-8);
+  if (types.has('intern') && digits.length === 8) {
+    const { data: servants } = await db.from('servants').select('department_ids, department_id').eq('church_id', churchId).ilike('phone', `%${digits}`);
+    for (const s of servants ?? []) {
+      for (const id of [...((s as any).department_ids ?? []), (s as any).department_id]) if (id) deptIds.add(String(id));
+    }
+  }
+  let deptNames: string[] = [];
+  if (deptIds.size > 0) {
+    const { data: depts } = await db.from('departments').select('id, name').eq('church_id', churchId).in('id', [...deptIds]);
+    deptNames = (depts ?? []).map((d: any) => d.name).filter(Boolean);
+  }
+  const { data: families } = await db.from('service_families').select('id').eq('church_id', churchId).in('leader_id', keys);
+  return {
+    id: row.id,
+    name: row.full_name || '',
+    keys,
+    full,
+    allSouls: full || types.has('adn'),
+    deptIds: [...deptIds],
+    deptNames,
+    familyIds: (families ?? []).map((f: any) => f.id),
+  };
+}
+
+function actorScopeText(a: Actor): string {
+  if (a.full) return "toutes les données de l'église (administrateur ou pasteur)";
+  const parts = [a.allSouls ? "toutes les âmes de l'église (ADN), leurs présences et interactions" : 'ses âmes suivies, leurs présences et ses interactions', 'ses âmes évangélisées', 'ses propres demandes de congé et d’absence'];
+  if (a.deptNames.length) parts.push(`les B.O.S.S, rapports, débriefs, contrôles et actions de : ${a.deptNames.join(', ')}`);
+  if (a.familyIds.length) parts.push('les âmes de sa famille de service');
+  parts.push("les informations générales (départements, familles, cultes, replays, annonces, noms et rôles des comptes)");
+  return parts.join(' ; ');
+}
+
+/** Une portée : 'all', un refus expliqué, ou un filtre imposé (conditions « or » PostgREST, sans parenthèses, ou liste de valeurs). */
+type Scope = 'all' | { deny: string } | { or: string } | { in: [string, string[]] };
+const list = (values: string[]) => `(${values.map((v) => `"${String(v).replace(/["\\]/g, '')}"`).join(',')})`;
+const NONE = '__aucun__'; // valeur qui ne correspond à rien (liste vide)
+const orOf = (conds: [string, string[]][]) => {
+  const used = conds.filter(([, v]) => v.length > 0);
+  return used.length ? { or: used.map(([c, v]) => `${c}.in.${list(v)}`).join(',') } : { in: ['id', [NONE]] as [string, string[]] };
+};
+const NO_DEPT = { deny: "réservé aux responsables et stagiaires du département, et à la direction de l'église" };
+const PASTORS_ONLY = { deny: 'réservé aux pasteurs et administrateurs' };
+
+const soulScope = (a: Actor): Scope =>
+  a.allSouls ? 'all' : orOf([['shepherd_id', a.keys], ['evangelist_id', a.keys], ['service_family_id', a.familyIds]]);
+const deptScope = (column: 'department_id' | 'department_name') => (a: Actor): Scope =>
+  a.full ? 'all' : a.deptIds.length ? { in: [column, column === 'department_id' ? a.deptIds : a.deptNames] } : NO_DEPT;
+
+/** Tables lisibles. La description sert au modèle (colonnes utiles) ; « publicCols » limite les colonnes hors administration. */
+const TABLES: Record<string, { about: string; scope: (a: Actor) => Scope; publicCols?: string[]; allowFields?: string[] }> = {
+  souls: {
+    about: "âmes (membres suivis) : full_name, gender, phone, location, status, first_visit_date, shepherd_id (berger), service_family_id, is_servant, spiritual_profile (nouvelle naissance, baptême, académie…), origin_source, created_at",
+    scope: soulScope,
+  },
+  interactions: {
+    about: 'contacts des bergers avec les âmes : soul_id, shepherd_id, type (call, visit, message, sms, other), date, notes',
+    scope: (a) => (a.allSouls ? 'all' : orOf([['shepherd_id', a.keys]])),
+  },
+  attendances: {
+    about: 'présences aux cultes : soul_id, shepherd_id, date (jour du culte), present (true/false), notes',
+    scope: (a) => (a.allSouls ? 'all' : orOf([['shepherd_id', a.keys]])),
+  },
+  evangelized_souls: {
+    about:
+      "âmes évangélisées : full_name, gender, phone, location, evangelization_date, evangelization_location, evangelist_id (vide = non attribuée), interviewer_name, status, gave_life_to_jesus, attended_community, planned_service, prayer_topics, notes, imported_to_soul_id (devenue âme suivie), created_at",
+    scope: (a) => (a.allSouls ? 'all' : orOf([['evangelist_id', a.keys], ['created_by', a.keys]])),
+  },
+  birthdays: {
+    about:
+      "anniversaires : full_name, anniversaire (JJ/MM, sans année), phone, soul_id, shepherd_id, is_sent (vœux envoyés). Pour filtrer par date : birth_date au format MM-JJ (ex. contient « 11- » pour novembre)",
+    scope: (a) => (a.allSouls ? 'all' : orOf([['shepherd_id', a.keys]])),
+    // MM-JJ, sans année : peut servir de filtre et de tri
+    allowFields: ['birth_date'],
+  },
+  servants: {
+    about: 'B.O.S.S (serviteurs des départements) : full_name, gender, phone, email, department_id, department_ids, is_head (responsable), is_shepherd, status, promotion_date',
+    scope: (a) => (a.full ? 'all' : a.deptIds.length ? { or: `department_id.in.${list(a.deptIds)},department_ids.ov.{${a.deptIds.map((d) => `"${d}"`).join(',')}}` } : NO_DEPT),
+  },
+  users: {
+    about: "comptes de l'appli (bergers, stagiaires, responsables, pasteurs…) : full_name, role, business_profiles (profils et départements), phone, status, last_login_at, created_at. id ou uid = shepherd_id/evangelist_id des autres tables",
+    scope: () => 'all',
+    publicCols: ['id', 'uid', 'full_name', 'nickname', 'role', 'status'],
+  },
+  departments: { about: 'départements : name, description, leader, status', scope: () => 'all' },
+  service_families: { about: 'familles de service : name, leader, leader_id, shepherd_ids, status', scope: () => 'all' },
+  culte_events: { about: 'cultes (un par date et horaire) : service_date, meeting_type_name', scope: () => 'all' },
+  culte_reports: {
+    about:
+      "rapports de culte des départements : report_type (worship = Gestion des cultes, adn, emeraude, sainte_cene, sono, academie, finance), department_name, service_date, meeting_type_name, submitted_by_name, data (détails du rapport, ex. data.totalParticipants, data.totalNewMembers), notes, needs_notes",
+    scope: (a) => (a.full ? 'all' : a.deptIds.length ? orOf([['department_id', a.deptIds], ['submitted_by', a.keys]]) : orOf([['submitted_by', a.keys]])),
+  },
+  culte_debriefs: {
+    about: 'fiches de débrief des départements : event_id, department_name, positives, difficulties, causes, needs, solutions, submitted_by_name',
+    scope: deptScope('department_id'),
+  },
+  culte_checklist_items: {
+    about: 'contrôle avant culte : event_id, department_name, task, status (ok, nok, pending), responsible_name, observation, checked_by_name',
+    scope: deptScope('department_id'),
+  },
+  culte_report_needs: {
+    about:
+      "plan d'actions : department_name, description, decision, cause, priority (low, medium, high), status (open, in_progress, done, dropped), due_date, responsible_name, needs_arbitration, event_id, created_at",
+    scope: deptScope('department_name'),
+  },
+  culte_meetings: {
+    about: "brief et débrief général d'un culte : event_id, kind (brief, debrief), status, content (thème, prédicateur, programme, réponses du débrief)",
+    scope: (a) => (a.full || a.deptIds.length ? 'all' : NO_DEPT),
+  },
+  department_activities: { about: 'activités des départements : department_id, title, type, date, notes', scope: deptScope('department_id') },
+  leave_requests: {
+    about: 'demandes de congé des serviteurs : user_name, user_role, start_date, end_date, status (pending, approved, rejected), rejection_reason, submitted_at',
+    scope: (a) => (a.full ? 'all' : orOf([['user_id', a.keys]])),
+  },
+  absence_requests: {
+    about: "demandes d'absence : user_name, user_role, start_date, end_date, reason, status, submitted_at",
+    scope: (a) => (a.full ? 'all' : orOf([['user_id', a.keys]])),
+  },
+  prayer_requests: { about: 'demandes de prière : category, subject, status, submitted_at', scope: (a) => (a.full ? 'all' : PASTORS_ONLY) },
+  testimonies: { about: 'témoignages : category, content, full_name, share_consent, status, submitted_at', scope: (a) => (a.full ? 'all' : PASTORS_ONLY) },
+  teachings: { about: 'replays des enseignements : title, speaker, theme, category, date, plays, status', scope: () => 'all' },
+  announcements: { about: "annonces de l'église : title, content, is_active, created_at", scope: () => 'all' },
+};
+
+const DATA_GUIDE = `Données de l'église — tu peux les consulter avec les outils lire_donnees et compter_donnees, dans la limite des droits de la personne (indiqués dans le contexte ; l'outil applique lui-même ces limites).
+Tables (table : contenu et colonnes utiles ; chaque ligne a aussi id et created_at) :
+${Object.entries(TABLES)
+  .map(([name, t]) => `- ${name} : ${t.about}`)
+  .join('\n')}
+Les résultats ajoutent le nom à côté des identifiants (ex. shepherd_id_nom, soul_id_nom, department_id_nom, event_id_nom).
+Pour chercher une personne par son nom, utilise l'opérateur « contient » sur full_name avec un seul mot du nom (les accents sont ignorés).
+Les dates sont au format AAAA-MM-JJ ; pour « cette semaine » ou « ce mois », pars de la date du jour donnée dans le contexte.`;
+
+const SENSITIVE_KEY = (key: string) =>
+  /password|token|secret|birth|naissance|coordinates|photo_url|audio_url|file_url|thumbnail/i.test(key) ||
+  /^(age|ages|age_range|agerange|tranche_?age)$/i.test(key);
+const FIELD_RE = /^[a-z_][a-z0-9_]*(->>?[A-Za-z_][A-Za-z0-9_]*)*$/;
+const OPERATORS = ['egal', 'different', 'contient', 'superieur_ou_egal', 'inferieur_ou_egal', 'superieur', 'inferieur', 'dans_liste', 'vide', 'non_vide'] as const;
+
+const FILTERS_SCHEMA = {
+  type: 'array',
+  description: 'Conditions combinées (toutes doivent être vraies).',
+  items: {
+    type: 'object',
+    properties: {
+      champ: { type: 'string', description: "Colonne, ou chemin JSON comme data->>totalParticipants" },
+      operateur: { type: 'string', enum: [...OPERATORS] },
+      valeur: { description: 'Texte, nombre, booléen, ou liste pour dans_liste. Inutile pour vide et non_vide.' },
+    },
+    required: ['champ', 'operateur'],
+  },
+} as const;
+
+const DATA_TOOLS = [
+  {
+    name: 'lire_donnees',
+    description:
+      "Lit des lignes d'une table de l'église (dans la limite des droits de la personne). Renvoie le nombre total de lignes correspondantes et au plus « limite » lignes.",
+    input_schema: {
+      type: 'object',
+      properties: {
+        table: { type: 'string', enum: Object.keys(TABLES) },
+        filtres: FILTERS_SCHEMA,
+        champs: { type: 'array', items: { type: 'string' }, description: 'Colonnes à renvoyer (toutes si absent).' },
+        tri: {
+          type: 'object',
+          properties: { champ: { type: 'string' }, ordre: { type: 'string', enum: ['croissant', 'decroissant'] } },
+          required: ['champ'],
+        },
+        limite: { type: 'integer', minimum: 1, maximum: 100, description: 'Par défaut 30.' },
+      },
+      required: ['table'],
+    },
+  },
+  {
+    name: 'compter_donnees',
+    description:
+      "Compte les lignes d'une table (dans la limite des droits de la personne), avec en option un regroupement par une colonne (ex. compter les âmes par berger : regrouper_par shepherd_id).",
+    input_schema: {
+      type: 'object',
+      properties: {
+        table: { type: 'string', enum: Object.keys(TABLES) },
+        filtres: FILTERS_SCHEMA,
+        regrouper_par: { type: 'string', description: 'Colonne de regroupement (facultatif).' },
+      },
+      required: ['table'],
+    },
+  },
+];
+
+/** Motif « contient » insensible aux accents : chaque voyelle ou c accepte n'importe quelle lettre. */
+function accentInsensitive(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[%*_]/g, '')
+    .replace(/[aeiouc]/gi, '_');
+}
+
+function applyScope(query: any, scope: Scope) {
+  if (scope === 'all') return query;
+  if ('or' in scope) return query.or(scope.or);
+  if ('in' in scope) return query.in(scope.in[0], scope.in[1].length ? scope.in[1] : [NONE]);
+  return query;
+}
+
+function applyFilters(query: any, filters: unknown, allowed: string[] = []): { query: any; error?: string } {
+  if (filters === undefined || filters === null) return { query };
+  if (!Array.isArray(filters)) return { query, error: 'filtres doit être une liste' };
+  for (const f of filters.slice(0, 12)) {
+    const field = String(f?.champ ?? '');
+    if (!FIELD_RE.test(field)) return { query, error: `champ invalide : ${field}` };
+    if (!allowed.includes(field) && (SENSITIVE_KEY(field.split('->')[0]) || SENSITIVE_KEY(field.split(/->>?/).pop() ?? ''))) {
+      return { query, error: `le champ ${field} n'est pas accessible (date de naissance, âge et informations de connexion sont exclus)` };
+    }
+    const v = f?.valeur;
+    switch (f?.operateur) {
+      case 'egal': query = query.eq(field, v); break;
+      case 'different': query = query.neq(field, v); break;
+      case 'contient': query = query.ilike(field, `%${accentInsensitive(String(v ?? ''))}%`); break;
+      case 'superieur_ou_egal': query = query.gte(field, v); break;
+      case 'inferieur_ou_egal': query = query.lte(field, v); break;
+      case 'superieur': query = query.gt(field, v); break;
+      case 'inferieur': query = query.lt(field, v); break;
+      case 'dans_liste': query = query.in(field, Array.isArray(v) ? v.slice(0, 200) : [v]); break;
+      case 'vide': query = query.is(field, null); break;
+      case 'non_vide': query = query.not(field, 'is', null); break;
+      default: return { query, error: `opérateur inconnu : ${f?.operateur}` };
+    }
+  }
+  return { query };
+}
+
+function clean(value: unknown, depth = 0): unknown {
+  if (Array.isArray(value)) return value.slice(0, 50).map((v) => clean(v, depth + 1));
+  if (value && typeof value === 'object') {
+    if (depth > 4) return '…';
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SENSITIVE_KEY(k) || k === 'church_id' || v === null || v === '' || (Array.isArray(v) && v.length === 0)) continue;
+      out[k] = clean(v, depth + 1);
+    }
+    return out;
+  }
+  if (typeof value === 'string' && value.length > 600) return `${value.slice(0, 600)}…`;
+  return value;
+}
+
+/** Ajoute le nom à côté des identifiants (berger, âme, département, culte…), pour éviter des allers-retours. */
+async function addNames(churchId: string, rows: any[]) {
+  const collect = (fields: string[]) => Array.from(new Set(rows.flatMap((r) => fields.map((f) => r[f])).filter((v) => typeof v === 'string' && v)));
+  const personFields = ['shepherd_id', 'evangelist_id', 'created_by', 'user_id', 'leader_id', 'responsible_id', 'submitted_by', 'checked_by', 'updated_by', 'imported_by'];
+  const lookups: [string[], string, string, (r: any) => string, string[]][] = [
+    [personFields, 'users', 'id, uid, full_name', (r) => r.full_name, ['id', 'uid']],
+    [['soul_id'], 'souls', 'id, full_name', (r) => r.full_name, ['id']],
+    [['servant_id'], 'servants', 'id, full_name', (r) => r.full_name, ['id']],
+    [['department_id'], 'departments', 'id, name', (r) => r.name, ['id']],
+    [['service_family_id'], 'service_families', 'id, name', (r) => r.name, ['id']],
+    [['event_id'], 'culte_events', 'id, service_date, meeting_type_name', (r) => `${r.service_date} ${r.meeting_type_name ?? ''}`.trim(), ['id']],
+  ];
+  for (const [fields, table, cols, label, keys] of lookups) {
+    const ids = collect(fields).slice(0, 300);
+    if (ids.length === 0) continue;
+    const names = new Map<string, string>();
+    for (const key of keys) {
+      const { data } = await db.from(table).select(cols).eq('church_id', churchId).in(key, ids);
+      for (const r of (data ?? []) as any[]) if (r[key]) names.set(r[key], label(r));
+    }
+    for (const r of rows) for (const f of fields) if (names.has(r[f])) r[`${f}_nom`] = names.get(r[f]);
+  }
+}
+
+async function runDataTool(name: string, input: any, actor: Actor, churchId: string): Promise<{ content: string; isError?: boolean }> {
+  const fail = (message: string) => ({ content: JSON.stringify({ erreur: message }), isError: true });
+  const table = String(input?.table ?? '');
+  const def = TABLES[table];
+  if (!def) return fail(`table inconnue : ${table}`);
+  const scope = def.scope(actor);
+  if (typeof scope === 'object' && 'deny' in scope) return fail(`Pas d'accès à ${table} pour cette personne : ${scope.deny}.`);
+  const restricted = !actor.full && def.publicCols ? def.publicCols : null;
+  const allowed = def.allowFields ?? [];
+  if (restricted && Array.isArray(input?.filtres) && input.filtres.some((f: any) => !restricted.includes(String(f?.champ ?? '')))) {
+    return fail(`seules ces colonnes sont accessibles dans ${table} : ${restricted.join(', ')}`);
+  }
+
+  if (name === 'compter_donnees') {
+    const groupBy = input?.regrouper_par ? String(input.regrouper_par) : '';
+    if (groupBy && (!FIELD_RE.test(groupBy) || SENSITIVE_KEY(groupBy) || (restricted && !restricted.includes(groupBy)))) {
+      return fail(`regroupement impossible par ${groupBy}`);
+    }
+    if (!groupBy) {
+      const built = applyFilters(applyScope(db.from(table).select('id', { count: 'exact', head: true }).eq('church_id', churchId), scope), input?.filtres, allowed);
+      if (built.error) return fail(built.error);
+      const { count, error } = await built.query;
+      if (error) return fail(error.message);
+      return { content: JSON.stringify({ table, total: count ?? 0 }) };
+    }
+    const tally = new Map<string, number>();
+    let total = 0;
+    for (let from = 0; from < 20000; from += 1000) {
+      const built = applyFilters(applyScope(db.from(table).select(groupBy).eq('church_id', churchId), scope), input?.filtres, allowed);
+      if (built.error) return fail(built.error);
+      const { data, error } = await built.query.range(from, from + 999);
+      if (error) return fail(error.message);
+      for (const r of (data ?? []) as any[]) {
+        const key = Object.values(r)[0];
+        const k = key === null || key === undefined || key === '' ? '(vide)' : String(key);
+        tally.set(k, (tally.get(k) ?? 0) + 1);
+        total++;
+      }
+      if (!data || data.length < 1000) break;
+    }
+    const groups = [...tally.entries()].sort((x, y) => y[1] - x[1]).slice(0, 60).map(([valeur, nombre]) => ({ [groupBy]: valeur, nombre }));
+    await addNames(churchId, groups);
+    return { content: JSON.stringify({ table, total, groupes: groups, ...(tally.size > 60 ? { note: `${tally.size} groupes, 60 plus grands affichés` } : {}) }) };
+  }
+
+  if (name !== 'lire_donnees') return fail(`outil inconnu : ${name}`);
+  let fields = Array.isArray(input?.champs) ? input.champs.map(String).filter((f: string) => FIELD_RE.test(f) && !f.includes('->') && !SENSITIVE_KEY(f)) : [];
+  if (restricted) fields = fields.length ? fields.filter((f: string) => restricted.includes(f)) : restricted;
+  const limit = Math.min(Math.max(Number(input?.limite) || 30, 1), 100);
+  const built = applyFilters(
+    applyScope(db.from(table).select(fields.length ? fields.join(',') : '*', { count: 'exact' }).eq('church_id', churchId), scope),
+    input?.filtres,
+    allowed
+  );
+  if (built.error) return fail(built.error);
+  let query = built.query;
+  const sortField = input?.tri?.champ ? String(input.tri.champ) : '';
+  if (sortField) {
+    if (!FIELD_RE.test(sortField) || (SENSITIVE_KEY(sortField) && !allowed.includes(sortField))) return fail(`tri impossible par ${sortField}`);
+    query = query.order(sortField, { ascending: input?.tri?.ordre !== 'decroissant', nullsFirst: false });
+  }
+  const { data, count, error } = await query.limit(limit);
+  if (error) return fail(error.message);
+  const rows = ((data ?? []) as any[]).map((r) => {
+    // Anniversaire : jour et mois seulement, jamais l'année
+    if (table === 'birthdays' && typeof r.birth_date === 'string') {
+      const m = r.birth_date.match(/^(\d{2})-(\d{2})$/);
+      if (m) r.anniversaire = `${m[2]}/${m[1]}`;
+    }
+    return r;
+  });
+  await addNames(churchId, rows);
+  let content = JSON.stringify({ table, total: count ?? rows.length, affichees: rows.length, lignes: rows.map((r) => clean(r)) });
+  if (content.length > 40000) content = `${content.slice(0, 40000)}… (résultat coupé : demande moins de colonnes ou moins de lignes)`;
+  return { content };
+}
+
 // ── Ce que l'assistant sait de l'appli (stable : mis en cache d'une question à l'autre) ──────────────
 const GUIDE = `Tu es ${ASSISTANT_NAME}, l'assistant de l'application « Bergerie », l'application de gestion de l'église (suivi des âmes, bergers, départements, cultes).
 Tu aides les utilisateurs (bergers, responsables de département, stagiaires, pasteurs, administrateurs) à se servir de l'application.
 
 Comment répondre :
 - En français, en vouvoyant, avec des phrases simples : beaucoup d'utilisateurs sont sur téléphone et ne sont pas à l'aise avec l'informatique.
-- Court : 2 à 6 phrases, ou une liste d'étapes numérotées (5 au plus). Pas de titres.
+- Court : 2 à 6 phrases, ou une liste d'étapes numérotées (5 au plus). Pour une réponse sur les données, une liste de 15 lignes au plus, puis le total s'il y en a plus. Pas de titres.
 - Donne le chemin exact : menu, bouton, onglet. Pour envoyer vers une page, écris un lien Markdown vers une adresse de la liste « Menu de la personne », par exemple [Mes âmes suivies](/assigned-souls). N'invente jamais d'adresse ni de bouton.
 - Sur téléphone, le menu complet s'ouvre avec l'onglet « Plus » en bas de l'écran.
 - Si la personne n'a pas accès à une fonction (elle n'est pas dans son menu), dis-le gentiment et indique qui peut l'aider (son responsable de département, son responsable de famille ou un administrateur).
-- Tu ne vois pas les données de l'église (âmes, rapports, chiffres) : si on te demande une information précise (« combien d'âmes… », « qui est… »), explique où la trouver dans l'appli.
+- Pour toute question sur les personnes, chiffres, présences, rapports, actions… consulte les données avec tes outils avant de répondre, puis indique la page où voir le détail.
+- Réponds sur les données uniquement d'après les résultats des outils : n'invente ni nom, ni numéro, ni chiffre. Si le total dépasse les lignes reçues, dis-le.
+- Si l'outil répond « Pas d'accès », explique gentiment que cette information ne fait pas partie des droits de la personne et qui peut l'aider.
+- Ne donne jamais de date ou d'année de naissance ni d'âge : ces informations ne te sont pas transmises.
 - Si tu ne sais pas, dis-le et conseille de signaler le problème à un administrateur. N'invente pas de fonctionnalité.
 - Pour une question sans rapport avec l'appli ou l'église, réponds brièvement et ramène à l'appli. Pour un besoin spirituel ou personnel, réponds avec bienveillance et oriente vers un berger ou un pasteur ; tu peux mentionner la page publique de demande de prière.
 - Ne demande jamais de mot de passe ni de code.
@@ -98,6 +499,8 @@ Tableau de bord des pasteurs : la carte « Résumé de la semaine » est prépar
 Statistiques (selon les droits) : vue d'ensemble, suivi pastoral, interactions, évangélisation, progression spirituelle, directs YouTube.
 
 Autres : Académie (cours et classes), Anniversaires, Carte des âmes, Organisation (organigramme de l'église), SMS (administrateurs), Signalements de bugs.
+
+${DATA_GUIDE}
 
 Notifications : la cloche en haut de l'écran. Pour recevoir les alertes sur le téléphone, accepter les notifications quand l'appli le propose. L'appli peut s'installer sur l'écran d'accueil du téléphone (« Ajouter à l'écran d'accueil »).`;
 
@@ -166,7 +569,7 @@ function cleanMessages(raw: unknown): InMessage[] | null {
   return list;
 }
 
-function contextText(context: any): string {
+function contextText(context: any, actor?: Actor | null): string {
   const safe = (v: unknown, max = 200) => (typeof v === 'string' ? v.slice(0, max) : '');
   const menu = Array.isArray(context?.menu)
     ? context.menu
@@ -176,7 +579,8 @@ function contextText(context: any): string {
     : '';
   const roles = Array.isArray(context?.roleLabels) ? context.roleLabels.slice(0, 8).map((r: unknown) => safe(r, 60)).join(', ') : '';
   return `Contexte de la personne (fourni par l'application, à jour à chaque question) :
-Rôle(s) : ${roles || 'non précisé'}
+Date du jour : ${today()}
+${actor ? `Personne : ${actor.name || 'inconnue'}\nDonnées qu'elle peut consulter (et toi pour elle) : ${actorScopeText(actor)}\n` : ''}Rôle(s) : ${roles || 'non précisé'}
 Page ouverte : ${safe(context?.pageTitle) || 'inconnue'} (${safe(context?.page) || '/'})
 Menu de la personne (les seules pages auxquelles elle a accès) :
 ${menu || '- (menu non transmis)'}`;
@@ -399,29 +803,56 @@ serve(async (req) => {
       }
     }
 
-    const response = await anthropic.beta.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      // Réponses d'aide courtes : peu de réflexion suffit, et la réponse arrive plus vite
-      output_config: { effort: 'low' },
-      // Si une réponse est refusée par les filtres de sécurité, un autre modèle reprend la question
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: [
-        { type: 'text', text: GUIDE, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: contextText(body?.context) },
-      ],
-      messages: messages!,
-    });
-
-    void addTokens(churchId, userId, response.usage).catch(() => undefined);
+    const actor = await loadActor(churchId, userId);
+    const system = [
+      { type: 'text' as const, text: GUIDE, cache_control: { type: 'ephemeral' as const } },
+      { type: 'text' as const, text: contextText(body?.context, actor) },
+    ];
+    // Boucle d'outils : Amos lit les données dont il a besoin (au plus MAX_TOOL_ROUNDS lectures), puis répond.
+    const conversation: any[] = messages!.map((m) => ({ role: m.role, content: m.content }));
+    let response: any = null;
+    const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+    for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+      response = await anthropic.beta.messages.create({
+        model: MODEL,
+        max_tokens: 16000,
+        // Assez de réflexion pour choisir les bonnes lectures et compter juste
+        output_config: { effort: 'medium' },
+        // Si une réponse est refusée par les filtres de sécurité, un autre modèle reprend la question
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        system,
+        tools: actor ? (DATA_TOOLS as any) : undefined,
+        // Dernier tour : plus de lecture, Amos répond avec ce qu'il a
+        tool_choice: actor ? (round === MAX_TOOL_ROUNDS ? { type: 'none' } : { type: 'auto' }) : undefined,
+        messages: conversation,
+      });
+      for (const k of Object.keys(usage) as (keyof typeof usage)[]) usage[k] += Number(response.usage?.[k] ?? 0);
+      if (response.stop_reason !== 'tool_use' || !actor) break;
+      const calls = response.content.filter((block: any) => block.type === 'tool_use');
+      conversation.push({ role: 'assistant', content: response.content });
+      const results = await Promise.all(
+        calls.map(async (call: any) => {
+          let out: { content: string; isError?: boolean };
+          try {
+            out = await runDataTool(call.name, call.input, actor, churchId);
+          } catch (error) {
+            console.error('Lecture des données :', error);
+            out = { content: JSON.stringify({ erreur: 'lecture impossible pour le moment' }), isError: true };
+          }
+          return { type: 'tool_result', tool_use_id: call.id, content: out.content, ...(out.isError ? { is_error: true } : {}) };
+        })
+      );
+      conversation.push({ role: 'user', content: results });
+    }
+    void addTokens(churchId, userId, usage).catch(() => undefined);
 
     if (response.stop_reason === 'refusal') {
       return json({ reply: "Je ne peux pas répondre à cette question. Pour l'aide sur l'application, reformulez votre question ou adressez-vous à un administrateur." });
     }
     const reply = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => (block as { text: string }).text)
+      .filter((block: any) => block.type === 'text')
+      .map((block: any) => (block as { text: string }).text)
       .join('\n')
       .trim();
     return json({ reply: reply || "Je n'ai pas de réponse pour le moment. Pouvez-vous reformuler ?" });
