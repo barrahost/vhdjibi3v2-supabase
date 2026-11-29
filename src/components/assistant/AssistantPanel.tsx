@@ -242,6 +242,13 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3" aria-live="polite">
           {messages.length === 0 && (
             <div className="space-y-4">
+              <img
+                src="/illustrations/amos.webp"
+                alt={`${ASSISTANT_NAME}, un berger souriant, une tablette à la main, entouré de brebis`}
+                width={900}
+                height={678}
+                className="mx-auto w-full max-w-[200px] mix-blend-multiply"
+              />
               <div className="rounded-2xl bg-white border border-[#E7E1D6] p-4 text-sm text-[#1C2321] space-y-2">
                 <p>
                   Bonjour{firstName ? ` ${firstName}` : ''} ! Je suis <strong>{ASSISTANT_NAME}</strong>. Je vous explique comment faire dans l'appli,
