@@ -230,7 +230,7 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
           )}
           <Total label="Total" value={total} suffix="FCFA" />
         </Section>
-        <Section title="Comptage" intro="Qui a compté l'argent ? Écrivez les noms, séparés par une virgule.">
+        <Section title="Comptage (facultatif)" intro="Qui a compté l'argent ? Écrivez les noms, séparés par une virgule.">
           <label className="block">
             <span className={labelCls}>Compté par</span>
             <input type="text" value={v.countedBy} onChange={set('countedBy')} placeholder="Ex. Marie K., Jean A." className={inputCls} />
@@ -244,21 +244,30 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
     const painsLeft = num(v.painsPreparees) - num(v.painsDistribuees);
     const vinsLeft = num(v.vinsPreparees) - num(v.vinsDistribuees);
     return (
-      <Section title="Sainte Cène" intro="Ce qui a été préparé, puis ce qui a été distribué : le reste se calcule tout seul.">
-        <div className="grid grid-cols-2 gap-3">
-          <NumField label="Pains préparés" value={v.painsPreparees} onChange={set('painsPreparees')} />
-          <NumField label="Vins préparés" value={v.vinsPreparees} onChange={set('vinsPreparees')} />
-          <NumField label="Pains distribués" value={v.painsDistribuees} onChange={set('painsDistribuees')} />
-          <NumField label="Vins distribués" value={v.vinsDistribuees} onChange={set('vinsDistribuees')} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Total label="Pains restants" value={painsLeft} />
-          <Total label="Vins restants" value={vinsLeft} />
-        </div>
-        {(painsLeft < 0 || vinsLeft < 0) && <Warning>Plus de distribués que de préparés : vérifiez les chiffres.</Warning>}
-      </Section>
+      <>
+        <Section title="Sainte Cène" intro="Ce qui a été préparé, puis ce qui a été distribué : le reste se calcule tout seul.">
+          <div className="grid grid-cols-2 gap-3">
+            <NumField label="Morceaux de pain préparés" value={v.painsPreparees} onChange={set('painsPreparees')} />
+            <NumField label="Mini-coupes préparées" value={v.vinsPreparees} onChange={set('vinsPreparees')} />
+            <NumField label="Morceaux de pain distribués" value={v.painsDistribuees} onChange={set('painsDistribuees')} />
+            <NumField label="Mini-coupes distribuées" value={v.vinsDistribuees} onChange={set('vinsDistribuees')} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Total label="Pain restant" value={painsLeft} />
+            <Total label="Coupes restantes" value={vinsLeft} />
+          </div>
+          {(painsLeft < 0 || vinsLeft < 0) && <Warning>Plus de distribués que de préparés : corrigez les chiffres, sinon le rapport ne peut pas être envoyé.</Warning>}
+        </Section>
+        <Section title="Équipe (facultatif)" intro="Qui a servi la Sainte Cène ? Écrivez les noms, séparés par une virgule.">
+          <label className="block">
+            <span className={labelCls}>Servie par</span>
+            <input type="text" value={v.servedBy} onChange={set('servedBy')} placeholder="Ex. Paul D., Ruth B." className={inputCls} />
+          </label>
+        </Section>
+      </>
     );
   }
+
 
   if (reportType === 'sono') {
     const setPoint = (section: SonoSectionKey, key: string, value: string) =>

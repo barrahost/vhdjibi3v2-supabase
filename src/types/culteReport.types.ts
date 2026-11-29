@@ -93,6 +93,8 @@ export interface SainteCeneReportData {
   vinsDistribuees: number;
   painsRestantes: number;
   vinsRestantes: number;
+  /** Équipe qui a servi la Sainte Cène (facultatif) */
+  servedBy?: string;
 }
 
 export type SonoOkNok = 'OK' | 'NOK';

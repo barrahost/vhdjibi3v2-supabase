@@ -15,7 +15,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent } from '../../utils/culteReportFormHelpers';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ReportDebriefSection, useReportDebrief } from '../culteBrief/ReportDebrief';
@@ -157,7 +157,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
     events.filter(
       (ev) =>
         isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType) &&
-        (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate}T00:00:00`).getDay())),
+        (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate}T00:00:00`).getDay())) &&
+        (reportType !== 'sainte_cene' || isSainteCeneEvent(ev)),
     ),
   );
   const eligibleMeetingTypes = meetingTypes.filter((mt) => !mt.eligibleReportTypes?.length || mt.eligibleReportTypes.includes(reportType));
@@ -249,6 +250,10 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       return;
     }
     // Oubli probable (tout à 0, points Sono sans réponse) : on demande avant d'envoyer
+    if (reportType === 'sainte_cene') {
+      const err = sainteCeneError(values);
+      if (err) { toast.error(err, { duration: 6000 }); return; }
+    }
     if (reportType === 'finance') {
       const missing = financeMissing(values);
       if (missing) { toast.error(missing, { duration: 6000 }); return; }
@@ -373,7 +378,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
                 onClick={handleDismissEvent}
                 className="text-xs font-medium text-gray-400 hover:text-red-500"
               >
-                Retirer ce culte de ma liste (trop ancien)
+                {reportType === 'sainte_cene' ? 'Pas de Sainte Cène à ce culte (jeûne) : le retirer de ma liste' : 'Retirer ce culte de ma liste (trop ancien)'}
               </button>
             )}
           </div>

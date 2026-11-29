@@ -284,17 +284,18 @@ function buildSainteCene(b: PdfBuilder, report: CulteReport) {
   if (report.meetingTypeName) b.row('Type de rencontre', report.meetingTypeName, true);
   b.row('Soumis par', report.submittedByName);
 
-  b.section('Pains');
+  b.section('Pain (morceaux)');
   b.tableRow('Statut', 'Quantité', true);
   b.tableRow('Préparés', String(d.painsPreparees || 0));
   b.tableRow('Distribués', String(d.painsDistribuees || 0));
   b.tableRow('Restants', String(d.painsRestantes || 0));
 
-  b.section('Vins');
+  b.section('Vin (mini-coupes)');
   b.tableRow('Statut', 'Quantité', true);
   b.tableRow('Préparés', String(d.vinsPreparees || 0));
   b.tableRow('Distribués', String(d.vinsDistribuees || 0));
   b.tableRow('Restants', String(d.vinsRestantes || 0));
+  if (d.servedBy) b.row('Servie par', d.servedBy);
 
   if (report.notes) b.notes(report.notes);
 }
