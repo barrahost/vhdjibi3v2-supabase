@@ -211,7 +211,7 @@ function buildWorship(b: PdfBuilder, report: CulteReport) {
   b.table3Row('Enfants', String(d.attendance?.children?.boys || 0), String(d.attendance?.children?.girls || 0));
   b.y += 2;
   b.row('Bloom (culte à part, hors total)', String(d.attendance?.blooms || 0));
-  b.row((d as any).newcomersSource === 'adn' ? 'Conversions (rapport ADN)' : 'Conversions', `H: ${d.attendance?.conversions?.men || 0}  F: ${d.attendance?.conversions?.women || 0}`, true);
+  b.row('Conversions', `H: ${d.attendance?.conversions?.men || 0}  F: ${d.attendance?.conversions?.women || 0}`, true);
   b.totalBox('Total participants', String(d.totalParticipants || 0));
 
   if (d.youtube) {

@@ -1,6 +1,6 @@
-// Nouveaux et conversions d'un culte : c'est le rapport de l'ADN qui fait foi.
-// Le rapport général du culte (Gestion des cultes) ne les demande plus ; pour les anciens rapports
-// sans rapport ADN du même culte, on garde les chiffres saisis à l'époque.
+// Nouveaux d'un culte : c'est le rapport de l'ADN qui fait foi (hommes et femmes, sans les enfants).
+// La Gestion des cultes saisit un chiffre provisoire, remplacé dès que l'ADN envoie son rapport.
+// Conversions : c'est la Gestion des cultes qui fait foi (toute l'assemblée) : on n'y touche pas ici.
 
 type Row = { event_id?: string | null; eventId?: string | null; service_date?: string; serviceDate?: string; meeting_type_name?: string | null; meetingTypeName?: string | null; data?: any };
 
@@ -22,23 +22,18 @@ export function indexAdnReports(adnRows: Row[]): Map<string, any> {
   return map;
 }
 
-/** Données du rapport de culte, avec les nouveaux et conversions de l'ADN quand il existe pour ce culte. */
+/** Données du rapport de culte, avec les nouveaux de l'ADN quand il existe pour ce culte. */
 export function withAdnNewcomers<T extends Row>(worship: T, adnIndex: Map<string, any>): T {
   const adn = adnIndex.get(keyOf(worship)) ?? adnIndex.get(altKeyOf(worship));
   if (!adn || !worship.data) return worship;
   const men = Number(adn.newVisitors?.men) || 0;
   const women = Number(adn.newVisitors?.women) || 0;
-  const life = adn.visitorDecisions?.wantsToGiveLifeToJesus ?? {};
   return {
     ...worship,
     data: {
       ...worship.data,
       newMembers: { men, women, blooms: 0, children: 0 },
       totalNewMembers: Number(adn.totalNewVisitors) || men + women,
-      attendance: {
-        ...(worship.data.attendance ?? {}),
-        conversions: { men: Number(life.men) || 0, women: Number(life.women) || 0 },
-      },
       newcomersSource: 'adn',
     },
   };
