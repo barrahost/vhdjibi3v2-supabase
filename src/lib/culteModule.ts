@@ -5,10 +5,11 @@ import { supabase } from './supabase';
 // comporte exactement comme avant : on sonde donc l'existence d'une de ces tables, une seule
 // fois par session, et tout le reste de l'interface en dépend.
 /**
- * Démarrage du module Brief & Débrief : premier brief pour les cultes du dimanche 15 novembre 2026.
+ * Démarrage du module Brief & Débrief : premier brief pour les cultes du dimanche 29 novembre 2026
+ * (premier culte du mercredi suivi : le 2 décembre 2026).
  * Les cultes antérieurs (essais) n'apparaissent ni dans « Cultes », ni dans « Mon débrief », ni sur les tableaux de bord.
  */
-export const CULTE_MODULE_START_DATE = '2026-11-15';
+export const CULTE_MODULE_START_DATE = '2026-11-29';
 
 let cached: boolean | null = null;
 let inflight: Promise<boolean> | null = null;
