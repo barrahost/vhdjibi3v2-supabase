@@ -17,17 +17,20 @@ interface TableProps {
   /** Screen size at which the table takes over from the mobile card view. Default 'lg' (most tables).
    * Use 'sm' for data-dense tables (many columns) so tablets get the touch-friendly card view too. */
   breakpoint?: 'sm' | 'md' | 'lg';
+  /** Message affiché quand la liste est vide (par défaut « Aucune donnée disponible »). */
+  emptyMessage?: ReactNode;
 }
 
 const HIDE_CLASS: Record<'sm' | 'md' | 'lg', string> = { sm: 'sm:hidden', md: 'md:hidden', lg: 'lg:hidden' };
 const SHOW_CLASS: Record<'sm' | 'md' | 'lg', string> = { sm: 'hidden sm:block', md: 'hidden md:block', lg: 'hidden lg:block' };
 
-export function CustomTable({ data, columns, onRowClick, className = '', mobileCard, breakpoint = 'lg' }: TableProps) {
+export function CustomTable({ data, columns, onRowClick, className = '', mobileCard, breakpoint = 'lg', emptyMessage }: TableProps) {
   return (
     <>
       {/* Mobile/card view */}
       <div className={HIDE_CLASS[breakpoint]}>
         <MobileTableView
+          emptyMessage={emptyMessage}
           data={data}
           columns={columns}
           onItemClick={onRowClick}
@@ -60,7 +63,7 @@ export function CustomTable({ data, columns, onRowClick, className = '', mobileC
                       colSpan={columns.length}
                       className="px-6 py-4 text-center text-gray-500"
                     >
-                      Aucune donnée disponible
+                      {emptyMessage ?? 'Aucune donnée disponible'}
                     </td>
                   </tr>
                 ) : (
