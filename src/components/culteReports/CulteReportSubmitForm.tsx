@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { CulteActionService } from '../../services/culteAction.service';
+import { applyReportToControl } from '../../services/reportControlLink.service';
 import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
@@ -312,6 +313,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         });
         reportId = report.id;
         setSavedReport({ id: report.id, eventId: selectedEvent.id });
+        // Rapport → contrôle : les points du contrôle encore « à vérifier » sont cochés d'après le rapport
+        await applyReportToControl(reportType, selectedEvent.id, departmentName, data, { id: user?.id || null, name: user?.fullName || 'Inconnu' });
         toast.success('Rapport enregistré avec succès');
         if (reportType === 'sono') {
           try {
