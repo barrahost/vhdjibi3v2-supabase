@@ -7,6 +7,7 @@ import { useChurch } from '../contexts/ChurchContext';
 import { useAuth } from '../contexts/AuthContext';
 import { GenderRadioGroup } from '../components/ui/GenderRadioGroup';
 import { PhoneInput } from '../components/ui/PhoneInput';
+import { useEvangelizedPhoneDuplicate, phoneDuplicateMessage } from '../hooks/useEvangelizedPhoneDuplicate';
 import { useServiceFamilies } from '../hooks/useServiceFamilies';
 import {
   GAVE_LIFE_OPTIONS, WILL_JOIN_VH_OPTIONS, plannedServiceChoices,
@@ -98,6 +99,8 @@ export default function EvangelizationForm() {
   const [draft] = useState(loadDraft);
   const [pageState, setPageState] = useState<PageState>('ready');
   const [data, setData] = useState(draft?.data ?? initial);
+  // Numéro déjà enregistré : on prévient (sans bloquer) pour éviter les doublons
+  const phoneDuplicates = useEvangelizedPhoneDuplicate(data.phone);
   const [step, setStep] = useState<1 | 2 | 3>(draft?.step ?? 1);
   const [stepError, setStepError] = useState<string | null>(null);
   const [navLocked, setNavLocked] = useState(false);
@@ -391,6 +394,11 @@ export default function EvangelizationForm() {
                   onChange={(phone) => setData(d => ({ ...d, phone }))}
                   placeholder="0757000203"
                 />
+                {phoneDuplicates.length > 0 && (
+                  <p role="alert" data-testid="phone-duplicate" className="mt-2 rounded-xl bg-[#FBF1DC] px-3 py-2 text-sm text-[#8A5A0B]">
+                    {phoneDuplicateMessage(phoneDuplicates)}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -495,6 +503,11 @@ export default function EvangelizationForm() {
           {/* Étape 3 — Compléments */}
           {step === 3 && (
             <div className="bg-white rounded-2xl shadow-sm p-4 space-y-4">
+              {phoneDuplicates.length > 0 && (
+                <p role="alert" className="rounded-xl bg-[#FBF1DC] px-3 py-2 text-sm text-[#8A5A0B]">
+                  Rappel avant d'enregistrer : {phoneDuplicateMessage(phoneDuplicates)}
+                </p>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Commentaires / Sujets de prière</label>
                 <textarea

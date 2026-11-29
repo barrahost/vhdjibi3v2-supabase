@@ -4,6 +4,7 @@ import { getChurchId } from '../../lib/churchId';
 
 import { GenderRadioGroup } from '../ui/GenderRadioGroup';
 import { PhoneInput } from '../ui/PhoneInput';
+import { useEvangelizedPhoneDuplicate, phoneDuplicateMessage } from '../../hooks/useEvangelizedPhoneDuplicate';
 import { CheckCircle2, Plus, List } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -50,6 +51,7 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
   const isADN = isADNUser({ role: (activeRole || userRole) as string, businessProfiles: (user as any)?.businessProfiles });
   const { families } = useServiceFamilies(true);
   const [data, setData] = useState(initial);
+  const phoneDuplicates = useEvangelizedPhoneDuplicate(data.phone);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<typeof initial | null>(null);
   // Une famille ne peut être orientée que si l'âme accepte de venir au
@@ -176,6 +178,11 @@ export default function EvangelizedSoulForm({ onCreated }: EvangelizedSoulFormPr
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
           <PhoneInput value={data.phone} onChange={(phone) => setData({ ...data, phone })} />
+          {phoneDuplicates.length > 0 && (
+            <p role="alert" data-testid="phone-duplicate" className="mt-2 rounded-xl bg-[#FBF1DC] px-3 py-2 text-sm text-[#8A5A0B]">
+              {phoneDuplicateMessage(phoneDuplicates)}
+            </p>
+          )}
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Lieu d'habitation *</label>
