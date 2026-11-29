@@ -162,6 +162,9 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
 
   if (reportType === 'adn') {
     const visitors = num(v.newVisitorMen) + num(v.newVisitorWomen);
+    const join = num(v.wantsToJoinMen) + num(v.wantsToJoinWomen);
+    const life = num(v.wantsLifeMen) + num(v.wantsLifeWomen);
+    const undecided = Math.max(0, visitors - join);
     return (
       <>
         <Section title="Nouveaux visiteurs" intro="Les personnes venues pour la première fois et reçues par l'ADN à ce culte.">
@@ -171,15 +174,20 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
           </div>
           <Total label="Total des nouveaux visiteurs" value={visitors} />
         </Section>
-        <Section title="Décisions" intro="Ce que les nouveaux visiteurs ont décidé.">
-          <NumField label="Indécis" value={v.undecided} onChange={set('undecided')} hint="Pas encore décidés." />
+        <Section title="Veulent rejoindre l'église" intro="Parmi ces nouveaux visiteurs, ceux qui veulent rejoindre l'église.">
           <div className="grid grid-cols-2 gap-3">
-            <NumField label="Veut rejoindre — Hommes" value={v.wantsToJoinMen} onChange={set('wantsToJoinMen')} />
-            <NumField label="Veut rejoindre — Femmes" value={v.wantsToJoinWomen} onChange={set('wantsToJoinWomen')} />
-            <NumField label="Donne sa vie — Hommes" value={v.wantsLifeMen} onChange={set('wantsLifeMen')} />
-            <NumField label="Donne sa vie — Femmes" value={v.wantsLifeWomen} onChange={set('wantsLifeWomen')} />
+            <NumField label="Hommes" value={v.wantsToJoinMen} onChange={set('wantsToJoinMen')} />
+            <NumField label="Femmes" value={v.wantsToJoinWomen} onChange={set('wantsToJoinWomen')} />
           </div>
-          <p className="text-xs text-[#5B6461]">« Veut rejoindre » : veut rejoindre l'église. « Donne sa vie » : donne sa vie à Jésus.</p>
+          <Total label="Indécis (calculé : ne veulent pas encore rejoindre)" value={undecided} />
+          {join > visitors && <Warning>Plus de personnes veulent rejoindre ({join}) qu'il n'y a de nouveaux visiteurs ({visitors}) : vérifiez les chiffres.</Warning>}
+        </Section>
+        <Section title="Ont donné leur vie à Jésus" intro="Parmi ces nouveaux visiteurs, qu'ils veuillent rejoindre l'église ou non. Une même personne peut être comptée ici et dans « Veulent rejoindre ».">
+          <div className="grid grid-cols-2 gap-3">
+            <NumField label="Hommes" value={v.wantsLifeMen} onChange={set('wantsLifeMen')} />
+            <NumField label="Femmes" value={v.wantsLifeWomen} onChange={set('wantsLifeWomen')} />
+          </div>
+          {life > visitors && <Warning>Plus de décisions ({life}) que de nouveaux visiteurs ({visitors}) : vérifiez les chiffres.</Warning>}
         </Section>
       </>
     );
