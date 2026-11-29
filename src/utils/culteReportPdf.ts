@@ -214,7 +214,10 @@ function buildWorship(b: PdfBuilder, report: CulteReport) {
   b.row((d as any).newcomersSource === 'adn' ? 'Conversions (rapport ADN)' : 'Conversions', `H: ${d.attendance?.conversions?.men || 0}  F: ${d.attendance?.conversions?.women || 0}`, true);
   b.totalBox('Total participants', String(d.totalParticipants || 0));
 
-  b.section((d as any).newcomersSource === 'adn' ? 'Nouveaux membres (rapport ADN)' : 'Nouveaux membres');
+  if (d.youtube) {
+    b.row('En ligne (YouTube)', `${d.youtube.views} vues${d.youtube.peakConcurrent != null ? ` · pic ${d.youtube.peakConcurrent}` : ''}`);
+  }
+  b.section((d as any).newcomersSource === 'adn' ? 'Nouveaux membres (rapport ADN)' : 'Nouveaux membres (provisoire, en attente du rapport ADN)');
   b.table3Row('Catégorie', 'Hommes', 'Femmes', true);
   b.table3Row('Adultes', String(d.newMembers?.men || 0), String(d.newMembers?.women || 0));
   b.table3Row('Enfants', String(d.newMembers?.children || 0), '—');

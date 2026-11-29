@@ -139,9 +139,23 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
           <Total label="Total des participants" value={participants} />
           <NumField label="Bloom (culte à part)" value={v.blooms} onChange={set('blooms')} hint="Le culte Bloom se tient à part : il n'est pas compté dans le total ci-dessus." />
         </Section>
-        <p className="rounded-xl bg-[#E3EEE9]/60 px-3 py-2 text-sm text-[#0E4D3F]">
-          Les nouveaux venus et les conversions sont comptés par l'ADN : c'est leur rapport qui fait foi, vous n'avez rien à saisir ici.
-        </p>
+        <Section
+          title="Conversions et nouveaux (chiffres provisoires)"
+          intro="Notez ce que vous avez constaté. Dès que l'ADN envoie son rapport pour ce culte, ses chiffres remplacent les vôtres : c'est lui qui fait foi."
+        >
+          <p className="text-sm font-medium text-[#1C2321]">Conversions (appel à donner sa vie à Jésus)</p>
+          <div className="grid grid-cols-2 gap-3">
+            <NumField label="Hommes" value={v.conversionMen} onChange={set('conversionMen')} />
+            <NumField label="Femmes" value={v.conversionWomen} onChange={set('conversionWomen')} />
+          </div>
+          <p className="text-sm font-medium text-[#1C2321] pt-2">Nouveaux venus</p>
+          <div className="grid grid-cols-3 gap-3">
+            <NumField label="Hommes" value={v.newMemberMen} onChange={set('newMemberMen')} />
+            <NumField label="Femmes" value={v.newMemberWomen} onChange={set('newMemberWomen')} />
+            <NumField label="Enfants" value={v.newMemberChildren} onChange={set('newMemberChildren')} />
+          </div>
+          <Total label="Total des nouveaux" value={num(v.newMemberMen) + num(v.newMemberWomen) + num(v.newMemberChildren)} />
+        </Section>
       </>
     );
   }

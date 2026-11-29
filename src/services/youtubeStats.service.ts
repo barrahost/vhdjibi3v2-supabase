@@ -107,6 +107,25 @@ export function exchangeYoutubeCodeOnce(code: string, redirectUri: string): Prom
 
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 
+/**
+ * Le direct YouTube d'un culte (lecture seule) : un direct commencé ce jour-là, le plus proche de l'heure prévue.
+ * Null s'il n'y en a pas, ou si les statistiques ne sont pas encore synchronisées.
+ */
+export async function findLiveForCulte(serviceDate: string, startTime?: string | null): Promise<YoutubeLive | null> {
+  const day = serviceDate.slice(0, 10);
+  const lives = (await listYoutubeLives()).filter((l) => {
+    const d = l.startedAt;
+    const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return local === day;
+  });
+  if (lives.length === 0) return null;
+  if (!startTime) return lives[lives.length - 1];
+  const [h, m] = startTime.split(':').map(Number);
+  const target = h * 60 + (m || 0);
+  const minutes = (l: YoutubeLive) => l.startedAt.getHours() * 60 + l.startedAt.getMinutes();
+  return lives.reduce((best, l) => (Math.abs(minutes(l) - target) < Math.abs(minutes(best) - target) ? l : best));
+}
+
 export async function listYoutubeLives(): Promise<YoutubeLive[]> {
   const { data, error } = await supabase
     .from('youtube_live_stats')

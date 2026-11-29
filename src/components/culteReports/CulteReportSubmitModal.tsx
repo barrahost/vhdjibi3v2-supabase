@@ -10,6 +10,7 @@ import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
 import { CulteMeetingService } from '../../services/culteBrief.service';
+import { findLiveForCulte, type YoutubeLive } from '../../services/youtubeStats.service';
 import type { BriefContent } from '../../types/culteBrief.types';
 import { useCulteModule } from '../../hooks/useCulteModule';
 import {
@@ -156,6 +157,21 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const handleFieldChange = <K extends keyof CulteReportFormValues>(key: K, value: CulteReportFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
   };
+
+  // Rapport du culte : le direct YouTube de ce culte, en lecture seule (statistiques déjà dans l'appli)
+  const [youtubeLive, setYoutubeLive] = useState<YoutubeLive | null | undefined>(undefined);
+  useEffect(() => {
+    setYoutubeLive(undefined);
+    if (reportType !== 'worship' || !selectedEvent) return;
+    let cancelled = false;
+    findLiveForCulte(selectedEvent.serviceDate, (selectedEvent as any).startTime ?? null)
+      .then((live) => !cancelled && setYoutubeLive(live))
+      .catch(() => !cancelled && setYoutubeLive(null));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportType, selectedEvent?.id]);
 
   // Rapport du culte : thème et orateur repris du brief de ce culte (à vérifier), sans écraser une saisie
   const [fromBrief, setFromBrief] = useState(false);
@@ -348,6 +364,16 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
       if (!reportId) {
         const data = buildCulteReportData(reportType, values);
         if (!data) throw new Error('Type de rapport inconnu');
+        if (reportType === 'worship' && youtubeLive) {
+          (data as any).youtube = {
+            videoId: youtubeLive.videoId,
+            title: youtubeLive.title,
+            views: youtubeLive.views,
+            peakConcurrent: youtubeLive.peakConcurrent,
+            avgViewDurationSec: youtubeLive.avgViewDurationSec,
+            liveViews: youtubeLive.liveViews,
+          };
+        }
 
         const report = await CulteReportService.submitReport({
           reportType,
@@ -666,6 +692,24 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
               </div>
             )}
             <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} />
+            {reportType === 'worship' && (
+              <div className="rounded-xl border border-[#E7E1D6] bg-white p-3 text-sm" data-testid="report-youtube">
+                <p className="font-semibold text-[#1C2321]">En ligne : direct YouTube (lecture seule)</p>
+                {youtubeLive === undefined ? (
+                  <p className="text-[#5B6461] mt-1">Recherche du direct de ce culte…</p>
+                ) : youtubeLive === null ? (
+                  <p className="text-[#5B6461] mt-1">Aucun direct trouvé pour ce culte (pas de diffusion, ou statistiques pas encore synchronisées).</p>
+                ) : (
+                  <div className="mt-1 text-[#1C2321] space-y-0.5">
+                    <p className="text-[#5B6461] truncate">{youtubeLive.title}</p>
+                    <p><strong>{youtubeLive.views.toLocaleString('fr-FR')}</strong> vues{youtubeLive.peakConcurrent != null && <> · pic de <strong>{youtubeLive.peakConcurrent}</strong> spectateurs en même temps</>}</p>
+                    {youtubeLive.avgViewDurationSec != null && (
+                      <p className="text-[#5B6461]">Durée moyenne de visionnage : {Math.round(youtubeLive.avgViewDurationSec / 60)} min</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </>
         )}
         {currentStep.key === 'data-before' && (

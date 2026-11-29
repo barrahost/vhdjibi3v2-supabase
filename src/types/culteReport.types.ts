@@ -49,6 +49,8 @@ export interface WorshipReportData {
   /** Heure réelle de début et de fin du culte (« HH:MM »). */
   actualStart?: string;
   actualEnd?: string;
+  /** Direct YouTube de ce culte, repris des statistiques de l'appli au moment du rapport (lecture seule). */
+  youtube?: { videoId: string; title: string; views: number; peakConcurrent: number | null; avgViewDurationSec: number | null; liveViews: number | null };
   attendance: {
     adults: GenderCount;
     children: { boys: number; girls: number };
