@@ -11,13 +11,14 @@ interface MobileTableViewProps {
   className?: string;
   /** Optional custom card renderer — replaces the generic column dump */
   mobileCard?: (item: any) => ReactNode;
+  emptyMessage?: ReactNode;
 }
 
-export function MobileTableView({ data, columns, onItemClick, className = '', mobileCard }: MobileTableViewProps) {
+export function MobileTableView({ data, columns, onItemClick, className = '', mobileCard, emptyMessage }: MobileTableViewProps) {
   if (data.length === 0) {
     return (
       <div className="text-center py-8 bg-white rounded-lg border">
-        <p className="text-gray-500">Aucune donnée disponible</p>
+        <div className="text-gray-500">{emptyMessage ?? 'Aucune donnée disponible'}</div>
       </div>
     );
   }

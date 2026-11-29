@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
 import { useAuth } from '../contexts/AuthContext';
@@ -285,6 +286,23 @@ export default function AssignedSouls() {
       <CustomTable
         data={sortedSouls}
         columns={columns}
+        emptyMessage={
+          searchTerm ? (
+            'Aucune âme ne correspond à cette recherche.'
+          ) : (
+            <div className="space-y-2 px-4 text-sm">
+              <p className="font-medium text-gray-700">Aucune âme ne vous est confiée pour le moment.</p>
+              <p>
+                Ici apparaissent les âmes venues au culte qu'un responsable vous a confiées pour les suivre comme berger(e).
+              </p>
+              <p>
+                Les personnes que vous avez évangélisées sont dans{' '}
+                <Link to="/ames-evangelisees" className="font-semibold text-[#0E4D3F] underline">Mes âmes évangélisées</Link>.
+                Quand l'une d'elles vient au culte, elle devient une âme de l'église et peut vous être confiée.
+              </p>
+            </div>
+          )
+        }
         mobileCard={(soul: Soul) => {
           const lastContact = lastContactMap.get(soul.id) || null;
           const days = lastContact ? Math.floor((Date.now() - lastContact.getTime()) / 86400000) : null;
