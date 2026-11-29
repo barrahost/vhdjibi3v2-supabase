@@ -24,7 +24,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, financeMissing, financeUnusualWarning, sortReportEvents } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
   isOpen: boolean;
@@ -239,7 +239,9 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           (ev) =>
             isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType) &&
             // ADN : la réception des nouveaux n'a lieu que le dimanche (la Gestion des cultes, elle, rapporte tous les cultes)
-            (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay()))
+            (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay())) &&
+            // Sainte Cène : cultes du dimanche, ou rupture de jeûne
+            (reportType !== 'sainte_cene' || isSainteCeneEvent(ev))
         )
       ),
     [events, meetingTypes, reportType]
@@ -349,6 +351,10 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         }
       }
       // Emmeraude : qui a compté, motif des offrandes spéciales
+      if (reportType === 'sainte_cene') {
+        const err = sainteCeneError(values);
+        if (err) { toast.error(err, { duration: 6000 }); return; }
+      }
       if (reportType === 'finance') {
         const missing = financeMissing(values);
         if (missing) { toast.error(missing, { duration: 6000 }); return; }
@@ -520,6 +526,12 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                 </p>
               )}
 
+              {reportType === 'sainte_cene' && (
+                <p className="mt-1 text-xs text-[#5B6461]">
+                  Les cultes du dimanche sont proposés. Sainte Cène de rupture de jeûne l'après-midi : utilisez « Créer ce culte » et donnez-lui un nom avec « Rupture de jeûne ».
+                </p>
+              )}
+
               {!showCreateEvent && !showEditEvent && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
                   <button
@@ -544,7 +556,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                       onClick={handleDismissEvent}
                       className="text-xs font-medium text-gray-400 hover:text-red-500"
                     >
-                      Retirer ce culte de ma liste (trop ancien)
+                      {reportType === 'sainte_cene' ? 'Pas de Sainte Cène à ce culte (jeûne) : le retirer de ma liste' : 'Retirer ce culte de ma liste (trop ancien)'}
                     </button>
                   )}
                 </div>

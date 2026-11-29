@@ -505,18 +505,18 @@ function getConfig(reportType: CulteReportType): Omit<DeptViewConfig, 'columns'>
         subtitle: 'Gérez les rapports de la Sainte Cène',
         statCards: [
           { label: 'Total Rapports', icon: BarChart3, color: 'teal', compute: (r) => r.length },
-          { label: 'Pains Totaux Distribués', icon: TrendingUp, color: 'green', borderHex: '#10B981', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).painsDistribuees || 0), 0) },
-          { label: 'Vins Totaux Distribués', icon: UserPlus, color: 'blue', borderHex: '#3B82F6', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).vinsDistribuees || 0), 0) },
+          { label: 'Morceaux de pain distribués', icon: TrendingUp, color: 'green', borderHex: '#10B981', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).painsDistribuees || 0), 0) },
+          { label: 'Mini-coupes distribuées', icon: UserPlus, color: 'blue', borderHex: '#3B82F6', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).vinsDistribuees || 0), 0) },
           { label: 'Dernier Rapport', icon: CalendarDays, color: 'purpleGray', compute: lastReportDateFull },
         ],
         summaryMetrics: [
-          { label: 'Pains distribués', bgClass: 'bg-amber-50', valueClass: () => 'text-amber-700', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).painsDistribuees || 0), 0) },
-          { label: 'Vins distribués', bgClass: 'bg-purple-50', valueClass: () => 'text-purple-700', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).vinsDistribuees || 0), 0) },
-          { label: 'Taux moy. pains', bgClass: 'bg-blue-50', suffix: '%', valueClass: rateColorClass, compute: (r) => avg(r.map((x) => {
+          { label: 'Pain distribué (morceaux)', bgClass: 'bg-amber-50', valueClass: () => 'text-amber-700', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).painsDistribuees || 0), 0) },
+          { label: 'Mini-coupes distribuées', bgClass: 'bg-purple-50', valueClass: () => 'text-purple-700', compute: (r) => r.reduce((s, x) => s + ((x.data as SainteCeneReportData).vinsDistribuees || 0), 0) },
+          { label: 'Taux moy. pain', bgClass: 'bg-blue-50', suffix: '%', valueClass: rateColorClass, compute: (r) => avg(r.map((x) => {
             const d = x.data as SainteCeneReportData;
             return d.painsPreparees > 0 ? Math.round((d.painsDistribuees / d.painsPreparees) * 100) : 0;
           })) },
-          { label: 'Taux moy. vins', bgClass: 'bg-green-50', suffix: '%', valueClass: rateColorClass, compute: (r) => avg(r.map((x) => {
+          { label: 'Taux moy. coupes', bgClass: 'bg-green-50', suffix: '%', valueClass: rateColorClass, compute: (r) => avg(r.map((x) => {
             const d = x.data as SainteCeneReportData;
             return d.vinsPreparees > 0 ? Math.round((d.vinsDistribuees / d.vinsPreparees) * 100) : 0;
           })) },
@@ -525,20 +525,20 @@ function getConfig(reportType: CulteReportType): Omit<DeptViewConfig, 'columns'>
           {
             key: 'distribution', label: 'Distribution',
             series: [
-              { key: 'painsPrep', label: 'Pains préparés', color: '#fbbf24', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).painsPreparees || 0 },
-              { key: 'painsDist', label: 'Pains distribués', color: '#d97706', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).painsDistribuees || 0 },
-              { key: 'vinsPrep', label: 'Vins préparés', color: '#a78bfa', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).vinsPreparees || 0 },
-              { key: 'vinsDist', label: 'Vins distribués', color: '#7c3aed', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).vinsDistribuees || 0 },
+              { key: 'painsPrep', label: 'Pain préparé (morceaux)', color: '#fbbf24', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).painsPreparees || 0 },
+              { key: 'painsDist', label: 'Pain distribué (morceaux)', color: '#d97706', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).painsDistribuees || 0 },
+              { key: 'vinsPrep', label: 'Mini-coupes préparées', color: '#a78bfa', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).vinsPreparees || 0 },
+              { key: 'vinsDist', label: 'Mini-coupes distribuées', color: '#7c3aed', type: 'bar', extractValue: (r) => (r.data as SainteCeneReportData).vinsDistribuees || 0 },
             ],
           },
           {
             key: 'taux', label: 'Taux %',
             series: [
-              { key: 'tauxPains', label: 'Taux pains %', color: '#d97706', type: 'line', extractValue: (r) => {
+              { key: 'tauxPains', label: 'Taux pain %', color: '#d97706', type: 'line', extractValue: (r) => {
                 const d = r.data as SainteCeneReportData;
                 return d.painsPreparees > 0 ? Math.round((d.painsDistribuees / d.painsPreparees) * 100) : 0;
               } },
-              { key: 'tauxVins', label: 'Taux vins %', color: '#7c3aed', type: 'line', extractValue: (r) => {
+              { key: 'tauxVins', label: 'Taux coupes %', color: '#7c3aed', type: 'line', extractValue: (r) => {
                 const d = r.data as SainteCeneReportData;
                 return d.vinsPreparees > 0 ? Math.round((d.vinsDistribuees / d.vinsPreparees) * 100) : 0;
               } },

@@ -26,6 +26,7 @@ export interface CulteReportFormValues {
   specialOfferingReason: string; countedBy: string;
 
   painsPreparees: string; vinsPreparees: string; painsDistribuees: string; vinsDistribuees: string;
+  servedBy: string;
 
   sonoBefore: Record<string, string>;
   sonoDuring: { proclamationLaunch: string; roomSoundQuality: string; liveStreaming: string; onlineSoundQuality: string; onlineVideoQuality: string; photoshootDuringService: string; technicalProblems: string };
@@ -69,6 +70,7 @@ export function blankFormValues(): CulteReportFormValues {
     specialOfferingReason: '', countedBy: '',
 
     painsPreparees: '0', vinsPreparees: '0', painsDistribuees: '0', vinsDistribuees: '0',
+    servedBy: '',
 
     // Points Sono : rien de coché d'avance, le responsable coche chaque point lui-même
     sonoBefore: {
@@ -135,6 +137,7 @@ export function valuesFromExistingData(reportType: CulteReportType, data: CulteR
         ...blank,
         painsPreparees: String(d.painsPreparees ?? 0), vinsPreparees: String(d.vinsPreparees ?? 0),
         painsDistribuees: String(d.painsDistribuees ?? 0), vinsDistribuees: String(d.vinsDistribuees ?? 0),
+        servedBy: d.servedBy ?? '',
       };
     }
     case 'sono': {
@@ -215,6 +218,7 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
         painsDistribuees: n(v.painsDistribuees), vinsDistribuees: n(v.vinsDistribuees),
         painsRestantes: n(v.painsPreparees) - n(v.painsDistribuees),
         vinsRestantes: n(v.vinsPreparees) - n(v.vinsDistribuees),
+        servedBy: v.servedBy.trim() || undefined,
       };
       return data;
     }
@@ -304,9 +308,8 @@ export function sonoMissingPoints(
     .flatMap((s) => s.points.filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim()).map((p) => p.label));
 }
 
-/** Emmeraude : ce qui manque avant d'envoyer (qui a compté, motif des offrandes spéciales). */
+/** Emmeraude : ce qui manque avant d'envoyer (motif des offrandes spéciales). « Compté par » reste facultatif. */
 export function financeMissing(values: CulteReportFormValues): string | null {
-  if (!values.countedBy.trim()) return 'Indiquez qui a compté l\'argent (« Compté par »).';
   if (moneyValue(values.specialOfferings) > 0 && !values.specialOfferingReason.trim()) return 'Indiquez le motif des offrandes spéciales.';
   return null;
 }
@@ -334,4 +337,23 @@ export function financeUnusualWarning(values: CulteReportFormValues, past: { dat
   }
   if (notes.length === 0) return null;
   return `${notes.join(' ; ')}. Vérifiez qu'il n'y a pas un zéro en trop ou en moins. Le montant est-il correct ?`;
+}
+
+/** Sainte Cène : plus de distribués que de préparés → on bloque (erreur de saisie). */
+export function sainteCeneError(values: CulteReportFormValues): string | null {
+  const problems: string[] = [];
+  if (n(values.painsDistribuees) > n(values.painsPreparees)) problems.push('morceaux de pain');
+  if (n(values.vinsDistribuees) > n(values.vinsPreparees)) problems.push('mini-coupes');
+  return problems.length
+    ? `Plus de ${problems.join(' et de ')} distribués que de préparés : corrigez les chiffres avant de continuer.`
+    : null;
+}
+
+/**
+ * Cultes proposés pour la Sainte Cène : ceux du dimanche (matin ou après-midi),
+ * plus une Sainte Cène de rupture de jeûne un autre jour.
+ */
+export function isSainteCeneEvent(ev: { serviceDate: string; meetingTypeName: string }): boolean {
+  const day = new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay();
+  return day === 0 || /je[uû]ne|rupture|sainte\s*c[eè]ne/i.test(ev.meetingTypeName);
 }

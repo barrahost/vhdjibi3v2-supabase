@@ -181,20 +181,21 @@ function renderBody(report: CulteReport) {
             <Field label="Date" value={new Date(report.serviceDate).toLocaleDateString('fr-FR')} />
             <Field label="Soumis par" value={report.submittedByName} />
           </div>
-          <Section title="Pains">
+          <Section title="Pain (morceaux)">
             <div className="grid grid-cols-3 gap-4">
               <Field label="Préparés" value={d.painsPreparees || 0} />
               <Field label="Distribués" value={d.painsDistribuees || 0} />
               <Field label="Restants" value={d.painsRestantes || 0} />
             </div>
           </Section>
-          <Section title="Vins">
+          <Section title="Vin (mini-coupes)">
             <div className="grid grid-cols-3 gap-4">
               <Field label="Préparés" value={d.vinsPreparees || 0} />
               <Field label="Distribués" value={d.vinsDistribuees || 0} />
               <Field label="Restants" value={d.vinsRestantes || 0} />
             </div>
           </Section>
+          {d.servedBy && <Field label="Servie par" value={d.servedBy} />}
         </>
       );
     }
