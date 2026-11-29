@@ -9,6 +9,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
+import { CulteMeetingService } from '../../services/culteBrief.service';
+import type { BriefContent } from '../../types/culteBrief.types';
 import { useCulteModule } from '../../hooks/useCulteModule';
 import {
   CulteReportType,
@@ -96,7 +98,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
 
   // Nom de l'étape de saisie, dans les mots du département
   const DATA_STEP_LABELS: Partial<Record<CulteReportType, string>> = {
-    worship: 'Présence et conversions',
+    worship: 'Présence',
     adn: 'Nouveaux visiteurs et décisions',
     finance: 'Offrandes',
     sainte_cene: 'Pains et vins',
@@ -154,6 +156,32 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const handleFieldChange = <K extends keyof CulteReportFormValues>(key: K, value: CulteReportFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
   };
+
+  // Rapport du culte : thème et orateur repris du brief de ce culte (à vérifier), sans écraser une saisie
+  const [fromBrief, setFromBrief] = useState(false);
+  useEffect(() => {
+    setFromBrief(false);
+    if (reportType !== 'worship' || !selectedEventId) return;
+    let cancelled = false;
+    CulteMeetingService.get<BriefContent>(selectedEventId, 'brief')
+      .then((brief) => {
+        const c = brief?.content;
+        if (cancelled || !c) return;
+        const theme = (c.theme || '').trim();
+        const preacher = (c.preacher || '').trim();
+        if (!theme && !preacher) return;
+        setValues((prev) => ({
+          ...prev,
+          messageTheme: prev.messageTheme || theme,
+          speakerName: prev.speakerName || preacher,
+        }));
+        setFromBrief(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [reportType, selectedEventId]);
 
   // ADN uniquement : pre-remplit les compteurs a partir des ames deja rattachees a ce culte
   // (recues via les liens 1er/2e Culte) -- evite au responsable de tout ressaisir. Reste modifiable.
@@ -604,7 +632,13 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                   {speakers.map((sp) => (
                     <option key={sp.id} value={sp.name}>{sp.name}</option>
                   ))}
+                  {values.speakerName && !speakers.some((sp) => sp.name === values.speakerName) && (
+                    <option value={values.speakerName}>{values.speakerName}</option>
+                  )}
                 </select>
+                {fromBrief && (
+                  <p className="mt-1 text-xs text-[#0E4D3F]">Thème et orateur repris du brief de ce culte : vérifiez-les.</p>
+                )}
               </div>
             )}
           </div>

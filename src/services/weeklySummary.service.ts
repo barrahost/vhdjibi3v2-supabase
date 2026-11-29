@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
+import { indexAdnReports, withAdnNewcomers } from '../lib/worshipNewcomers';
 import { addDaysISO, formatDayFr, shortServiceLabel, todayISO } from '../lib/culteTiming';
 
 // Résumé de la semaine pour les pasteurs : l'appli rassemble des CHIFFRES (jamais de nom ni de numéro),
@@ -58,12 +59,12 @@ export async function gatherWeeklyFacts() {
   const startTs = `${start}T00:00:00`;
   const prevStartTs = `${prevStart}T00:00:00`;
 
-  const [worship, reports, events, actions, soulsNew, soulsPrev, evangNew, evangPrev, evangUnassigned, inter, interPrev, leaves, prayers] =
+  const [worship, reports, adnReports, events, actions, soulsNew, soulsPrev, evangNew, evangPrev, evangUnassigned, inter, interPrev, leaves, prayers] =
     await Promise.all([
       safe(() =>
         supabase
           .from('culte_reports')
-          .select('service_date, meeting_type_name, data')
+          .select('event_id, service_date, meeting_type_name, data')
           .eq('church_id', churchId)
           .eq('report_type', 'worship')
           .gte('service_date', prevStart)
@@ -71,6 +72,15 @@ export async function gatherWeeklyFacts() {
       ),
       safe(() =>
         supabase.from('culte_reports').select('report_type, department_name').eq('church_id', churchId).gte('service_date', start).lte('service_date', end)
+      ),
+      safe(() =>
+        supabase
+          .from('culte_reports')
+          .select('event_id, service_date, meeting_type_name, data')
+          .eq('church_id', churchId)
+          .eq('report_type', 'adn')
+          .gte('service_date', prevStart)
+          .lte('service_date', end)
       ),
       safe(() =>
         supabase.from('culte_events').select('id, service_date, meeting_type_name').eq('church_id', churchId).gte('service_date', start).lte('service_date', end)
@@ -90,7 +100,9 @@ export async function gatherWeeklyFacts() {
     ]);
 
   // Cultes : participants et nouveaux, cette semaine et la précédente
-  const worshipRows: any[] = (worship as any)?.data ?? [];
+  // Nouveaux : c'est le rapport ADN du même culte qui fait foi
+  const adnIndex = indexAdnReports(((adnReports as any)?.data ?? []) as any[]);
+  const worshipRows: any[] = (((worship as any)?.data ?? []) as any[]).map((r) => withAdnNewcomers(r, adnIndex));
   const toCulte = (r: any) => ({
     date: formatDayFr(r.service_date),
     culte: r.meeting_type_name ? shortServiceLabel(r.meeting_type_name) : 'culte',

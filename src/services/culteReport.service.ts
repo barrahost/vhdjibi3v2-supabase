@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { indexAdnReports, withAdnNewcomers } from '../lib/worshipNewcomers';
 import { getChurchId } from '../lib/churchId';
 import { probeCulteModule } from '../lib/culteModule';
 import {
@@ -144,7 +145,21 @@ export const CulteReportService = {
 
     const { data, error } = await query;
     if (error) throw error;
-    return (data ?? []).map(mapReport);
+    const rows = data ?? [];
+    // Rapports du culte : nouveaux et conversions repris du rapport ADN du même culte (il fait foi)
+    if (filters.reportType === 'worship' && rows.length > 0) {
+      const dates = rows.map((r: any) => r.service_date).sort();
+      const { data: adn } = await supabase
+        .from('culte_reports')
+        .select('event_id, service_date, meeting_type_name, data')
+        .eq('church_id', getChurchId())
+        .eq('report_type', 'adn')
+        .gte('service_date', dates[0])
+        .lte('service_date', dates[dates.length - 1]);
+      const index = indexAdnReports(adn ?? []);
+      return rows.map((r: any) => mapReport(withAdnNewcomers(r, index)));
+    }
+    return rows.map(mapReport);
   },
 
   /** Parmi ces culte_events, lesquels ont deja un rapport soumis pour ce type ? -- utilise pour

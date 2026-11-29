@@ -113,8 +113,8 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
   ) => onChange(key, e.target.value as CulteReportFormValues[K]);
 
   if (reportType === 'worship') {
+    // Total des participants : fidèles + enfants + B.O.S.S en service ; les Bloom (culte à part) n'y sont pas
     const participants = num(v.adultMen) + num(v.adultWomen) + num(v.childBoys) + num(v.childGirls) + num(v.servedMen) + num(v.servedWomen);
-    const newMembers = num(v.newMemberMen) + num(v.newMemberWomen) + num(v.newMemberBlooms) + num(v.newMemberChildren);
     return (
       <>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -127,33 +127,21 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
             <input type="text" value={v.messageSource} onChange={set('messageSource')} placeholder="ex : Jean 3.16" className={inputCls} />
           </label>
         </div>
-        <Section title="Présence" intro="Comptez toutes les personnes présentes à ce culte, B.O.S.S (serviteurs en service) compris.">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <NumField label="Hommes" value={v.adultMen} onChange={set('adultMen')} />
-            <NumField label="Femmes" value={v.adultWomen} onChange={set('adultWomen')} />
-            <NumField label="Garçons" value={v.childBoys} onChange={set('childBoys')} />
-            <NumField label="Filles" value={v.childGirls} onChange={set('childGirls')} />
-            <NumField label="B.O.S.S hommes" value={v.servedMen} onChange={set('servedMen')} />
-            <NumField label="B.O.S.S femmes" value={v.servedWomen} onChange={set('servedWomen')} />
-            <NumField label="Bloom" value={v.blooms} onChange={set('blooms')} />
-          </div>
-          <Total label="Total des participants (sans les Bloom)" value={participants} />
-        </Section>
-        <Section title="Conversions" intro="Les personnes qui ont donné leur vie à Jésus pendant ce culte.">
+        <Section title="Présence" intro="Comptez chaque personne une seule fois : les fidèles d'un côté, les B.O.S.S en service de l'autre.">
           <div className="grid grid-cols-2 gap-3">
-            <NumField label="Hommes" value={v.conversionMen} onChange={set('conversionMen')} />
-            <NumField label="Femmes" value={v.conversionWomen} onChange={set('conversionWomen')} />
+            <NumField label="Hommes" value={v.adultMen} onChange={set('adultMen')} hint="Fidèles, sans les B.O.S.S en service." />
+            <NumField label="Femmes" value={v.adultWomen} onChange={set('adultWomen')} hint="Fidèles, sans les B.O.S.S en service." />
+            <NumField label="Garçons" value={v.childBoys} onChange={set('childBoys')} hint="Chiffre transmis par l'Ecodim." />
+            <NumField label="Filles" value={v.childGirls} onChange={set('childGirls')} hint="Chiffre transmis par l'Ecodim." />
+            <NumField label="B.O.S.S hommes" value={v.servedMen} onChange={set('servedMen')} hint="Serviteurs en service à ce culte." />
+            <NumField label="B.O.S.S femmes" value={v.servedWomen} onChange={set('servedWomen')} hint="Serviteurs en service à ce culte." />
           </div>
+          <Total label="Total des participants" value={participants} />
+          <NumField label="Bloom (culte à part)" value={v.blooms} onChange={set('blooms')} hint="Le culte Bloom se tient à part : il n'est pas compté dans le total ci-dessus." />
         </Section>
-        <Section title="Nouveaux membres" intro="Les nouveaux accueillis à ce culte.">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <NumField label="Hommes" value={v.newMemberMen} onChange={set('newMemberMen')} />
-            <NumField label="Femmes" value={v.newMemberWomen} onChange={set('newMemberWomen')} />
-            <NumField label="Bloom" value={v.newMemberBlooms} onChange={set('newMemberBlooms')} />
-            <NumField label="Enfants" value={v.newMemberChildren} onChange={set('newMemberChildren')} />
-          </div>
-          <Total label="Total des nouveaux membres" value={newMembers} />
-        </Section>
+        <p className="rounded-xl bg-[#E3EEE9]/60 px-3 py-2 text-sm text-[#0E4D3F]">
+          Les nouveaux venus et les conversions sont comptés par l'ADN : c'est leur rapport qui fait foi, vous n'avez rien à saisir ici.
+        </p>
       </>
     );
   }

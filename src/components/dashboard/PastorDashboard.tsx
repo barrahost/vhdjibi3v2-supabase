@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { indexAdnReports, withAdnNewcomers } from '../../lib/worshipNewcomers';
 import { getChurchId } from '../../lib/churchId';
 import { formatDate } from '../../utils/dateUtils';
 import { useCulteModule } from '../../hooks/useCulteModule';
@@ -61,7 +62,7 @@ export function PastorDashboard() {
             .select('id, shepherd_id, created_at, wants_to_give_life, spiritual_profile')
             .eq('church_id', churchId).eq('status', 'active'),
           supabase.from('culte_reports')
-            .select('service_date, meeting_type_name, data')
+            .select('event_id, service_date, meeting_type_name, data')
             .eq('church_id', churchId).eq('report_type', 'worship')
             .order('service_date', { ascending: false }).limit(2),
           supabase.from('leave_requests')
@@ -90,7 +91,16 @@ export function PastorDashboard() {
           baptized: souls.filter((s: any) => s.spiritual_profile?.isBaptized).length,
         });
 
-        const [last, prev] = worshipRes.data || [];
+        const [lastRaw, prev] = worshipRes.data || [];
+        // Nouveaux : c'est le rapport ADN du même culte qui fait foi
+        let last = lastRaw;
+        if (lastRaw) {
+          const { data: adnRows } = await supabase
+            .from('culte_reports')
+            .select('event_id, service_date, meeting_type_name, data')
+            .eq('church_id', churchId).eq('report_type', 'adn').eq('service_date', lastRaw.service_date);
+          last = withAdnNewcomers(lastRaw, indexAdnReports(adnRows || []));
+        }
         if (last) {
           setLastWorship({
             date: last.service_date,

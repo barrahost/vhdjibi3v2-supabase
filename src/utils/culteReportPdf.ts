@@ -206,17 +206,16 @@ function buildWorship(b: PdfBuilder, report: CulteReport) {
   b.section('Présence');
   b.table3Row('Catégorie', 'Hommes / Garçons', 'Femmes / Filles', true);
   b.table3Row('Adultes', String(d.attendance?.adults?.men || 0), String(d.attendance?.adults?.women || 0));
-  b.table3Row('Boss (servis)', String(d.attendance?.served?.men || 0), String(d.attendance?.served?.women || 0));
+  b.table3Row('B.O.S.S en service', String(d.attendance?.served?.men || 0), String(d.attendance?.served?.women || 0));
   b.table3Row('Enfants', String(d.attendance?.children?.boys || 0), String(d.attendance?.children?.girls || 0));
   b.y += 2;
-  b.row('Blooms', String(d.attendance?.blooms || 0));
-  b.row('Conversions', `H: ${d.attendance?.conversions?.men || 0}  F: ${d.attendance?.conversions?.women || 0}`, true);
+  b.row('Bloom (culte à part, hors total)', String(d.attendance?.blooms || 0));
+  b.row((d as any).newcomersSource === 'adn' ? 'Conversions (rapport ADN)' : 'Conversions', `H: ${d.attendance?.conversions?.men || 0}  F: ${d.attendance?.conversions?.women || 0}`, true);
   b.totalBox('Total participants', String(d.totalParticipants || 0));
 
-  b.section('Nouveaux membres');
+  b.section((d as any).newcomersSource === 'adn' ? 'Nouveaux membres (rapport ADN)' : 'Nouveaux membres');
   b.table3Row('Catégorie', 'Hommes', 'Femmes', true);
   b.table3Row('Adultes', String(d.newMembers?.men || 0), String(d.newMembers?.women || 0));
-  b.table3Row('Blooms', String(d.newMembers?.blooms || 0), '—');
   b.table3Row('Enfants', String(d.newMembers?.children || 0), '—');
   b.totalBox('Total nouveaux membres', String(d.totalNewMembers || 0));
 

@@ -78,13 +78,16 @@ function renderBody(report: CulteReport) {
                 <p>Filles : {d.attendance?.children?.girls || 0}</p>
               </div>
               <div>
-                <h4 className="font-medium text-gray-700 mb-2">Boss ayant servi</h4>
+                <h4 className="font-medium text-gray-700 mb-2">B.O.S.S en service</h4>
                 <p>Hommes : {d.attendance?.served?.men || 0}</p>
                 <p>Femmes : {d.attendance?.served?.women || 0}</p>
-                <p>Blooms : {d.attendance?.blooms || 0}</p>
               </div>
             </div>
+            <p className="mt-3 text-sm text-gray-600">Bloom (culte à part, hors total) : {d.attendance?.blooms || 0}</p>
           </Section>
+          {(d as any).newcomersSource === 'adn' && (
+            <p className="text-xs text-[#0E4D3F] bg-[#E3EEE9]/60 rounded-lg px-3 py-2">Conversions et nouveaux : chiffres du rapport ADN de ce culte (il fait foi).</p>
+          )}
           <Section title="Appel à conversion">
             <div className="grid grid-cols-2 gap-4">
               <Field label="Hommes" value={d.attendance?.conversions?.men || 0} />
@@ -92,10 +95,9 @@ function renderBody(report: CulteReport) {
             </div>
           </Section>
           <Section title="Nouveaux reçus">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <Field label="Hommes" value={d.newMembers?.men || 0} />
               <Field label="Femmes" value={d.newMembers?.women || 0} />
-              <Field label="Blooms" value={d.newMembers?.blooms || 0} />
               <Field label="Enfants" value={d.newMembers?.children || 0} />
             </div>
           </Section>
