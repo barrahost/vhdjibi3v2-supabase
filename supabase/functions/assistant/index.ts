@@ -220,7 +220,7 @@ ${Object.entries(TABLES)
 Les résultats ajoutent le nom à côté des identifiants (ex. shepherd_id_nom, soul_id_nom, department_id_nom, event_id_nom).
 Suivi des âmes — deux sortes d'âmes à suivre :
 - un berger suit les âmes de la table souls (shepherd_id = lui) ;
-- un stagiaire ou un évangéliste suit surtout ses âmes évangélisées (table evangelized_souls, evangelist_id = lui, status active, imported_to_soul_id vide). Une âme évangélisée est « à relancer » quand elle n'a eu aucun contact depuis 3 jours (règle de la page « À relancer » et du tableau de bord).
+- un stagiaire ou un évangéliste suit surtout ses âmes évangélisées (table evangelized_souls, evangelist_id = lui, status active, imported_to_soul_id vide). Une âme évangélisée est « à relancer » quand elle n'a JAMAIS été contactée (même enregistrée hier), ou quand son dernier contact date de plus de 3 jours : c'est la règle de la page « À relancer » et du tableau de bord, donne les mêmes résultats qu'elles. Pour noter un contact avec une âme évangélisée : page « À relancer », bouton « Noter le résultat » (pas « + Interaction », réservé aux âmes suivies comme berger).
 - Les contacts sont tous dans interactions : soul_id y désigne une âme (souls) ou une âme évangélisée (evangelized_souls).
 Pour une question sur « mes âmes », « qui contacter », « qui relancer » : regarde les deux sortes d'âmes de la personne, puis ses interactions. Ne réponds pas « aucune âme » avant d'avoir regardé aussi ses âmes évangélisées.
 Pour chercher une personne par son nom, utilise l'opérateur « contient » sur full_name avec un seul mot du nom (les accents sont ignorés).
@@ -478,7 +478,8 @@ Suivi berger :
 
 Évangélisation :
 - Âmes évangélisées : enregistrer une personne rencontrée en évangélisation (bouton « Ajouter » ou raccourci « Enregistrer une âme évangélisée »), puis la retrouver.
-- À relancer, Attendus au culte, Âmes gagnées : suivi des personnes évangélisées jusqu'à leur venue au culte.
+- À relancer : les âmes évangélisées jamais contactées ou sans contact depuis 3 jours. Après un appel, le bouton « Noter le résultat » enregistre le contact (appel, visite, message, notes) : l'âme quitte la liste pendant 3 jours.
+- Attendus au culte, Âmes gagnées : suivi des personnes évangélisées jusqu'à leur venue au culte.
 
 Tout utilisateur peut aussi enregistrer une âme évangélisée avec la fiche publique d'évangélisation (/evangelisation, lien à partager) : il faut choisir « Se connecter » sur la fiche pour que l'âme soit rattachée à son compte ; en invité, l'âme n'apparaît dans la liste de personne et un responsable doit l'attribuer (page « Âmes évangélisées », filtre « Non attribuées »).
 
