@@ -503,7 +503,61 @@ export const CulteInstructionService = {
 };
 
 // ── Reprise du brief d'un culte vers un autre (1er culte → 2e culte du dimanche) ─────────────────
+/** Ce qui se reprend d'une semaine sur l'autre ; le reste (thème, prédicateur, dirigeant, verset…) change à chaque culte. */
+const TEMPLATE_KEYS = ['moments', 'pastorAnnouncements', 'leaderAnnouncements', 'ficheTitle', 'footerNote', 'communionLeads'] as const;
+
 export const CulteBriefCopyService = {
+  /** Le dernier culte du même type (même nom) avant celui-ci qui a un brief : il sert de modèle. */
+  async lastSameType(event: { id: string; serviceDate: string; meetingTypeName: string }): Promise<{ id: string; serviceDate: string } | null> {
+    const { data: events, error } = await supabase
+      .from('culte_events')
+      .select('id, service_date')
+      .eq('church_id', getChurchId())
+      .eq('meeting_type_name', event.meetingTypeName)
+      .lt('service_date', event.serviceDate)
+      .order('service_date', { ascending: false })
+      .limit(8);
+    if (error || !events?.length) return null;
+    const { data: briefs } = await supabase
+      .from('culte_meetings')
+      .select('event_id')
+      .eq('church_id', getChurchId())
+      .eq('kind', 'brief')
+      .in('event_id', events.map((e: any) => e.id));
+    const withBrief = new Set((briefs ?? []).map((b: any) => b.event_id));
+    const found = events.find((e: any) => withBrief.has(e.id));
+    return found ? { id: found.id, serviceDate: String(found.service_date) } : null;
+  },
+
+  /**
+   * Part du brief d'un culte précédent du même type : programme minuté (mêmes heures), moments, annonces,
+   * titre et note de la fiche, responsables de la Sainte Cène. Le thème, le prédicateur, le dirigeant,
+   * le verset et les points propres à la semaine restent vides.
+   */
+  async fromTemplate(fromId: string, toId: string, actor: Actor): Promise<void> {
+    const [meeting, items] = await Promise.all([CulteMeetingService.get<BriefContent>(fromId, 'brief'), CulteRunSheetService.list(fromId)]);
+    const source = meeting?.content ?? {};
+    const patch: Partial<BriefContent> = {};
+    TEMPLATE_KEYS.forEach((key) => {
+      const value = source[key];
+      if (value !== undefined && value !== null && value !== '') (patch as any)[key] = value;
+    });
+    if (Object.keys(patch).length) await CulteMeetingService.savePatch<BriefContent>(toId, 'brief', patch, actor);
+    await CulteRunSheetService.insertMany(
+      toId,
+      items.map((item) => ({
+        startTime: item.startTime,
+        title: item.title,
+        departmentName: item.departmentName,
+        responsibleName: item.responsibleName,
+        support: item.support,
+        needsRegie: item.needsRegie,
+        durationMin: item.durationMin,
+        notes: null,
+      }))
+    );
+  },
+
   /**
    * Copie thème/vision/consignes, conducteur et consignes du culte `from` vers `to` (qui doit être
    * vide). Les heures du conducteur sont décalées de l'écart entre les deux débuts de culte.

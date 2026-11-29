@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { BRIEF_FIELDS } from '../../data/culteGuide';
 import { useChurch } from '../../contexts/ChurchContext';
 import { ficheBranding, sanitizeBriefContent, type FicheDefaults } from '../../lib/timingSheet';
-import { compareEventsInDay, formatDayFr, formatRangeFr, formatTimeFr, shortServiceLabel } from '../../lib/culteTiming';
+import { compareEventsInDay, formatDateFr, formatDayFr, formatRangeFr, formatTimeFr, shortServiceLabel } from '../../lib/culteTiming';
 import {
   CulteBriefCopyService,
   CulteInstructionService,
@@ -235,6 +235,33 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
     }
   };
 
+  // Modèle : le dernier brief du même culte (ex. le 1er culte du dimanche précédent)
+  const [template, setTemplate] = useState<{ id: string; serviceDate: string } | null>(null);
+  useEffect(() => {
+    setTemplate(null);
+    if (!access.isManager) return;
+    let cancelled = false;
+    CulteBriefCopyService.lastSameType(event)
+      .then((t) => !cancelled && setTemplate(t))
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [event.id, event.serviceDate, event.meetingTypeName, access.isManager]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleFromTemplate = async () => {
+    if (!template) return;
+    setSaving(true);
+    try {
+      await CulteBriefCopyService.fromTemplate(template.id, event.id, actor);
+      toast.success('Programme, moments et annonces repris : complétez le thème, le prédicateur, le dirigeant et le verset');
+      await load();
+      onChanged?.();
+    } catch (error: any) {
+      toast.error(error?.message || 'Erreur lors de la reprise du brief');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleCopyFromPrevious = async () => {
     if (!previous) return;
     setSaving(true);
@@ -369,6 +396,17 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
           <>La <strong>fiche de timing</strong> à imprimer se fait toute seule (bouton « Télécharger le PDF »).</>,
         ]}
       />
+
+      {template && isEmpty && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#0E4D3F]/30 bg-[#0E4D3F]/5 p-4" data-testid="brief-template">
+          <p className="text-sm text-gray-700">
+            Ne partez pas de zéro : reprenez le brief du <strong>{formatDateFr(template.serviceDate)}</strong> (même culte). Le programme, les moments et les annonces sont repris ; le thème, le prédicateur, le dirigeant et le verset restent à remplir.
+          </p>
+          <button type="button" onClick={handleFromTemplate} disabled={saving} className={secondaryBtn}>
+            <Copy className="w-4 h-4" /> Partir du brief du {formatDateFr(template.serviceDate)}
+          </button>
+        </div>
+      )}
 
       {previous && isEmpty && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#0E4D3F]/30 bg-[#0E4D3F]/5 p-4">
