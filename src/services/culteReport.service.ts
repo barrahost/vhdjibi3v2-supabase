@@ -164,6 +164,20 @@ export const CulteReportService = {
 
   /** Parmi ces culte_events, lesquels ont deja un rapport soumis pour ce type ? -- utilise pour
    * fermer les liens de reception d'ames ADN une fois le rapport ADN du culte soumis. */
+  /** Cultes clôturés : leur débrief est clôturé, on n'y rattache plus de rapport. */
+  async closedEventIds(eventIds: string[]): Promise<Set<string>> {
+    if (eventIds.length === 0) return new Set();
+    const { data, error } = await supabase
+      .from('culte_meetings')
+      .select('event_id')
+      .eq('church_id', getChurchId())
+      .eq('kind', 'debrief')
+      .eq('status', 'done')
+      .in('event_id', eventIds);
+    if (error) return new Set();
+    return new Set((data ?? []).map((r: any) => r.event_id));
+  },
+
   /** Cultes dont le brief indique « Pas de Sainte Cène » (rapport Sainte Cène sans objet). */
   async noCommunionEventIds(eventIds: string[]): Promise<Set<string>> {
     if (eventIds.length === 0) return new Set();

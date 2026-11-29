@@ -55,13 +55,16 @@ async function loadTodos(departmentIds: string[] | null, pastDays: number): Prom
   const eventIds = events.map((e) => e.id);
   const types = Array.from(new Set(departments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)])));
 
-  const [briefsRes, reportsRes, academie, dismissed] = await Promise.all([
+  const [briefsRes, reportsRes, academie, dismissed, closedRes] = await Promise.all([
     supabase.from('culte_meetings').select('event_id, content').eq('church_id', getChurchId()).eq('kind', 'brief').in('event_id', eventIds),
     supabase.from('culte_reports').select('event_id, report_type').eq('church_id', getChurchId()).in('event_id', eventIds).in('report_type', types),
     types.includes('academie') ? AcademieSettingsService.get() : Promise.resolve(null),
     Promise.all(types.map(async (t) => [t, await CulteEventService.getDismissedEventIds(t).catch(() => new Set<string>())] as const)),
+    supabase.from('culte_meetings').select('event_id').eq('church_id', getChurchId()).eq('kind', 'debrief').eq('status', 'done').in('event_id', eventIds),
   ]);
   if (briefsRes.error) throw briefsRes.error;
+  // Débrief clôturé : le culte est fermé, ses rapports ne sont plus attendus
+  const closed = new Set((closedRes.data ?? []).map((r: any) => r.event_id));
   if (reportsRes.error) throw reportsRes.error;
 
   // Seuls les cultes qui ont un brief déclenchent les rapports
@@ -73,7 +76,7 @@ async function loadTodos(departmentIds: string[] | null, pastDays: number): Prom
   const todos: ReportTodo[] = [];
   for (const event of events) {
     const brief = briefs.get(event.id);
-    if (!brief) continue;
+    if (!brief || closed.has(event.id)) continue;
     for (const dept of departments) {
       const type = DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(dept.name)];
       if (done.has(`${event.id}|${type}`) || dismissedByType.get(type)?.has(event.id)) continue;

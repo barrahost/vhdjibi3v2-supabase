@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { CulteActionService } from '../../services/culteAction.service';
 import { applyReportToControl } from '../../services/reportControlLink.service';
 import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
+import { CULTE_MODULE_START_DATE } from '../../lib/culteModule';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
@@ -114,7 +115,18 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
           .filter((id) => reportType !== 'academie' || academieSettings.openClasses.every((c) => academieReportedClasses(ownReports, id).has(c)))
       );
       const noCommunion = reportType === 'sainte_cene' ? await CulteReportService.noCommunionEventIds(recentEvents.map((ev) => ev.id)) : new Set<string>();
-      setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id) && !noCommunion.has(ev.id)));
+      // Rapports à partir du démarrage (29/11/2026) ; un culte dont le débrief est clôturé est fermé
+      const closed = await CulteReportService.closedEventIds(recentEvents.map((ev) => ev.id));
+      setEvents(
+        recentEvents.filter(
+          (ev) =>
+            ev.serviceDate.slice(0, 10) >= CULTE_MODULE_START_DATE &&
+            !closed.has(ev.id) &&
+            !alreadyUsed.has(ev.id) &&
+            !dismissedIds.has(ev.id) &&
+            !noCommunion.has(ev.id)
+        )
+      );
     } catch (error) {
       console.error('Error loading culte events:', error);
       toast.error('Erreur lors du chargement des cultes');

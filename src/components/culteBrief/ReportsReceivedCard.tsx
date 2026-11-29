@@ -33,6 +33,9 @@ export default function ReportsReceivedCard({ eventId }: { eventId: string }) {
           <p className="text-xs text-[#8A5A0B]">En attente : {waiting.map((r) => CULTE_REPORT_TYPE_LABELS[r.reportType]).join(', ')}</p>
         )}
       </div>
+      {waiting.length > 0 && (
+        <p className="text-xs text-[#5B6461]">Clôturer le débrief ferme ce culte : les rapports en attente ne pourront plus y être rattachés.</p>
+      )}
       <ul className="flex flex-wrap gap-2">
         {list.map((r) => (
           <li key={r.reportType}>
