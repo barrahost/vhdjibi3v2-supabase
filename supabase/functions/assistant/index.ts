@@ -218,6 +218,11 @@ ${Object.entries(TABLES)
   .map(([name, t]) => `- ${name} : ${t.about}`)
   .join('\n')}
 Les résultats ajoutent le nom à côté des identifiants (ex. shepherd_id_nom, soul_id_nom, department_id_nom, event_id_nom).
+Suivi des âmes — deux sortes d'âmes à suivre :
+- un berger suit les âmes de la table souls (shepherd_id = lui) ;
+- un stagiaire ou un évangéliste suit surtout ses âmes évangélisées (table evangelized_souls, evangelist_id = lui, status active, imported_to_soul_id vide). Une âme évangélisée est « à relancer » quand elle n'a eu aucun contact depuis 3 jours (règle de la page « À relancer » et du tableau de bord).
+- Les contacts sont tous dans interactions : soul_id y désigne une âme (souls) ou une âme évangélisée (evangelized_souls).
+Pour une question sur « mes âmes », « qui contacter », « qui relancer » : regarde les deux sortes d'âmes de la personne, puis ses interactions. Ne réponds pas « aucune âme » avant d'avoir regardé aussi ses âmes évangélisées.
 Pour chercher une personne par son nom, utilise l'opérateur « contient » sur full_name avec un seul mot du nom (les accents sont ignorés).
 Les dates sont au format AAAA-MM-JJ ; pour « cette semaine » ou « ce mois », pars de la date du jour donnée dans le contexte.`;
 
@@ -343,6 +348,8 @@ async function addNames(churchId: string, rows: any[]) {
   const lookups: [string[], string, string, (r: any) => string, string[]][] = [
     [personFields, 'users', 'id, uid, full_name', (r) => r.full_name, ['id', 'uid']],
     [['soul_id'], 'souls', 'id, full_name', (r) => r.full_name, ['id']],
+    // Une interaction peut concerner une âme évangélisée (même colonne soul_id)
+    [['soul_id'], 'evangelized_souls', 'id, full_name', (r) => `${r.full_name} (âme évangélisée)`, ['id']],
     [['servant_id'], 'servants', 'id, full_name', (r) => r.full_name, ['id']],
     [['department_id'], 'departments', 'id, name', (r) => r.name, ['id']],
     [['service_family_id'], 'service_families', 'id, name', (r) => r.name, ['id']],
@@ -356,7 +363,7 @@ async function addNames(churchId: string, rows: any[]) {
       const { data } = await db.from(table).select(cols).eq('church_id', churchId).in(key, ids);
       for (const r of (data ?? []) as any[]) if (r[key]) names.set(r[key], label(r));
     }
-    for (const r of rows) for (const f of fields) if (names.has(r[f])) r[`${f}_nom`] = names.get(r[f]);
+    for (const r of rows) for (const f of fields) if (names.has(r[f]) && !r[`${f}_nom`]) r[`${f}_nom`] = names.get(r[f]);
   }
 }
 
