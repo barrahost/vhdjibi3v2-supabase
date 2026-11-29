@@ -623,24 +623,6 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                 </div>
               )}
             </div>
-
-            {reportType === 'worship' && (
-              <div>
-                <label className={labelCls}>Orateur</label>
-                <select value={values.speakerName} onChange={(e) => handleFieldChange('speakerName', e.target.value)} className={inputCls}>
-                  <option value="">Sélectionner un orateur</option>
-                  {speakers.map((sp) => (
-                    <option key={sp.id} value={sp.name}>{sp.name}</option>
-                  ))}
-                  {values.speakerName && !speakers.some((sp) => sp.name === values.speakerName) && (
-                    <option value={values.speakerName}>{values.speakerName}</option>
-                  )}
-                </select>
-                {fromBrief && (
-                  <p className="mt-1 text-xs text-[#0E4D3F]">Thème et orateur repris du brief de ce culte : vérifiez-les.</p>
-                )}
-              </div>
-            )}
           </div>
         )}
 
@@ -650,6 +632,38 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
               <p className="text-xs bg-brand-50 text-brand-700 border border-brand-200 rounded-md px-3 py-2">
                 Pré-rempli à partir de {adnPrefillCount} âme{adnPrefillCount > 1 ? 's' : ''} déjà enregistrée{adnPrefillCount > 1 ? 's' : ''} pour ce culte — vérifiez avant de soumettre.
               </p>
+            )}
+            {reportType === 'worship' && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-3">
+                  <label className={labelCls}>Orateur</label>
+                  <select value={values.speakerName} onChange={(e) => handleFieldChange('speakerName', e.target.value)} className={inputCls}>
+                    <option value="">Sélectionner un orateur</option>
+                    {speakers.map((sp) => (
+                      <option key={sp.id} value={sp.name}>{sp.name}</option>
+                    ))}
+                    {values.speakerName && !speakers.some((sp) => sp.name === values.speakerName) && (
+                      <option value={values.speakerName}>{values.speakerName}</option>
+                    )}
+                  </select>
+                  {fromBrief && (
+                    <p className="mt-1 text-xs text-[#0E4D3F]">Orateur et thème repris du brief de ce culte : vérifiez-les.</p>
+                  )}
+                </div>
+                <label className="block">
+                  <span className={labelCls}>Heure de début réelle</span>
+                  <input type="time" value={values.actualStart} onChange={(e) => handleFieldChange('actualStart', e.target.value)} className={inputCls} />
+                </label>
+                <label className="block">
+                  <span className={labelCls}>Heure de fin réelle</span>
+                  <input type="time" value={values.actualEnd} onChange={(e) => handleFieldChange('actualEnd', e.target.value)} className={inputCls} />
+                </label>
+                {values.actualStart && values.actualEnd && values.actualEnd > values.actualStart && (
+                  <p className="self-end pb-3 text-sm text-[#5B6461]">
+                    Durée : {(() => { const [h1, m1] = values.actualStart.split(':').map(Number); const [h2, m2] = values.actualEnd.split(':').map(Number); const d = h2 * 60 + m2 - (h1 * 60 + m1); return `${Math.floor(d / 60)} h ${String(d % 60).padStart(2, '0')}`; })()}
+                  </p>
+                )}
+              </div>
             )}
             <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} />
           </>

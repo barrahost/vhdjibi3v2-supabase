@@ -43,6 +43,7 @@ const DepartmentManagement = lazy(() => import('./pages/DepartmentManagement'));
 const ServiceFamilyManagement = lazy(() => import('./pages/ServiceFamilyManagement'));
 const ShepherdFamilyManagement = lazy(() => import('./pages/ShepherdFamilyManagement'));
 const CulteReportForm = lazy(() => import('./pages/CulteReportForm'));
+const DirectsYoutube = lazy(() => import('./pages/DirectsYoutube'));
 const CulteReportsDashboard = lazy(() => import('./pages/CulteReportsDashboard'));
 const CulteHub = lazy(() => import('./pages/CulteHub'));
 const CulteCockpit = lazy(() => import('./pages/CulteCockpit'));
@@ -525,6 +526,11 @@ function AppContent() {
           <Route path="plan-actions" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
               <CulteReportGuard scope="staff"><CulteActionsPlan /></CulteReportGuard>
+            </PrivateRoute>
+          } />
+          <Route path="directs-youtube" element={
+            <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
+              <DirectsYoutube />
             </PrivateRoute>
           } />
           <Route path="parametres-controle" element={

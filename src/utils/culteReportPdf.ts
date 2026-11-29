@@ -201,6 +201,7 @@ function buildWorship(b: PdfBuilder, report: CulteReport) {
   b.row('Thème du message', d.messageTheme || '—', true);
   b.row('Source biblique', d.messageSource || '—');
   if (d.speakerName) b.row('Prédicateur', d.speakerName, true);
+  if (d.actualStart || d.actualEnd) b.row('Horaires réels', `${d.actualStart || '?'} – ${d.actualEnd || '?'}`);
   b.row('Soumis par', report.submittedByName);
 
   b.section('Présence');
