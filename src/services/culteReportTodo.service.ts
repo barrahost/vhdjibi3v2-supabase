@@ -7,6 +7,7 @@ import { CulteEventService } from './culteEvent.service';
 import { CulteNotifyService } from './culteNotify.service';
 import { AcademieSettingsService, isAcademieSessionOpen } from './academieSettings.service';
 import { isNewcomerReceptionDay } from '../types/evangelized.types';
+import { isSainteCeneEvent } from '../utils/culteReportFormHelpers';
 import {
   CULTE_REPORT_TYPE_LABELS,
   DEPARTMENT_TO_REPORT_TYPE,
@@ -38,7 +39,8 @@ const dayLabel = (iso: string) => {
 function concerns(type: CulteReportType, event: CulteEventInfo, brief: BriefContent, academieOpen: (iso: string) => boolean): boolean {
   const day = new Date(`${event.serviceDate.slice(0, 10)}T00:00:00`).getDay();
   if (type === 'adn') return isNewcomerReceptionDay(day);
-  if (type === 'sainte_cene') return !brief.noCommunion;
+  // Sainte Cène : le dimanche (ou une rupture de jeûne), sauf si le brief indique « Pas de Sainte Cène »
+  if (type === 'sainte_cene') return isSainteCeneEvent(event) && !brief.noCommunion;
   if (type === 'academie') return day === 0 && academieOpen(event.serviceDate);
   return true;
 }
