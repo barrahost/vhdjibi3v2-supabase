@@ -52,7 +52,8 @@ const BREAKDOWNS: ChartBreakdown[] = [
       { key: 'women', label: 'Femmes', color: '#C8922A', type: 'bar', extractValue: (r) => (r.data as WorshipReportData).attendance?.served?.women || 0 },
       { key: 'total', label: 'Total', color: '#b12029', type: 'line', extractValue: (r) => {
         const a = r.data as WorshipReportData;
-        return (a.attendance?.served?.men || 0) + (a.attendance?.served?.women || 0) + (a.attendance?.blooms || 0);
+        // Les Bloom (culte à part) ne sont pas des B.O.S.S
+        return (a.attendance?.served?.men || 0) + (a.attendance?.served?.women || 0);
       } },
     ],
   },

@@ -158,7 +158,8 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
           blooms: n(v.newMemberBlooms), children: n(v.newMemberChildren),
         },
         totalParticipants: n(v.adultMen) + n(v.adultWomen) + n(v.childBoys) + n(v.childGirls) + n(v.servedMen) + n(v.servedWomen),
-        totalNewMembers: n(v.newMemberMen) + n(v.newMemberWomen) + n(v.newMemberBlooms) + n(v.newMemberChildren),
+        // Bloom : culte à part, pas compté (comme pour le total des participants)
+        totalNewMembers: n(v.newMemberMen) + n(v.newMemberWomen) + n(v.newMemberChildren),
       };
       return data;
     }
@@ -237,7 +238,7 @@ export function reportEventLabel(ev: { serviceDate: string; meetingTypeName: str
 }
 
 const NUMBER_FIELDS: Partial<Record<CulteReportType, (keyof CulteReportFormValues)[]>> = {
-  worship: ['adultMen', 'adultWomen', 'childBoys', 'childGirls', 'servedMen', 'servedWomen', 'blooms'],
+  worship: ['adultMen', 'adultWomen', 'childBoys', 'childGirls', 'servedMen', 'servedWomen'],
   adn: ['newVisitorMen', 'newVisitorWomen', 'undecided', 'wantsToJoinMen', 'wantsToJoinWomen', 'wantsLifeMen', 'wantsLifeWomen'],
   finance: ['tithes', 'regularOfferings', 'specialOfferings'],
   sainte_cene: ['painsPreparees', 'vinsPreparees', 'painsDistribuees', 'vinsDistribuees'],
