@@ -11,6 +11,8 @@ import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSp
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
 import { CulteMeetingService } from '../../services/culteBrief.service';
 import { CulteActionService } from '../../services/culteAction.service';
+import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
+import type { AcademieReportData } from '../../types/culteReport.types';
 import { isNewcomerReceptionDay } from '../../types/evangelized.types';
 import { findLiveForCulte, type YoutubeLive } from '../../services/youtubeStats.service';
 import type { BriefContent } from '../../types/culteBrief.types';
@@ -25,7 +27,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, sonoProblemsWithoutNote, sonoProblemActionLines, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sortReportEvents } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, sonoProblemsWithoutNote, sonoProblemActionLines, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, academieError, academieReportedClasses, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
   isOpen: boolean;
@@ -71,7 +73,9 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
 
   const [events, setEvents] = useState<CulteEvent[]>([]);
   // Rapports déjà envoyés de ce type (le plus récent d'abord) : sert à repérer un montant inhabituel
-  const [pastReports, setPastReports] = useState<{ data: unknown }[]>([]);
+  const [pastReports, setPastReports] = useState<{ data: unknown; eventId: string | null; serviceDate: string }[]>([]);
+  // Académie : classes ouvertes et dates de la session
+  const [academie, setAcademie] = useState<AcademieSettings>(DEFAULT_ACADEMIE_SETTINGS);
   const [selectedEventId, setSelectedEventId] = useState('');
   const [loadingEvents, setLoadingEvents] = useState(true);
   const selectedEvent = events.find((ev) => ev.id === selectedEventId) || null;
@@ -135,13 +139,21 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     try {
       const today = todayISO();
       await CulteEventService.ensureRecurringEventsForDate(today);
-      const [recentEvents, ownReports, dismissedIds] = await Promise.all([
+      const [recentEvents, ownReports, dismissedIds, academieSettings] = await Promise.all([
         CulteEventService.getRecentEvents(30),
         CulteReportService.getHistory({ reportType }),
         CulteEventService.getDismissedEventIds(reportType),
+        reportType === 'academie' ? AcademieSettingsService.get() : Promise.resolve(DEFAULT_ACADEMIE_SETTINGS),
       ]);
+      setAcademie(academieSettings);
       setPastReports(departmentId ? ownReports.filter((r) => r.departmentId === departmentId) : ownReports);
-      const alreadyUsed = new Set(ownReports.map((r) => r.eventId).filter((id): id is string => !!id));
+      // Un rapport par culte ; Académie : un par classe (le culte reste proposé tant qu'une classe ouverte n'a pas son rapport)
+      const alreadyUsed = new Set(
+        ownReports
+          .map((r) => r.eventId)
+          .filter((id): id is string => !!id)
+          .filter((id) => reportType !== 'academie' || academieSettings.openClasses.every((c) => academieReportedClasses(ownReports, id).has(c)))
+      );
       setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id)));
     } catch (error) {
       console.error('Error loading culte events:', error);
@@ -162,6 +174,32 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const handleFieldChange = <K extends keyof CulteReportFormValues>(key: K, value: CulteReportFormValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
   };
+
+  // Académie : classes ouvertes pas encore rapportées pour ce culte
+  const academieClasses = useMemo(() => {
+    if (reportType !== 'academie' || !selectedEventId) return academie.openClasses;
+    const done = academieReportedClasses(pastReports, selectedEventId);
+    return academie.openClasses.filter((c) => !done.has(c));
+  }, [reportType, selectedEventId, academie, pastReports]);
+  // Académie : à partir du dernier rapport de la classe, inscrits, cours et modérateur annoncés
+  const [academieHint, setAcademieHint] = useState('');
+  useEffect(() => {
+    setAcademieHint('');
+    if (reportType !== 'academie' || !values.className) return;
+    const last = pastReports
+      .filter((r) => (r.data as AcademieReportData)?.className === values.className)
+      .sort((a, b) => b.serviceDate.localeCompare(a.serviceDate))[0];
+    if (!last) return;
+    const d = last.data as AcademieReportData;
+    setValues((prev) => ({
+      ...prev,
+      actualStudents: Number(prev.actualStudents) > 0 ? prev.actualStudents : String(d.actualStudents ?? 0),
+      courseOfTheDay: prev.courseOfTheDay || d.nextCourse || '',
+      moderator: prev.moderator || d.nextModerator || '',
+    }));
+    setAcademieHint(`Inscrits, cours et modérateur repris du rapport du ${frDate(last.serviceDate)} : vérifiez-les.`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportType, values.className]);
 
   // Rapport du culte : le direct YouTube de ce culte, en lecture seule (statistiques déjà dans l'appli)
   const [youtubeLive, setYoutubeLive] = useState<YoutubeLive | null | undefined>(undefined);
@@ -242,10 +280,13 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
             // ADN : la réception des nouveaux n'a lieu que le dimanche (la Gestion des cultes, elle, rapporte tous les cultes)
             (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay())) &&
             // Sainte Cène : cultes du dimanche, ou rupture de jeûne
-            (reportType !== 'sainte_cene' || isSainteCeneEvent(ev))
+            (reportType !== 'sainte_cene' || isSainteCeneEvent(ev)) &&
+            // Académie : les dimanches de la session académique
+            (reportType !== 'academie' ||
+              (new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay() === 0 && isAcademieSessionOpen(academie, ev.serviceDate)))
         )
       ),
-    [events, meetingTypes, reportType]
+    [events, meetingTypes, reportType, academie]
   );
   // Un seul culte aujourd'hui : il est choisi d'office (on peut toujours en choisir un autre)
   useEffect(() => {
@@ -360,6 +401,10 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
       // Emmeraude : qui a compté, motif des offrandes spéciales
       if (reportType === 'sainte_cene') {
         const err = sainteCeneError(values);
+        if (err) { toast.error(err, { duration: 6000 }); return; }
+      }
+      if (reportType === 'academie') {
+        const err = academieError(values);
         if (err) { toast.error(err, { duration: 6000 }); return; }
       }
       if (reportType === 'finance') {
@@ -537,6 +582,14 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                   <option key={ev.id} value={ev.id}>{reportEventLabel(ev, frDate)}</option>
                 ))}
               </select>
+
+              {reportType === 'academie' && !loadingEvents && (
+                <p className="mt-1 text-xs text-[#5B6461]">
+                  {academie.sessionStart
+                    ? `Les dimanches de la session académique (depuis le ${frDate(academie.sessionStart)}${academie.sessionEnd ? ` jusqu'au ${frDate(academie.sessionEnd)}` : ''}). Un rapport par classe.`
+                    : "La session académique n'est pas encore ouverte : indiquez la date de rentrée dans « Session académique », sur la page des rapports de l'Académie."}
+                </p>
+              )}
 
               {!loadingEvents && eligibleEvents.length === 0 && !showCreateEvent && (
                 <p className="mt-1 text-xs text-amber-600">
@@ -742,7 +795,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                 )}
               </div>
             )}
-            <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} />
+            <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} academieClasses={academieClasses} academieHint={academieHint} />
             {reportType === 'worship' && (
               <div className="rounded-xl border border-[#E7E1D6] bg-white p-3 text-sm" data-testid="report-youtube">
                 <p className="font-semibold text-[#1C2321]">En ligne : direct YouTube (lecture seule)</p>

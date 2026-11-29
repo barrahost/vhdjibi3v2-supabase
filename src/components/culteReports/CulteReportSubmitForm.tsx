@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { CulteActionService } from '../../services/culteAction.service';
+import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
@@ -16,7 +17,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sonoProblemsWithoutNote, sonoProblemActionLines, sonoMissingPoints } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sonoProblemsWithoutNote, sonoProblemActionLines, sonoMissingPoints, academieError, academieReportedClasses } from '../../utils/culteReportFormHelpers';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ReportDebriefSection, useReportDebrief } from '../culteBrief/ReportDebrief';
@@ -86,7 +87,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Rapports déjà envoyés de ce type : sert à repérer un montant inhabituel (Emmeraude)
-  const [pastReports, setPastReports] = useState<{ data: unknown; departmentId: string | null }[]>([]);
+  const [pastReports, setPastReports] = useState<{ data: unknown; departmentId: string | null; eventId: string | null }[]>([]);
+  const [academie, setAcademie] = useState<AcademieSettings>(DEFAULT_ACADEMIE_SETTINGS);
 
   const loadEvents = async () => {
     setLoadingEvents(true);
@@ -95,13 +97,21 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       // Genere les evenements du programme recurrent (mercredi/dimanche...) pour aujourd'hui
       // s'ils n'existent pas encore, avant de charger la liste.
       await CulteEventService.ensureRecurringEventsForDate(today);
-      const [recentEvents, ownReports, dismissedIds] = await Promise.all([
+      const [recentEvents, ownReports, dismissedIds, academieSettings] = await Promise.all([
         CulteEventService.getRecentEvents(30),
         CulteReportService.getHistory({ reportType }),
         CulteEventService.getDismissedEventIds(reportType),
+        reportType === 'academie' ? AcademieSettingsService.get() : Promise.resolve(DEFAULT_ACADEMIE_SETTINGS),
       ]);
+      setAcademie(academieSettings);
       setPastReports(ownReports);
-      const alreadyUsed = new Set(ownReports.map((r) => r.eventId).filter((id): id is string => !!id));
+      // Académie : un rapport par classe ouverte
+      const alreadyUsed = new Set(
+        ownReports
+          .map((r) => r.eventId)
+          .filter((id): id is string => !!id)
+          .filter((id) => reportType !== 'academie' || academieSettings.openClasses.every((c) => academieReportedClasses(ownReports, id).has(c)))
+      );
       setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id)));
     } catch (error) {
       console.error('Error loading culte events:', error);
@@ -159,7 +169,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       (ev) =>
         isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType) &&
         (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate}T00:00:00`).getDay())) &&
-        (reportType !== 'sainte_cene' || isSainteCeneEvent(ev)),
+        (reportType !== 'sainte_cene' || isSainteCeneEvent(ev)) &&
+        (reportType !== 'academie' || (new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay() === 0 && isAcademieSessionOpen(academie, ev.serviceDate))),
     ),
   );
   const eligibleMeetingTypes = meetingTypes.filter((mt) => !mt.eligibleReportTypes?.length || mt.eligibleReportTypes.includes(reportType));
@@ -256,6 +267,10 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       if (missing.length > 0) { toast.error(`Cochez chaque point avant d'envoyer. Reste${missing.length > 1 ? 'nt' : ''} : ${missing.join(', ')}.`, { duration: 6000 }); return; }
       const unexplained = sonoProblemsWithoutNote(values);
       if (unexplained.length > 0) { toast.error(`Dites en quelques mots ce qui s'est passé : ${unexplained.join(', ')}.`, { duration: 6000 }); return; }
+    }
+    if (reportType === 'academie') {
+      const err = academieError(values);
+      if (err) { toast.error(err, { duration: 6000 }); return; }
     }
     if (reportType === 'sainte_cene') {
       const err = sainteCeneError(values);
@@ -545,7 +560,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
           <span>Je complèterai « Après le culte » plus tard (replay, archivage…)</span>
         </label>
       )}
-      <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoHideAfter={reportType === 'sono' && values.sonoAfterPending} />
+      <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoHideAfter={reportType === 'sono' && values.sonoAfterPending}
+        academieClasses={selectedEventId ? academie.openClasses.filter((c) => !academieReportedClasses(pastReports, selectedEventId).has(c)) : academie.openClasses} />
 
       {debrief.enabled ? (
         <ReportDebriefSection values={debrief.values} onChange={debrief.setValues} preloaded={debrief.preloaded} />

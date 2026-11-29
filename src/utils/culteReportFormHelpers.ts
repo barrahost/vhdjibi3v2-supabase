@@ -40,6 +40,7 @@ export interface CulteReportFormValues {
 
   className: string; actualStudents: string; presentStudents: string; moderator: string;
   courseOfTheDay: string; spiritualAtmosphere: string; classParticipation: string;
+  spiritualAtmosphereLevel: string; classParticipationLevel: string;
   nextCourse: string; nextModerator: string; nextMeditation: string; nextExercise: string;
 }
 
@@ -94,6 +95,7 @@ export function blankFormValues(): CulteReportFormValues {
 
     className: '', actualStudents: '0', presentStudents: '0', moderator: '',
     courseOfTheDay: '', spiritualAtmosphere: '', classParticipation: '',
+    spiritualAtmosphereLevel: '', classParticipationLevel: '',
     nextCourse: '', nextModerator: '', nextMeditation: '', nextExercise: '',
   };
 }
@@ -171,6 +173,7 @@ export function valuesFromExistingData(reportType: CulteReportType, data: CulteR
         moderator: d.moderator || '', courseOfTheDay: d.courseOfTheDay || '', spiritualAtmosphere: d.spiritualAtmosphere || '',
         classParticipation: d.classParticipation || '', nextCourse: d.nextCourse || '', nextModerator: d.nextModerator || '',
         nextMeditation: d.nextMeditation || '', nextExercise: d.nextExercise || '',
+        spiritualAtmosphereLevel: d.spiritualAtmosphereLevel || '', classParticipationLevel: d.classParticipationLevel || '',
       };
     }
     default:
@@ -259,6 +262,8 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
       const data: AcademieReportData = {
         className: v.className, actualStudents: n(v.actualStudents), presentStudents: n(v.presentStudents),
         moderator: v.moderator, courseOfTheDay: v.courseOfTheDay, spiritualAtmosphere: v.spiritualAtmosphere,
+        spiritualAtmosphereLevel: (v.spiritualAtmosphereLevel || undefined) as AcademieReportData['spiritualAtmosphereLevel'],
+        classParticipationLevel: (v.classParticipationLevel || undefined) as AcademieReportData['classParticipationLevel'],
         classParticipation: v.classParticipation, nextCourse: v.nextCourse, nextModerator: v.nextModerator,
         nextMeditation: v.nextMeditation, nextExercise: v.nextExercise,
       };
@@ -412,4 +417,19 @@ export function sainteCeneError(values: CulteReportFormValues): string | null {
 export function isSainteCeneEvent(ev: { serviceDate: string; meetingTypeName: string }): boolean {
   const day = new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay();
   return day === 0 || /je[uû]ne|rupture|sainte\s*c[eè]ne/i.test(ev.meetingTypeName);
+}
+
+/** Académie : ce qui empêche d'envoyer (classe non choisie, échelles, présents > inscrits). */
+export function academieError(values: CulteReportFormValues): string | null {
+  if (!values.className.trim()) return 'Choisissez la classe.';
+  if (n(values.presentStudents) > n(values.actualStudents)) return 'Plus de présents que d\'inscrits : corrigez les chiffres avant de continuer.';
+  if (!values.spiritualAtmosphereLevel || !values.classParticipationLevel) return 'Choisissez l\'ambiance spirituelle et la participation de la classe.';
+  return null;
+}
+
+/** Académie : classes déjà rapportées pour ce culte (un rapport par classe). */
+export function academieReportedClasses(reports: { eventId: string | null; data: unknown }[], eventId: string): Set<string> {
+  return new Set(
+    reports.filter((r) => r.eventId === eventId).map((r) => String((r.data as AcademieReportData)?.className ?? '').trim()).filter(Boolean)
+  );
 }
