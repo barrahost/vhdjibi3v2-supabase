@@ -10,6 +10,7 @@ import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
 import { CulteMeetingService } from '../../services/culteBrief.service';
+import { isNewcomerReceptionDay } from '../../types/evangelized.types';
 import { findLiveForCulte, type YoutubeLive } from '../../services/youtubeStats.service';
 import type { BriefContent } from '../../types/culteBrief.types';
 import { useCulteModule } from '../../hooks/useCulteModule';
@@ -229,7 +230,15 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
 
   // Types de rencontre réservés à d'autres départements : masqués pour ce rapport
   const eligibleEvents = useMemo(
-    () => sortReportEvents(events.filter((ev) => isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType))),
+    () =>
+      sortReportEvents(
+        events.filter(
+          (ev) =>
+            isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType) &&
+            // ADN : la réception des nouveaux n'a lieu que le dimanche (la Gestion des cultes, elle, rapporte tous les cultes)
+            (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate.slice(0, 10)}T00:00:00`).getDay()))
+        )
+      ),
     [events, meetingTypes, reportType]
   );
   // Un seul culte aujourd'hui : il est choisi d'office (on peut toujours en choisir un autre)

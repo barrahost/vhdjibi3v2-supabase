@@ -170,7 +170,8 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
       const data: AdnReportData = {
         newVisitors: { men: n(v.newVisitorMen), women: n(v.newVisitorWomen) },
         visitorDecisions: {
-          undecided: n(v.undecided),
+          // Indécis = nouveaux visiteurs qui ne veulent pas (encore) rejoindre l'église, même s'ils ont donné leur vie
+          undecided: Math.max(0, n(v.newVisitorMen) + n(v.newVisitorWomen) - n(v.wantsToJoinMen) - n(v.wantsToJoinWomen)),
           wantsToJoin: { men: n(v.wantsToJoinMen), women: n(v.wantsToJoinWomen) },
           wantsToGiveLifeToJesus: { men: n(v.wantsLifeMen), women: n(v.wantsLifeWomen) },
         },
@@ -242,7 +243,7 @@ export function reportEventLabel(ev: { serviceDate: string; meetingTypeName: str
 
 const NUMBER_FIELDS: Partial<Record<CulteReportType, (keyof CulteReportFormValues)[]>> = {
   worship: ['adultMen', 'adultWomen', 'childBoys', 'childGirls', 'servedMen', 'servedWomen'],
-  adn: ['newVisitorMen', 'newVisitorWomen', 'undecided', 'wantsToJoinMen', 'wantsToJoinWomen', 'wantsLifeMen', 'wantsLifeWomen'],
+  adn: ['newVisitorMen', 'newVisitorWomen', 'wantsToJoinMen', 'wantsToJoinWomen', 'wantsLifeMen', 'wantsLifeWomen'],
   finance: ['tithes', 'regularOfferings', 'specialOfferings'],
   sainte_cene: ['painsPreparees', 'vinsPreparees', 'painsDistribuees', 'vinsDistribuees'],
   academie: ['actualStudents', 'presentStudents'],
