@@ -24,4 +24,5 @@ Dans le code, toujours passer par le composant `src/components/assistant/AmosAva
 
 Higgsfield, modèle GPT Image 2.6, qualité haute, en donnant **l'image d'origine comme référence** pour garder exactement
 la même lampe : génération `9987bff7-c1c6-4088-9452-a7dbfde28222` (29/11/2026).
+Icône épurée (petites tailles), faite à partir de celle-ci : génération `0fc3522d-fbad-45b7-9cac-7b9a13dedd6b`.
 Toujours préciser dans la consigne : « exactly the same lantern as the reference image… not a person, no face ».
