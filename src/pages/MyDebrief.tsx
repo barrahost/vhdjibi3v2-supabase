@@ -8,6 +8,7 @@ import { loadInternDepartments } from '../services/internReports.service';
 import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { CulteCockpitService } from '../services/culteBrief.service';
+import { CulteDirectory } from '../services/culteDirectory.service';
 import { CulteDebriefService, isDebriefSheetEmpty } from '../services/culteDebrief.service';
 import { capitalize, compareEventsInDay, formatDayFr, formatRangeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
 import type { CulteEventInfo } from '../types/culteBrief.types';
@@ -53,7 +54,11 @@ export default function MyDebrief() {
           const { data, error } = await supabase.from('departments').select('id, name').eq('church_id', getChurchId()).in('id', ids);
           if (error) throw error;
           // Les départements qui ont leur rapport de culte (Emmeraude, ADN…) font leur débrief dans le rapport
-          depts = ((data ?? []) as { id: string; name: string }[]).filter((d) => !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]);
+          // Seuls les départements concernés par le brief et le débrief
+          const involved = new Set((await CulteDirectory.involvedDepartments()).map((d) => d.id));
+          depts = ((data ?? []) as { id: string; name: string }[]).filter(
+            (d) => involved.has(d.id) && !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]
+          );
         }
         // Cultes passés (3 semaines) et du jour, du plus récent au plus ancien
         const today = todayISO();

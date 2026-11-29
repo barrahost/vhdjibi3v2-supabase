@@ -9,6 +9,8 @@ import {
   type DebriefSheetValues,
 } from '../../services/culteDebrief.service';
 import { DebriefSheetFields } from './DebriefSheetFields';
+import { CulteDirectory } from '../../services/culteDirectory.service';
+import { normalizeDeptName } from '../../types/culteReport.types';
 
 /**
  * Fiche de débrief du département, intégrée au formulaire de rapport de culte : quand le module
@@ -16,7 +18,21 @@ import { DebriefSheetFields } from './DebriefSheetFields';
  * Les besoins deviennent des actions du plan, la fiche est visible dans l'onglet Débrief du culte.
  */
 export function useReportDebrief(eventId: string | null, departmentName: string) {
-  const { enabled } = useCulteModule();
+  const { enabled: moduleEnabled } = useCulteModule();
+  // Département non concerné par le brief et le débrief : pas de fiche de débrief, on garde « Notes » et « Besoins »
+  const [involved, setInvolved] = useState(true);
+  useEffect(() => {
+    if (!moduleEnabled || !departmentName) return;
+    let cancelled = false;
+    CulteDirectory.departments()
+      .then((list) => {
+        const dept = list.find((d) => normalizeDeptName(d.name) === normalizeDeptName(departmentName));
+        if (!cancelled) setInvolved(dept ? dept.involved : true);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [moduleEnabled, departmentName]);
+  const enabled = moduleEnabled && involved;
   const [values, setValuesState] = useState<DebriefSheetValues>(blankDebriefSheet());
   const [preloaded, setPreloaded] = useState(false);
   // Besoins déjà enregistrés dans la fiche : seuls les ajouts deviennent de nouvelles actions du plan

@@ -118,7 +118,8 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
     const names = new Set<string>([
       ...sheets.map((s) => s.departmentName),
       ...items.map((i) => i.departmentName),
-      ...departments.filter((d) => access.managedDepartmentIds.includes(d.id)).map((d) => d.name),
+      // Ses départements, seulement s'ils sont concernés par le brief et le débrief
+      ...departments.filter((d) => d.involved && access.managedDepartmentIds.includes(d.id)).map((d) => d.name),
       // Direction du culte : tous les départements concernés apparaissent d'office (fiche remplie ou non)
       ...(access.isManager && involvementConfigured ? departments.filter((d) => d.involved).map((d) => d.name) : []),
       ...extraDepartments,
@@ -502,7 +503,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
             className={inputCls}
           >
             <option value="">Ouvrir la fiche d'un autre département…</option>
-            {departments.filter((d) => !departmentNames.includes(d.name)).map((d) => (
+            {departments.filter((d) => d.involved && !departmentNames.includes(d.name)).map((d) => (
               <option key={d.id} value={d.name}>{d.name}</option>
             ))}
           </select>
