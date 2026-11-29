@@ -11,6 +11,7 @@ import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSp
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
 import { CulteCockpitService, CulteMeetingService } from '../../services/culteBrief.service';
 import { CulteActionService } from '../../services/culteAction.service';
+import { applyReportToControl } from '../../services/reportControlLink.service';
 import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
 import { normalizeDeptName, type AcademieReportData } from '../../types/culteReport.types';
 import { isNewcomerReceptionDay } from '../../types/evangelized.types';
@@ -540,6 +541,8 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         });
         reportId = report.id;
         setSavedReport({ id: report.id, eventId: selectedEvent.id });
+        // Rapport → contrôle : les points du contrôle encore « à vérifier » sont cochés d'après le rapport
+        await applyReportToControl(reportType, selectedEvent.id, departmentName, data, { id: user?.id || null, name: user?.fullName || 'Inconnu' });
         // Com & Sono : chaque problème signalé devient une action à suivre
         if (reportType === 'sono') {
           try {

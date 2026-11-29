@@ -185,6 +185,17 @@ const CONTROL_KEYWORDS: Record<string, RegExp> = {
   photoEquipmentPrep: /photo|appareil/i,
 };
 
+const normText = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Points du contrôle qui correspondent à un point « Avant le culte » : nom identique d'abord, sinon mots-clés. */
+export function controlItemsForSonoPoint<T extends { task: string; indicator?: string | null }>(key: string, items: T[]): T[] {
+  const pattern = CONTROL_KEYWORDS[key];
+  if (!pattern) return [];
+  const label = normText(SONO_SECTIONS.find((sec) => sec.key === 'sonoBefore')?.points.find((p) => p.key === key)?.label ?? '');
+  const exact = items.filter((i) => normText(i.task) === label);
+  return exact.length ? exact : items.filter((i) => pattern.test(`${i.task} ${i.indicator ?? ''}`));
+}
+
 export interface ControlItemLike {
   task: string;
   indicator?: string | null;
@@ -199,13 +210,8 @@ export interface ControlItemLike {
 export function sonoBeforeFromControl(items: ControlItemLike[]): { values: Record<string, string>; notes: Record<string, string> } {
   const values: Record<string, string> = {};
   const notes: Record<string, string> = {};
-  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const beforePoints = SONO_SECTIONS.find((sec) => sec.key === 'sonoBefore')?.points ?? [];
-  for (const [key, pattern] of Object.entries(CONTROL_KEYWORDS)) {
-    // Le point du contrôle qui porte exactement le nom du point du rapport l'emporte ; sinon, les mots-clés
-    const label = norm(beforePoints.find((p) => p.key === key)?.label ?? '');
-    const exact = items.filter((i) => norm(i.task) === label);
-    const matched = exact.length ? exact : items.filter((i) => pattern.test(`${i.task} ${i.indicator ?? ''}`));
+  for (const key of Object.keys(CONTROL_KEYWORDS)) {
+    const matched = controlItemsForSonoPoint(key, items);
     if (matched.length === 0 || matched.some((i) => i.status === 'pending')) continue;
     const failed = matched.filter((i) => i.status === 'nok');
     values[key] = failed.length ? 'NOK' : 'OK';
