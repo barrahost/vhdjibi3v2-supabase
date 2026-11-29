@@ -14,7 +14,8 @@ import {
   isMeetingTypeEligible,
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData } from '../../utils/culteReportFormHelpers';
+import { SONO_SECTIONS } from '../../lib/sonoReportFields';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents } from '../../utils/culteReportFormHelpers';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ReportDebriefSection, useReportDebrief } from '../culteBrief/ReportDebrief';
@@ -148,10 +149,12 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
 
   // Types de rencontre réservés à d'autres départements : masqués pour ce rapport
   // ADN (réception des nouveaux) : pas de réception en semaine, seulement les cultes du dimanche
-  const eligibleEvents = events.filter(
-    (ev) =>
-      isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType) &&
-      (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate}T00:00:00`).getDay())),
+  const eligibleEvents = sortReportEvents(
+    events.filter(
+      (ev) =>
+        isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType) &&
+        (reportType !== 'adn' || isNewcomerReceptionDay(new Date(`${ev.serviceDate}T00:00:00`).getDay())),
+    ),
   );
   const eligibleMeetingTypes = meetingTypes.filter((mt) => !mt.eligibleReportTypes?.length || mt.eligibleReportTypes.includes(reportType));
 
@@ -195,7 +198,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
   const handleDismissEvent = async () => {
     if (!selectedEvent) return;
     const ok = await confirm(
-      `Retirer "${frDate(selectedEvent.serviceDate)} — ${selectedEvent.meetingTypeName}" de ta liste ? Il n'apparaîtra plus tant que tu n'auras pas à le rapporter.`,
+      `Retirer "${frDate(selectedEvent.serviceDate)} — ${selectedEvent.meetingTypeName}" de votre liste ? Il n'apparaîtra plus, puisque vous n'avez pas de rapport à faire pour ce culte.`,
       { title: 'Retirer ce culte', confirmLabel: 'Retirer', variant: 'warning' }
     );
     if (!ok) return;
@@ -203,7 +206,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       await CulteEventService.dismissEvent(selectedEvent.id, reportType, user?.id || null);
       setEvents((prev) => prev.filter((ev) => ev.id !== selectedEvent.id));
       setSelectedEventId('');
-      toast.success('Culte retiré de ta liste');
+      toast.success('Culte retiré de votre liste');
     } catch (error: any) {
       toast.error(error.message || 'Erreur lors du retrait du culte');
     }
@@ -241,6 +244,9 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       toast.error('Sélectionnez (ou créez) le culte du jour auquel rattacher ce rapport');
       return;
     }
+    // Oubli probable (tout à 0, points Sono sans réponse) : on demande avant d'envoyer
+    const gap = !savedReport ? reportGapWarning(reportType, values, SONO_SECTIONS) : null;
+    if (gap && !(await confirm(gap, { title: 'Vérifier avant d’envoyer', confirmLabel: 'Envoyer quand même', variant: 'warning' }))) return;
 
     setIsSubmitting(true);
     try {
@@ -321,7 +327,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         >
           <option value="">-- Sélectionner --</option>
           {eligibleEvents.map((ev) => (
-            <option key={ev.id} value={ev.id}>{frDate(ev.serviceDate)} — {ev.meetingTypeName}</option>
+            <option key={ev.id} value={ev.id}>{reportEventLabel(ev, frDate)}</option>
           ))}
         </select>
 
@@ -423,7 +429,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         {showEditEvent && selectedEvent && (
           <div className="mt-3 p-3 bg-amber-50 rounded-md border border-amber-200 space-y-3">
             <p className="text-xs text-amber-700">
-              Corrige la date et/ou le type de ce culte — les rapports déjà soumis pour ce culte seront aussi mis à jour.
+              Corrigez la date ou le type de ce culte : les rapports déjà soumis pour ce culte seront aussi mis à jour.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>

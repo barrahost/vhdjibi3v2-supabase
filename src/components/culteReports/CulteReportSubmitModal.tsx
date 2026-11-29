@@ -19,7 +19,8 @@ import {
   isMeetingTypeEligible,
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData } from '../../utils/culteReportFormHelpers';
+import { SONO_SECTIONS } from '../../lib/sonoReportFields';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
   isOpen: boolean;
@@ -181,7 +182,18 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   }, [reportType, selectedEventId]);
 
   // Types de rencontre réservés à d'autres départements : masqués pour ce rapport
-  const eligibleEvents = events.filter((ev) => isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType));
+  const eligibleEvents = useMemo(
+    () => sortReportEvents(events.filter((ev) => isMeetingTypeEligible(meetingTypes, ev.meetingTypeName, reportType))),
+    [events, meetingTypes, reportType]
+  );
+  // Un seul culte aujourd'hui : il est choisi d'office (on peut toujours en choisir un autre)
+  useEffect(() => {
+    if (selectedEventId || loadingEvents) return;
+    const today = todayISO();
+    const todays = eligibleEvents.filter((ev) => ev.serviceDate.slice(0, 10) === today);
+    if (todays.length === 1) setSelectedEventId(todays[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eligibleEvents, loadingEvents]);
   const eligibleMeetingTypes = meetingTypes.filter((mt) => !mt.eligibleReportTypes?.length || mt.eligibleReportTypes.includes(reportType));
 
   // Corrige une erreur de saisie (date ou nom) sur un culte déjà créé -- accessible à tout
@@ -223,7 +235,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const handleDismissEvent = async () => {
     if (!selectedEvent) return;
     const ok = await confirm(
-      `Retirer "${frDate(selectedEvent.serviceDate)} — ${selectedEvent.meetingTypeName}" de ta liste ? Il n'apparaîtra plus tant que tu n'auras pas à le rapporter.`,
+      `Retirer "${frDate(selectedEvent.serviceDate)} — ${selectedEvent.meetingTypeName}" de votre liste ? Il n'apparaîtra plus, puisque vous n'avez pas de rapport à faire pour ce culte.`,
       { title: 'Retirer ce culte', confirmLabel: 'Retirer', variant: 'warning' }
     );
     if (!ok) return;
@@ -231,7 +243,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
       await CulteEventService.dismissEvent(selectedEvent.id, reportType, user?.id || null);
       setEvents((prev) => prev.filter((ev) => ev.id !== selectedEvent.id));
       setSelectedEventId('');
-      toast.success('Culte retiré de ta liste');
+      toast.success('Culte retiré de votre liste');
     } catch (error: any) {
       toast.error(error.message || 'Erreur lors du retrait du culte');
     }
@@ -262,10 +274,16 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     }
   };
 
-  const goNext = () => {
+  const goNext = async () => {
     if (currentStep.key === 'event' && !selectedEvent) {
       toast.error('Sélectionnez (ou créez) le culte du jour auquel rattacher ce rapport');
       return;
+    }
+    // Oubli probable (tout à 0, points Sono sans réponse) : on demande avant de passer à la suite
+    if (currentStep.key.startsWith('data')) {
+      const section = ({ 'data-before': 'sonoBefore', 'data-during': 'sonoDuring', 'data-after': 'sonoAfter' } as const)[currentStep.key as 'data-before'];
+      const gap = reportGapWarning(reportType, values, SONO_SECTIONS, section);
+      if (gap && !(await confirm(gap, { title: 'Avant de continuer', confirmLabel: 'Continuer quand même', variant: 'warning' }))) return;
     }
     setStepIndex((i) => Math.min(i + 1, steps.length - 1));
   };
@@ -375,7 +393,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
               >
                 <option value="">-- Sélectionner --</option>
                 {eligibleEvents.map((ev) => (
-                  <option key={ev.id} value={ev.id}>{frDate(ev.serviceDate)} — {ev.meetingTypeName}</option>
+                  <option key={ev.id} value={ev.id}>{reportEventLabel(ev, frDate)}</option>
                 ))}
               </select>
 
@@ -477,7 +495,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
               {showEditEvent && selectedEvent && (
                 <div className="mt-3 p-3 bg-amber-50 rounded-md border border-amber-200 space-y-3">
                   <p className="text-xs text-amber-700">
-                    Corrige la date et/ou le type de ce culte — les rapports déjà soumis pour ce culte seront aussi mis à jour.
+                    Corrigez la date ou le type de ce culte : les rapports déjà soumis pour ce culte seront aussi mis à jour.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
