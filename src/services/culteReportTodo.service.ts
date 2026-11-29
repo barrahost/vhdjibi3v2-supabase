@@ -93,7 +93,43 @@ async function loadTodos(departmentIds: string[] | null, pastDays: number): Prom
   return todos.sort((a, b) => a.serviceDate.localeCompare(b.serviceDate) || a.meetingTypeName.localeCompare(b.meetingTypeName, 'fr', { numeric: true }));
 }
 
+export interface EventReportStatus {
+  reportType: CulteReportType;
+  departmentName: string;
+  received: boolean;
+}
+
 export const CulteReportTodoService = {
+  /**
+   * Pour la direction : les rapports attendus pour ce culte (départements concernés qui ont un rapport,
+   * selon les règles de chaque rapport) et ceux déjà reçus. Vide si le culte n'a pas de brief.
+   */
+  async eventStatus(eventId: string): Promise<EventReportStatus[]> {
+    const event = await CulteCockpitService.getEventInfo(eventId);
+    if (!event) return [];
+    const departments = (await CulteDirectory.departments()).filter(
+      (d) => d.involved && !!DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]
+    );
+    if (departments.length === 0) return [];
+    const types = Array.from(new Set(departments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)])));
+    const [briefRes, reportsRes, academie, dismissed] = await Promise.all([
+      supabase.from('culte_meetings').select('content').eq('church_id', getChurchId()).eq('kind', 'brief').eq('event_id', eventId).limit(1),
+      supabase.from('culte_reports').select('report_type').eq('church_id', getChurchId()).eq('event_id', eventId),
+      types.includes('academie') ? AcademieSettingsService.get() : Promise.resolve(null),
+      Promise.all(types.map(async (t) => [t, await CulteEventService.getDismissedEventIds(t).catch(() => new Set<string>())] as const)),
+    ]);
+    const brief = briefRes.data?.[0]?.content as BriefContent | undefined;
+    if (!brief) return [];
+    const received = new Set((reportsRes.data ?? []).map((r: any) => r.report_type));
+    const dismissedByType = new Map(dismissed);
+    const academieOpen = (iso: string) => !!academie && isAcademieSessionOpen(academie, iso);
+    return departments
+      .map((d) => ({ type: DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)], name: d.name }))
+      .filter(({ type }) => !dismissedByType.get(type)?.has(eventId) && concerns(type, event, brief, academieOpen))
+      .map(({ type, name }) => ({ reportType: type, departmentName: name, received: received.has(type) }))
+      .sort((a, b) => Number(a.received) - Number(b.received) || a.departmentName.localeCompare(b.departmentName, 'fr'));
+  },
+
   /** Rapports à faire pour ces départements (cultes terminés de la semaine écoulée qui ont un brief). */
   list(departmentIds: string[]): Promise<ReportTodo[]> {
     if (departmentIds.length === 0) return Promise.resolve([]);

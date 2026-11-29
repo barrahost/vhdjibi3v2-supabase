@@ -172,3 +172,39 @@ export function answeredSonoPoints(
     .filter((k) => values?.[k])
     .map((k) => ({ key: k, label: sonoPointLabel(k), value: sonoChoiceLabel(k, values?.[k]), tone: sonoChoiceTone(k, values?.[k]) }));
 }
+
+// ── Contrôle de préparation → rapport Sono (« Avant le culte ») ─────────────────────────────────
+// Les points du contrôle de COM & SONO déjà cochés avant le culte sont repris dans le rapport : on ne
+// coche pas deux fois la même chose. Chaque point du rapport regroupe les points du contrôle qui en parlent.
+const CONTROL_KEYWORDS: Record<string, RegExp> = {
+  materialCheck: /mat[ée]riel|micro|ordinateur|[ée]cran|c[âa]ble|retour|instrument/i,
+  soundQualityTest: /qualit[ée] du son|sonorisation|balance|test (du )?son/i,
+  liveStreamingTest: /direct|live|stream|diffusion/i,
+  onlineSoundTest: /son en ligne/i,
+  onlineVideoTest: /vid[ée]o en ligne|cam[ée]ra/i,
+  photoEquipmentPrep: /photo|appareil/i,
+};
+
+export interface ControlItemLike {
+  task: string;
+  indicator?: string | null;
+  status: 'pending' | 'ok' | 'nok';
+  observation?: string | null;
+}
+
+/**
+ * Réponses « Avant le culte » déduites du contrôle : OK si tous les points concernés sont OK,
+ * Pas OK (avec l'observation) dès qu'un point est non OK ; rien tant qu'un point n'est pas coché.
+ */
+export function sonoBeforeFromControl(items: ControlItemLike[]): { values: Record<string, string>; notes: Record<string, string> } {
+  const values: Record<string, string> = {};
+  const notes: Record<string, string> = {};
+  for (const [key, pattern] of Object.entries(CONTROL_KEYWORDS)) {
+    const matched = items.filter((i) => pattern.test(`${i.task} ${i.indicator ?? ''}`));
+    if (matched.length === 0 || matched.some((i) => i.status === 'pending')) continue;
+    const failed = matched.filter((i) => i.status === 'nok');
+    values[key] = failed.length ? 'NOK' : 'OK';
+    if (failed.length) notes[key] = failed.map((i) => (i.observation?.trim() ? `${i.task} : ${i.observation.trim()}` : i.task)).join(' ; ');
+  }
+  return { values, notes };
+}

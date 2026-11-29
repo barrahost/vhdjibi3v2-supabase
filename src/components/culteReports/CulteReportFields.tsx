@@ -20,6 +20,8 @@ interface CulteReportFieldsProps {
   academieClasses?: string[];
   /** Académie : message sous la classe (ex. « repris du rapport précédent ») */
   academieHint?: string;
+  /** Sono : points « Avant le culte » repris du contrôle de préparation */
+  sonoFromControl?: string[];
 }
 
 const inputCls = 'w-full px-3 py-2.5 border border-[#D8D1C4] rounded-[10px] bg-white text-base sm:text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
@@ -134,7 +136,7 @@ function ChoiceRow({ label, hint, choices, value, onChange }: { label: string; h
   );
 }
 
-export function CulteReportFields({ reportType, values: v, onChange, sonoSection, sonoHideAfter, academieClasses, academieHint }: CulteReportFieldsProps) {
+export function CulteReportFields({ reportType, values: v, onChange, sonoSection, sonoHideAfter, academieClasses, academieHint, sonoFromControl }: CulteReportFieldsProps) {
   const set = <K extends keyof CulteReportFormValues>(key: K) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => onChange(key, e.target.value as CulteReportFormValues[K]);
@@ -294,7 +296,7 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
                 <div key={point.key}>
                   <ChoiceRow
                     label={point.label}
-                    hint={point.hint}
+                    hint={sonoFromControl?.includes(point.key) ? `${point.hint ? `${point.hint} ` : ''}Repris du contrôle de préparation : vérifiez.` : point.hint}
                     choices={point.choices}
                     value={current[point.key]}
                     onChange={(value) => setPoint(section.key, point.key, value)}

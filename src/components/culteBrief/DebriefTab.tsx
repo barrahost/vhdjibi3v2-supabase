@@ -26,6 +26,7 @@ import {
 } from '../../types/culteBrief.types';
 import { ActionEditorModal, type ActionDraft } from './ActionEditorModal';
 import { DebriefSheetFields } from './DebriefSheetFields';
+import ReportsReceivedCard from './ReportsReceivedCard';
 import type { CockpitTabProps } from './tabTypes';
 import { Card, CardHeader, EmptyState, FieldLabel, HelpTip, Pill, Spinner, StepGuide, inputCls, labelCls, primaryBtn, secondaryBtn } from './ui';
 
@@ -304,6 +305,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
   return (
     <div className="space-y-4">
       <StepGuide storageKey={access.isManager ? 'debrief-direction' : 'debrief-departement'} steps={guideSteps} />
+      {access.isManager && <ReportsReceivedCard eventId={event.id} />}
       {/* Débrief général : la direction fait le tour des 6 questions */}
       {(access.isManager || hasGeneral) && (
         <Card>
