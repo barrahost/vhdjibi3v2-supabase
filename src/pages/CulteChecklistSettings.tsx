@@ -103,6 +103,9 @@ export default function CulteChecklistSettings() {
   const access = useCulteAccess();
   const [departments, setDepartments] = useState<DirectoryDepartment[]>([]);
   const [templates, setTemplates] = useState<ChecklistTemplate[]>([]);
+  const [involvementConfigured, setInvolvementConfigured] = useState(false);
+  const [involvedOpen, setInvolvedOpen] = useState(false);
+  const [savingInvolved, setSavingInvolved] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState('');
   const [loading, setLoading] = useState(true);
   const [newTask, setNewTask] = useState('');
@@ -116,6 +119,7 @@ export default function CulteChecklistSettings() {
     try {
       const [depts, list] = await Promise.all([CulteDirectory.departments(), CulteChecklistTemplateService.list()]);
       setDepartments(depts);
+      setInvolvementConfigured(await CulteDirectory.isInvolvementConfigured());
       setTemplates(list);
     } catch (error) {
       console.error('Error loading checklist templates:', error);
@@ -128,6 +132,23 @@ export default function CulteChecklistSettings() {
   useEffect(() => {
     if (enabled) load();
   }, [enabled, load]);
+
+  // Tant qu'aucun département n'est coché, tous sont concernés (ancien fonctionnement) : les cases s'affichent vides
+  const isChecked = (d: DirectoryDepartment) => involvementConfigured && d.involved;
+  const toggleInvolved = async (d: DirectoryDepartment) => {
+    setSavingInvolved(d.id);
+    try {
+      await CulteDirectory.setInvolved(d.id, !isChecked(d));
+      const depts = await CulteDirectory.departments();
+      setDepartments(depts);
+      setInvolvementConfigured(await CulteDirectory.isInvolvementConfigured());
+    } catch (error: any) {
+      toast.error(error?.message || 'Le réglage n’a pas pu être enregistré');
+    } finally {
+      setSavingInvolved(null);
+    }
+  };
+  const involvedCount = departments.filter(isChecked).length;
 
   const department = departments.find((d) => d.id === departmentId) ?? null;
   const rows = useMemo(
@@ -228,6 +249,52 @@ export default function CulteChecklistSettings() {
           « Contrôle » de chaque culte. <Link to="/cultes" className="text-[#0E4D3F] font-medium hover:underline">Retour aux cultes</Link>
         </p>
       </div>
+
+      {/* Départements concernés par le brief, le contrôle et le débrief */}
+      <Card>
+        <button
+          type="button"
+          onClick={() => setInvolvedOpen((v) => !v)}
+          aria-expanded={involvedOpen}
+          className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+          data-testid="involved-toggle"
+        >
+          <span>
+            <span className="block font-semibold text-gray-900">Départements concernés par le brief et le débrief</span>
+            <span className="block text-xs text-gray-500 mt-0.5">
+              {involvementConfigured
+                ? `${involvedCount} département${involvedCount > 1 ? 's' : ''} sur ${departments.length}`
+                : `Aucun choisi : pour l'instant, les ${departments.length} départements sont concernés`}
+            </span>
+          </span>
+          <span className="text-sm font-medium text-[#0E4D3F] flex-shrink-0">{involvedOpen ? 'Fermer' : 'Choisir'}</span>
+        </button>
+        {involvedOpen && (
+          <div className="px-4 pb-4 space-y-3 border-t border-gray-100 pt-3">
+            <p className="text-sm text-gray-600">
+              Cochez les départements qui servent pendant le culte. Seuls leurs responsables (et stagiaires) reçoivent la
+              notification du brief, voient « Brief &amp; Débrief » dans leur menu et sur leur tableau de bord, et sont attendus
+              au débrief. Les autres gardent leur rapport habituel s'ils en ont un.
+            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5" data-testid="involved-list">
+              {departments.map((d) => (
+                <li key={d.id}>
+                  <label className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl border border-gray-200 hover:border-[#0E4D3F]/40 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isChecked(d)}
+                      disabled={savingInvolved === d.id}
+                      onChange={() => void toggleInvolved(d)}
+                      className="w-5 h-5 accent-[#0E4D3F]"
+                    />
+                    <span className="text-sm text-gray-800">{d.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
 
       <div>
         <label htmlFor="settings-department" className={labelCls}>Département</label>

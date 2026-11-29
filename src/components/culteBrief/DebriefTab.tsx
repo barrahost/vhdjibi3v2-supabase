@@ -53,6 +53,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
   const [items, setItems] = useState<ChecklistItem[]>([]);
   const [actions, setActions] = useState<CulteAction[]>([]);
   const [departments, setDepartments] = useState<DirectoryDepartment[]>([]);
+  const [involvementConfigured, setInvolvementConfigured] = useState(false);
   const [extraDepartments, setExtraDepartments] = useState<string[]>([]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState<string | null>(null);
@@ -78,6 +79,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
         CulteActionService.list({ eventId: event.id, scope: 'all' }),
         CulteDirectory.departments(),
       ]);
+      setInvolvementConfigured(await CulteDirectory.isInvolvementConfigured());
       setMeeting(debriefMeeting);
       // Une saisie en cours dans le débrief général n'est jamais remplacée par une actualisation
       if (!generalDirtyRef.current) setGeneral(debriefMeeting?.content ?? {});
@@ -117,6 +119,8 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
       ...sheets.map((s) => s.departmentName),
       ...items.map((i) => i.departmentName),
       ...departments.filter((d) => access.managedDepartmentIds.includes(d.id)).map((d) => d.name),
+      // Direction du culte : tous les départements concernés apparaissent d'office (fiche remplie ou non)
+      ...(access.isManager && involvementConfigured ? departments.filter((d) => d.involved).map((d) => d.name) : []),
       ...extraDepartments,
     ]);
     const idOf = (name: string) => departments.find((d) => d.name === name)?.id ?? null;
@@ -125,7 +129,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
       const eb = access.canEditDepartment(idOf(b)) ? 0 : 1;
       return ea - eb || a.localeCompare(b, 'fr');
     });
-  }, [sheets, items, departments, extraDepartments, access]);
+  }, [sheets, items, departments, extraDepartments, access, involvementConfigured]);
 
   const saveGeneral = async (status?: 'done' | 'draft') => {
     setSaving('general');
