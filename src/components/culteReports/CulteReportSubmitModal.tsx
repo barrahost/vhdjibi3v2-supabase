@@ -6,6 +6,7 @@ import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { ReportDebriefSection, useReportDebrief } from '../culteBrief/ReportDebrief';
 import { useAuth } from '../../contexts/AuthContext';
+import { CULTE_MODULE_START_DATE } from '../../lib/culteModule';
 import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
@@ -172,7 +173,18 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
       );
       // Sainte Cène : les cultes dont le brief indique « Pas de Sainte Cène » ne sont pas proposés
       const noCommunion = reportType === 'sainte_cene' ? await CulteReportService.noCommunionEventIds(recentEvents.map((ev) => ev.id)) : new Set<string>();
-      setEvents(recentEvents.filter((ev) => !alreadyUsed.has(ev.id) && !dismissedIds.has(ev.id) && !noCommunion.has(ev.id)));
+      // Rapports à partir du démarrage (29/11/2026) ; un culte dont le débrief est clôturé est fermé
+      const closed = await CulteReportService.closedEventIds(recentEvents.map((ev) => ev.id));
+      setEvents(
+        recentEvents.filter(
+          (ev) =>
+            ev.serviceDate.slice(0, 10) >= CULTE_MODULE_START_DATE &&
+            !closed.has(ev.id) &&
+            !alreadyUsed.has(ev.id) &&
+            !dismissedIds.has(ev.id) &&
+            !noCommunion.has(ev.id)
+        )
+      );
     } catch (error) {
       console.error('Error loading culte events:', error);
       toast.error('Erreur lors du chargement des cultes');
