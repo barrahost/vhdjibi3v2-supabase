@@ -9,6 +9,8 @@ import {
   SainteCeneReportData,
   SonoReportData,
   AcademieReportData,
+  AcademieLevel,
+  ACADEMIE_LEVEL_LABELS,
 } from '../../types/culteReport.types';
 import { exportCulteReportPdf } from '../../utils/culteReportPdf';
 import { answeredSonoPoints } from '../../lib/sonoReportFields';
@@ -19,6 +21,12 @@ interface CulteReportPreviewModalProps {
   onClose: () => void;
 }
 
+
+/** Note de l'échelle, suivie du commentaire s'il y en a un. */
+function academieLevelText(level?: AcademieLevel, comment?: string): string {
+  const parts = [level ? ACADEMIE_LEVEL_LABELS[level] : '', (comment || '').trim()].filter(Boolean);
+  return parts.length ? parts.join(' — ') : '—';
+}
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -202,8 +210,8 @@ function renderBody(report: CulteReport) {
               <Field label="Classe" value={d.className || '—'} />
               <Field label="Modérateur" value={d.moderator || '—'} />
               <Field label="Cours du jour" value={d.courseOfTheDay || '—'} />
-              <Field label="Atmosphère spirituelle" value={d.spiritualAtmosphere || '—'} />
-              <Field label="Participation" value={d.classParticipation || '—'} />
+              <Field label="Ambiance spirituelle" value={academieLevelText(d.spiritualAtmosphereLevel, d.spiritualAtmosphere)} />
+              <Field label="Participation" value={academieLevelText(d.classParticipationLevel, d.classParticipation)} />
               <Field label="Soumis par" value={report.submittedByName} />
             </div>
           </Section>

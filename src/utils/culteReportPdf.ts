@@ -7,6 +7,8 @@ import {
   SainteCeneReportData,
   SonoReportData,
   AcademieReportData,
+  AcademieLevel,
+  ACADEMIE_LEVEL_LABELS,
 } from '../types/culteReport.types';
 import { answeredSonoPoints } from '../lib/sonoReportFields';
 
@@ -301,8 +303,10 @@ function buildAcademie(b: PdfBuilder, report: CulteReport) {
   b.row('Classe', d.className || '—', true);
   b.row('Modérateur', d.moderator || '—');
   b.row('Cours du jour', d.courseOfTheDay || '—', true);
-  b.row('Atmosphère spirituelle', d.spiritualAtmosphere || '—');
-  b.row('Participation', d.classParticipation || '—', true);
+  const level = (lv?: AcademieLevel, comment?: string) =>
+    [lv ? ACADEMIE_LEVEL_LABELS[lv] : '', (comment || '').trim()].filter(Boolean).join(' — ') || '—';
+  b.row('Ambiance spirituelle', level(d.spiritualAtmosphereLevel, d.spiritualAtmosphere));
+  b.row('Participation', level(d.classParticipationLevel, d.classParticipation), true);
   b.row('Soumis par', report.submittedByName);
 
   b.section('Présence');

@@ -18,6 +18,7 @@ import EditCulteReportModal from '../components/culteReports/EditCulteReportModa
 import CulteReportPreviewModal from '../components/culteReports/CulteReportPreviewModal';
 import CulteReportSubmitModal from '../components/culteReports/CulteReportSubmitModal';
 import SonoAfterPending, { isSonoAfterPending } from '../components/culteReports/SonoAfterPending';
+import AcademieSessionCard from '../components/culteReports/AcademieSessionCard';
 import { answeredSonoPoints } from '../lib/sonoReportFields';
 import { exportCulteReportPdf } from '../utils/culteReportPdf';
 import { CulteBreakdownChart, ChartBreakdown } from '../components/dashboard/stats/CulteBreakdownChart';
@@ -879,6 +880,7 @@ export default function CulteReportDepartmentView() {
         </button>
       </div>
 
+      {type === 'academie' && <AcademieSessionCard />}
       {type === 'sono' && <SonoAfterPending reports={allReports} onChanged={() => { loadChartReports(); loadAllReports(); }} />}
 
       {config.statsSource === 'chart' && (

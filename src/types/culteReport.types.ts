@@ -136,14 +136,22 @@ export interface SonoReportData {
   generalObservations?: string;
 }
 
+export type AcademieLevel = 'EXCELLENTE' | 'BONNE' | 'MOYENNE' | 'FAIBLE';
+
+export const ACADEMIE_LEVEL_LABELS: Record<AcademieLevel, string> = { EXCELLENTE: 'Excellente', BONNE: 'Bonne', MOYENNE: 'Moyenne', FAIBLE: 'Faible' };
+
 export interface AcademieReportData {
   className: string;
   actualStudents: number;
   presentStudents: number;
   moderator: string;
   courseOfTheDay: string;
+  /** Commentaire libre (ancien champ texte) */
   spiritualAtmosphere: string;
   classParticipation: string;
+  /** Échelle : EXCELLENTE | BONNE | MOYENNE | FAIBLE */
+  spiritualAtmosphereLevel?: AcademieLevel;
+  classParticipationLevel?: AcademieLevel;
   nextCourse: string;
   nextModerator: string;
   nextMeditation: string;

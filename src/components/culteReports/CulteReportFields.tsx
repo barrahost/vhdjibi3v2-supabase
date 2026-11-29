@@ -16,6 +16,10 @@ interface CulteReportFieldsProps {
   sonoSection?: 'before' | 'during' | 'after';
   /** Sono, toutes sections : masque « Après le culte » (sera complété plus tard) */
   sonoHideAfter?: boolean;
+  /** Académie : classes proposées (ouvertes et pas encore rapportées pour ce culte) */
+  academieClasses?: string[];
+  /** Académie : message sous la classe (ex. « repris du rapport précédent ») */
+  academieHint?: string;
 }
 
 const inputCls = 'w-full px-3 py-2.5 border border-[#D8D1C4] rounded-[10px] bg-white text-base sm:text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
@@ -130,7 +134,7 @@ function ChoiceRow({ label, hint, choices, value, onChange }: { label: string; h
   );
 }
 
-export function CulteReportFields({ reportType, values: v, onChange, sonoSection, sonoHideAfter }: CulteReportFieldsProps) {
+export function CulteReportFields({ reportType, values: v, onChange, sonoSection, sonoHideAfter, academieClasses, academieHint }: CulteReportFieldsProps) {
   const set = <K extends keyof CulteReportFormValues>(key: K) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => onChange(key, e.target.value as CulteReportFormValues[K]);
@@ -375,27 +379,50 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
   }
 
   if (reportType === 'academie') {
-    const tooMany = num(v.presentStudents) > num(v.actualStudents) && num(v.actualStudents) > 0;
+    const tooMany = num(v.presentStudents) > num(v.actualStudents);
+    const LEVELS: SonoChoice[] = [
+      { value: 'EXCELLENTE', label: 'Excellente', tone: 'good' },
+      { value: 'BONNE', label: 'Bonne', tone: 'good' },
+      { value: 'MOYENNE', label: 'Moyenne', tone: 'warn' },
+      { value: 'FAIBLE', label: 'Faible', tone: 'bad' },
+    ];
+    const classes = academieClasses ?? ['Classe 1', 'Classe 2', 'Classe 3', 'Classe 4'];
+    const classOptions = v.className && !classes.includes(v.className) ? [v.className, ...classes] : classes;
     return (
-      <Section title="Classe" intro="Le cours de ce jour, puis ce qui est prévu pour le prochain.">
-        <label className="block"><span className={labelCls}>Nom de la classe</span><input type="text" value={v.className} onChange={set('className')} className={inputCls} /></label>
-        <div className="grid grid-cols-2 gap-3">
-          <NumField label="Étudiants inscrits" value={v.actualStudents} onChange={set('actualStudents')} />
-          <NumField label="Étudiants présents" value={v.presentStudents} onChange={set('presentStudents')} />
-        </div>
-        {tooMany && <Warning>Plus de présents que d'inscrits : vérifiez les chiffres.</Warning>}
-        <label className="block"><span className={labelCls}>Modérateur</span><input type="text" value={v.moderator} onChange={set('moderator')} className={inputCls} /></label>
-        <label className="block"><span className={labelCls}>Cours du jour</span><input type="text" value={v.courseOfTheDay} onChange={set('courseOfTheDay')} className={inputCls} /></label>
-        <label className="block"><span className={labelCls}>Ambiance spirituelle</span><input type="text" value={v.spiritualAtmosphere} onChange={set('spiritualAtmosphere')} placeholder="ex : forte présence de Dieu, classe attentive" className={inputCls} /></label>
-        <label className="block"><span className={labelCls}>Participation de la classe</span><input type="text" value={v.classParticipation} onChange={set('classParticipation')} placeholder="ex : beaucoup de questions, bonne participation" className={inputCls} /></label>
-        <p className="pt-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#5B6461]">Prochain cours</p>
-        <label className="block"><span className={labelCls}>Prochain cours</span><input type="text" value={v.nextCourse} onChange={set('nextCourse')} className={inputCls} /></label>
-        <label className="block"><span className={labelCls}>Prochain modérateur</span><input type="text" value={v.nextModerator} onChange={set('nextModerator')} className={inputCls} /></label>
-        <label className="block"><span className={labelCls}>Méditation à préparer</span><input type="text" value={v.nextMeditation} onChange={set('nextMeditation')} className={inputCls} /></label>
-        <label className="block"><span className={labelCls}>Exercice à faire</span><input type="text" value={v.nextExercise} onChange={set('nextExercise')} className={inputCls} /></label>
-      </Section>
+      <>
+        <Section title="Classe" intro="Un rapport par classe. Choisissez la classe, puis le cours de ce jour.">
+          <label className="block">
+            <span className={labelCls}>Classe</span>
+            <select value={v.className} onChange={(e) => onChange('className', e.target.value)} className={inputCls}>
+              <option value="">-- Choisir la classe --</option>
+              {classOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            {academieHint && <span className="block mt-1 text-xs text-[#1E6B3F]">{academieHint}</span>}
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <NumField label="Étudiants inscrits" value={v.actualStudents} onChange={set('actualStudents')} />
+            <NumField label="Étudiants présents" value={v.presentStudents} onChange={set('presentStudents')} />
+          </div>
+          {tooMany && <Warning>Plus de présents que d'inscrits : corrigez les chiffres, sinon le rapport ne peut pas être envoyé.</Warning>}
+          <label className="block"><span className={labelCls}>Modérateur</span><input type="text" value={v.moderator} onChange={set('moderator')} className={inputCls} /></label>
+          <label className="block"><span className={labelCls}>Cours du jour</span><input type="text" value={v.courseOfTheDay} onChange={set('courseOfTheDay')} className={inputCls} /></label>
+        </Section>
+        <Section title="Comment s'est passé le cours" intro="Choisissez une note, puis ajoutez un commentaire si besoin.">
+          <ChoiceRow label="Ambiance spirituelle" choices={LEVELS} value={v.spiritualAtmosphereLevel} onChange={(val) => onChange('spiritualAtmosphereLevel', val)} />
+          <label className="block pb-2"><span className={labelCls}>Commentaire (facultatif)</span><input type="text" value={v.spiritualAtmosphere} onChange={set('spiritualAtmosphere')} placeholder="ex : forte présence de Dieu, classe attentive" className={inputCls} /></label>
+          <ChoiceRow label="Participation de la classe" choices={LEVELS} value={v.classParticipationLevel} onChange={(val) => onChange('classParticipationLevel', val)} />
+          <label className="block"><span className={labelCls}>Commentaire (facultatif)</span><input type="text" value={v.classParticipation} onChange={set('classParticipation')} placeholder="ex : beaucoup de questions" className={inputCls} /></label>
+        </Section>
+        <Section title="Prochain cours" intro="Ces informations pré-rempliront le prochain rapport de cette classe.">
+          <label className="block"><span className={labelCls}>Prochain cours</span><input type="text" value={v.nextCourse} onChange={set('nextCourse')} className={inputCls} /></label>
+          <label className="block"><span className={labelCls}>Prochain modérateur</span><input type="text" value={v.nextModerator} onChange={set('nextModerator')} className={inputCls} /></label>
+          <label className="block"><span className={labelCls}>Méditation à préparer</span><input type="text" value={v.nextMeditation} onChange={set('nextMeditation')} className={inputCls} /></label>
+          <label className="block"><span className={labelCls}>Exercice à faire</span><input type="text" value={v.nextExercise} onChange={set('nextExercise')} className={inputCls} /></label>
+        </Section>
+      </>
     );
   }
+
 
   return null;
 }
