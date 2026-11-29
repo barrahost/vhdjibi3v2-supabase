@@ -80,7 +80,10 @@ const TONE_ON: Record<SonoChoice['tone'], string> = {
 function ChoiceRow({ label, hint, choices, value, onChange }: { label: string; hint?: string; choices: SonoChoice[]; value: string; onChange: (v: string) => void }) {
   return (
     <div className="py-2.5 border-b border-[#EFEAE0] last:border-b-0" role="group" aria-label={label}>
-      <p className="text-sm font-medium text-[#1C2321]">{label}</p>
+      <p className="text-sm font-medium text-[#1C2321]">
+        {label}
+        {!value && <span className="ml-2 text-xs font-semibold text-[#8A5A0B]">À cocher</span>}
+      </p>
       {hint && <p className="text-xs text-[#5B6461] mt-0.5">{hint}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {choices.map((c) => {
@@ -222,7 +225,7 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
       return (
         <Section
           title={section.title}
-          intro={`${section.intro} Tout est réglé sur la bonne réponse : touchez seulement ce qui ne s'est pas bien passé.`}
+          intro={section.intro}
         >
           <div>
             {section.points.map((point) => (

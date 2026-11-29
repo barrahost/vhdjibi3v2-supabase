@@ -55,18 +55,19 @@ export function blankFormValues(): CulteReportFormValues {
 
     painsPreparees: '0', vinsPreparees: '0', painsDistribuees: '0', vinsDistribuees: '0',
 
+    // Points Sono : rien de coché d'avance, le responsable coche chaque point lui-même
     sonoBefore: {
-      materialCheck: 'OK', soundQualityTest: 'OK', liveStreamingTest: 'OK',
-      onlineSoundTest: 'OK', onlineVideoTest: 'OK', photoEquipmentPrep: 'OK',
+      materialCheck: '', soundQualityTest: '', liveStreamingTest: '',
+      onlineSoundTest: '', onlineVideoTest: '', photoEquipmentPrep: '',
     },
     sonoDuring: {
-      proclamationLaunch: 'OK', roomSoundQuality: 'SATISFAISANT', liveStreaming: 'OUI',
-      onlineSoundQuality: 'BONNE', onlineVideoQuality: 'BONNE', photoshootDuringService: 'OUI',
+      proclamationLaunch: '', roomSoundQuality: '', liveStreaming: '',
+      onlineSoundQuality: '', onlineVideoQuality: '', photoshootDuringService: '',
       technicalProblems: '',
     },
     sonoAfter: {
-      servantsPhotos: 'OUI', photoMasking: 'EFFECTUEE', audioReplayPublication: 'OK',
-      audioReplayTime: '', videoReplayPublication: 'OK', fileArchiving: 'OK',
+      servantsPhotos: '', photoMasking: '', audioReplayPublication: '',
+      audioReplayTime: '', videoReplayPublication: '', fileArchiving: '',
     },
     generalObservations: '',
 
@@ -264,4 +265,15 @@ export function reportGapWarning(
   if (!fields) return null;
   const allZero = fields.every((f) => !(Number(values[f]) > 0));
   return allZero ? 'Tous les chiffres sont à 0. Est-ce bien le cas pour ce culte ? Sinon, revenez les saisir.' : null;
+}
+
+/** Points Sono pas encore cochés (libellés), pour une section ou pour tout le rapport. */
+export function sonoMissingPoints(
+  values: CulteReportFormValues,
+  sonoSections: { key: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'; points: { key: string; label: string }[] }[],
+  onlySection?: 'sonoBefore' | 'sonoDuring' | 'sonoAfter'
+): string[] {
+  return sonoSections
+    .filter((s) => !onlySection || s.key === onlySection)
+    .flatMap((s) => s.points.filter((p) => !String((values[s.key] as Record<string, string>)?.[p.key] ?? '').trim()).map((p) => p.label));
 }

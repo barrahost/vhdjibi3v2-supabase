@@ -20,7 +20,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sortReportEvents } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
   isOpen: boolean;
@@ -282,6 +282,14 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     // Oubli probable (tout à 0, points Sono sans réponse) : on demande avant de passer à la suite
     if (currentStep.key.startsWith('data')) {
       const section = ({ 'data-before': 'sonoBefore', 'data-during': 'sonoDuring', 'data-after': 'sonoAfter' } as const)[currentStep.key as 'data-before'];
+      // Sono : chaque point doit être coché par le responsable
+      if (reportType === 'sono') {
+        const missing = sonoMissingPoints(values, SONO_SECTIONS, section);
+        if (missing.length > 0) {
+          toast.error(`Cochez chaque point avant de continuer. Reste${missing.length > 1 ? 'nt' : ''} : ${missing.join(', ')}.`, { duration: 6000 });
+          return;
+        }
+      }
       const gap = reportGapWarning(reportType, values, SONO_SECTIONS, section);
       if (gap && !(await confirm(gap, { title: 'Avant de continuer', confirmLabel: 'Continuer quand même', variant: 'warning' }))) return;
     }
