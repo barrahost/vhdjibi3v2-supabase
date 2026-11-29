@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { AmosAvatar } from '../assistant/AmosAvatar';
 import { Modal } from '../ui/Modal';
 import { DEBRIEF_QUESTIONS } from '../../data/culteGuide';
 import type { DebriefContent } from '../../types/culteBrief.types';
@@ -61,7 +61,7 @@ export function DebriefSynthesisModal({ synthesis, current, dueDateFor, onClose,
     <Modal isOpen onClose={onClose} title={`Proposition d'${ASSISTANT_NAME}`}>
       <div className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1" data-testid="debrief-synthesis">
         <div className="flex gap-3 rounded-xl bg-[#E3EEE9]/60 border border-[#0E4D3F]/20 p-3 text-sm text-[#1C2321]">
-          <Sparkles className="w-5 h-5 text-[#0E4D3F] flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <AmosAvatar size={28} />
           <p>
             {ASSISTANT_NAME} a lu les fiches des départements et le contrôle. <strong>Relisez</strong> et décochez ce que vous ne voulez pas
             garder : vous pourrez tout modifier ensuite. Une IA peut se tromper.
