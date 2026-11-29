@@ -64,6 +64,10 @@ export interface BriefContent {
   leader?: string;
   /** Responsables de la Sainte Cène. */
   communionLeads?: string;
+  /** Pas de Sainte Cène à ce culte (jeûne…) : le rapport Sainte Cène n'est pas attendu. */
+  noCommunion?: boolean;
+  /** Rappel « rapports à faire » déjà envoyé (fin du culte). */
+  reportsReminderSentAt?: string;
   /** Moments du culte (« Moment 1 : Contemplation »…) : chacun regroupe les séquences à partir de son heure. */
   moments?: TimingMoment[];
   /** Annonces du pasteur : une annonce par bloc, séparées par une ligne vide (voir parseAnnouncements). */

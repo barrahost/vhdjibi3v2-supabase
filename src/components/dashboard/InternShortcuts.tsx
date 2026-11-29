@@ -1,4 +1,5 @@
 import { CulteDirectory } from '../../services/culteDirectory.service';
+import ReportTodoCard from '../culteReports/ReportTodoCard';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ClipboardCheck, ClipboardList, FileText, Megaphone, Plus } from 'lucide-react';
@@ -128,6 +129,7 @@ export default function InternShortcuts() {
           <ChevronRight className="h-6 w-6 text-white flex-shrink-0" />
         </button>
       )}
+      {culteModule && reports.length > 0 && <ReportTodoCard departmentIds={departments.map((d) => d.id)} />}
       <div className="grid gap-3 sm:grid-cols-2">
       {hasModule('evangelization') &&
         button(

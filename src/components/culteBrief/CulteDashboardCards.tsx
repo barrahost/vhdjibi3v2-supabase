@@ -1,3 +1,4 @@
+import { CulteReportTodoService } from '../../services/culteReportTodo.service';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -164,6 +165,8 @@ export function UpcomingCultesDashboardCard() {
     (async () => {
       try {
         const list = await CulteCockpitService.listHubEvents(3, 8);
+        // Culte terminé : on prévient (une seule fois) les départements dont le rapport est attendu
+        void CulteReportTodoService.notifyDue();
         const days = groupByDay(list, new Date());
         const next = days.find((d) => !d.finished);
         const last = [...days].reverse().find((d) => d.finished);

@@ -43,6 +43,7 @@ export function sanitizeBriefContent(raw: unknown): BriefContent {
     if (typeof value === 'string') content[key] = value;
   });
   if (Array.isArray(source.moments)) content.moments = normalizeMoments(source.moments);
+  if (source.noCommunion === true) content.noCommunion = true;
   return content;
 }
 
@@ -320,4 +321,36 @@ export function ficheBranding(church?: { name?: string | null; shortName?: strin
   const isVasesDHonneur = !church || church.slug === 'bergerie' || /vases\s*d['’]?\s*honneur/i.test(label);
   if (isVasesDHonneur) return { logoUrl: '/images/LOGO_VH.png', flameUrl: '/images/fiche-flamme.png' };
   return { logoUrl: church?.logoUrl || '/logo-agc-bergerie.png', flameUrl: null };
+}
+
+/**
+ * Débrief général, « Qu'est-ce qui était prévu ? » : ce que le brief prévoyait, en quelques lignes
+ * (thème, qui dirige, horaires, prédication, Sainte Cène), pour ne pas le retaper.
+ */
+export function plannedFromBrief(
+  brief: BriefContent | null | undefined,
+  rows: { startTime: string | null; title: string; durationMin: number | null }[],
+  event: { startTime: string | null; endTime: string | null }
+): string {
+  if (!brief && rows.length === 0) return '';
+  const b = brief ?? {};
+  const lines: string[] = [];
+  if (b.theme?.trim()) lines.push(`Thème : ${b.theme.trim()}`);
+  const people = [b.preacher?.trim() && `Prédicateur : ${b.preacher.trim()}`, b.leader?.trim() && `Dirigeant : ${b.leader.trim()}`].filter(Boolean);
+  if (people.length) lines.push(people.join(' · '));
+  const sorted = rows.filter((r) => r.startTime).sort((a, c) => (a.startTime ?? '').localeCompare(c.startTime ?? ''));
+  const start = event.startTime || sorted[0]?.startTime || null;
+  const last = sorted[sorted.length - 1];
+  const lastEnd = last?.startTime && last.durationMin ? fromMinutes((toMinutes(last.startTime) ?? 0) + last.durationMin) : null;
+  const end = event.endTime ? slotTime(event.endTime) : lastEnd;
+  if (start && end) lines.push(`Horaires : ${slotTime(start)} – ${end}`);
+  const preaching = sorted.find((r) => /pr[ée]dication/i.test(r.title));
+  if (preaching?.startTime) {
+    const until = preaching.durationMin ? ` – ${fromMinutes((toMinutes(preaching.startTime) ?? 0) + preaching.durationMin)}` : '';
+    lines.push(`Prédication : ${slotTime(preaching.startTime)}${until}`);
+  }
+  if (b.noCommunion) lines.push('Sainte Cène : pas de Sainte Cène à ce culte');
+  else if (b.communionLeads?.trim()) lines.push(`Sainte Cène : ${b.communionLeads.trim()}`);
+  if (sorted.length) lines.push(`Programme : ${sorted.length} séquences`);
+  return lines.join('\n');
 }
