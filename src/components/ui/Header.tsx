@@ -62,6 +62,8 @@ export function Header() {
   }, [user]);
 
   const getRoleLabel = () => {
+    // Un stagiaire garde le profil Berger pour le suivi des âmes : on l'affiche comme stagiaire.
+    if ((user as any)?.role === 'intern') return 'Stagiaire';
     const role = activeRole || userRole;
     switch (role) {
       case 'super_admin': return 'Super Admin Central';
