@@ -237,7 +237,10 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     setYoutubeLive(undefined);
     if (reportType !== 'worship' || !selectedEvent) return;
     let cancelled = false;
-    findLiveForCulte(selectedEvent.serviceDate, (selectedEvent as any).startTime ?? null)
+    // Horaires du culte (programme récurrent) : le direct de ce culte, et ses parties s'il a été coupé puis relancé
+    CulteCockpitService.getEventInfo(selectedEvent.id)
+      .catch(() => null)
+      .then((info) => findLiveForCulte(selectedEvent.serviceDate, info?.startTime ?? null, info?.endTime ?? null))
       .then((live) => !cancelled && setYoutubeLive(live))
       .catch(() => !cancelled && setYoutubeLive(null));
     return () => {
