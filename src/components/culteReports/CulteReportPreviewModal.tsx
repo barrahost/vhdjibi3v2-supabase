@@ -88,6 +88,18 @@ function renderBody(report: CulteReport) {
             </div>
             <p className="mt-3 text-sm text-gray-600">Bloom (culte à part, hors total) : {d.attendance?.blooms || 0}</p>
           </Section>
+          {d.youtube && (
+            <Section title="En ligne (direct YouTube)">
+              <p className="text-sm text-gray-700">
+                {d.youtube.views.toLocaleString('fr-FR')} vues
+                {d.youtube.peakConcurrent != null && ` · pic de ${d.youtube.peakConcurrent} spectateurs en même temps`}
+                {d.youtube.avgViewDurationSec != null && ` · ${Math.round(d.youtube.avgViewDurationSec / 60)} min en moyenne`}
+              </p>
+            </Section>
+          )}
+          {(d as any).newcomersSource !== 'adn' && ((d.attendance?.conversions?.men || 0) + (d.attendance?.conversions?.women || 0) + (d.totalNewMembers || 0)) > 0 && (
+            <p className="text-xs text-[#8A5A0B] bg-[#FBF1DC] rounded-lg px-3 py-2">Conversions et nouveaux : chiffres provisoires de la Gestion des cultes, en attente du rapport ADN.</p>
+          )}
           {(d as any).newcomersSource === 'adn' && (
             <p className="text-xs text-[#0E4D3F] bg-[#E3EEE9]/60 rounded-lg px-3 py-2">Conversions et nouveaux : chiffres du rapport ADN de ce culte (il fait foi).</p>
           )}
