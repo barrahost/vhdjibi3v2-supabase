@@ -36,7 +36,7 @@ export const SONO_SECTIONS: { key: SonoSectionKey; title: string; intro: string;
   {
     key: 'sonoBefore',
     title: 'Avant le culte',
-    intro: 'Les vérifications faites avant l’arrivée du peuple.',
+    intro: 'Les vérifications faites avant l’arrivée du peuple. Cochez chaque point.',
     points: [
       { key: 'materialCheck', label: 'Vérification du matériel', hint: 'Le matériel de sono est en place et fonctionne.', choices: OK_NOK },
       { key: 'soundQualityTest', label: 'Test de la qualité du son', hint: 'Le son dans la salle a été testé.', choices: OK_NOK },
@@ -49,7 +49,7 @@ export const SONO_SECTIONS: { key: SonoSectionKey; title: string; intro: string;
   {
     key: 'sonoDuring',
     title: 'Pendant le culte',
-    intro: 'Comment ça s’est passé pendant le culte.',
+    intro: 'Comment ça s’est passé pendant le culte. Cochez chaque point.',
     points: [
       {
         key: 'proclamationLaunch',
@@ -76,7 +76,7 @@ export const SONO_SECTIONS: { key: SonoSectionKey; title: string; intro: string;
   {
     key: 'sonoAfter',
     title: 'Après le culte',
-    intro: 'Ce qui a été fait après le culte.',
+    intro: 'Ce qui a été fait après le culte. Cochez chaque point.',
     points: [
       { key: 'servantsPhotos', label: 'Photos des serviteurs faites', choices: YES_NO },
       {
