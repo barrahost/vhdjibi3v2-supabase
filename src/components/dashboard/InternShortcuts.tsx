@@ -1,3 +1,4 @@
+import { CulteDirectory } from '../../services/culteDirectory.service';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ClipboardCheck, ClipboardList, FileText, Megaphone, Plus } from 'lucide-react';
@@ -33,7 +34,17 @@ export default function InternShortcuts() {
   const reports = Array.from(
     new Set(departments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]).filter(Boolean))
   ) as CulteReportType[];
-  const debriefOnly = departments.filter((d) => !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]);
+  // Débrief : seulement les départements concernés par le brief et le débrief
+  const [involvedIds, setInvolvedIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!isIntern) return;
+    CulteDirectory.involvedDepartments()
+      .then((list) => setInvolvedIds(new Set(list.map((d) => d.id))))
+      .catch(() => setInvolvedIds(null));
+  }, [isIntern]);
+  const debriefOnly = departments.filter(
+    (d) => !DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)] && !!involvedIds && involvedIds.has(d.id)
+  );
 
   // Mes âmes évangélisées : combien, et combien à relancer (jamais contactées ou pas depuis 3 jours,
   // même règle que la page « À relancer »)
