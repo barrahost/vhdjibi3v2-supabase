@@ -247,6 +247,15 @@ export default function EvangelizationForm() {
               <p className="text-sm text-white/80 mt-1.5 leading-snug">
                 À remplir juste après l'entretien avec l'âme rencontrée.
               </p>
+              <div className="mx-auto mt-5 w-full max-w-[260px] rounded-[28px] bg-[#FAF7F1] p-2 shadow-lg shadow-black/10">
+                <img
+                  src="/illustrations/fiche-evangelisation.webp"
+                  alt="Une évangéliste note le contact d'une commerçante sur son téléphone"
+                  width={900}
+                  height={678}
+                  className="w-full rounded-[22px]"
+                />
+              </div>
             </div>
           </div>
           <div className="flex-1 max-w-lg mx-auto w-full px-4 py-6">
