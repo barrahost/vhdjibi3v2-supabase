@@ -106,6 +106,10 @@ export default function EvangelistRelances() {
           <p className="text-xs sm:text-sm text-gray-500">
             Contacts non rappelés depuis {RELANCE_THRESHOLD_DAYS}+ jours — les plus en retard en haut
           </p>
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
+            Appelez la personne, puis touchez <strong>« Noter le résultat »</strong> : indiquez appel, visite ou message et ce qui a été dit.
+            Elle quitte alors la liste pendant {RELANCE_THRESHOLD_DAYS} jours.
+          </p>
         </div>
         {queue.length > 0 && (
           <span className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full whitespace-nowrap">
