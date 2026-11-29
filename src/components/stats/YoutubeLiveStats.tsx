@@ -14,7 +14,10 @@ import {
   type YoutubeLive,
   type YoutubeStatus,
 } from '../../services/youtubeStats.service';
-import { PROGRAMS, PROGRAM_BY_ID, classifyLives, type ProgramId } from '../../lib/youtubePrograms';
+import { combineLives } from '../../services/youtubeStats.service';
+import { DEFAULT_SUNDAY_WINDOWS, PROGRAMS, PROGRAM_BY_ID, classifyLives, segmentLabels, type ProgramId, type SundayWindow } from '../../lib/youtubePrograms';
+import { RecurringScheduleService } from '../../services/culteEvent.service';
+import { toMinutes } from '../../lib/culteTiming';
 
 type ProgramFilter = 'sunday' | ProgramId | 'all';
 const FILTERS: { id: ProgramFilter; label: string }[] = [
@@ -54,6 +57,20 @@ function fmtDuration(sec: number | null | undefined) {
   const s = Math.round(sec % 60);
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min ${String(s).padStart(2, '0')}`;
 }
+/**
+ * Un culte diffusé en plusieurs parties (coupure puis relance) compte pour un seul culte :
+ * vues additionnées, pic maximal, durée moyenne pondérée par les vues.
+ */
+function mergeSegments(list: YoutubeLive[], program: ProgramId): YoutubeLive[] {
+  if (program !== 'culte1' && program !== 'culte2') return list;
+  const byDay = new Map<string, YoutubeLive[]>();
+  list.forEach((l) => {
+    const key = l.startedAt.toISOString().slice(0, 10);
+    byDay.set(key, [...(byDay.get(key) ?? []), l]);
+  });
+  return Array.from(byDay.values()).map((parts) => (parts.length === 1 ? parts[0] : combineLives(parts)));
+}
+
 const average = (values: (number | null)[]) => {
   const list = values.filter((v): v is number => v !== null && !Number.isNaN(v));
   return list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
@@ -142,7 +159,28 @@ export default function YoutubeLiveStats() {
     }
   };
 
-  const programs = useMemo(() => classifyLives(lives ?? []), [lives]);
+  // Créneaux des cultes du dimanche, d'après le programme récurrent (sinon 7h30 – 9h30 et 10h – 12h)
+  const [windows, setWindows] = useState<SundayWindow[]>(DEFAULT_SUNDAY_WINDOWS);
+  useEffect(() => {
+    RecurringScheduleService.list()
+      .then((list) => {
+        const sunday = list
+          .filter((s) => s.dayOfWeek === 0 && s.isActive && toMinutes(s.startTime) !== null)
+          .sort((a, b) => (toMinutes(a.startTime) ?? 0) - (toMinutes(b.startTime) ?? 0))
+          .slice(0, 2);
+        if (sunday.length < 2) return;
+        setWindows(
+          sunday.map((s, i) => {
+            const from = toMinutes(s.startTime) as number;
+            return { program: i === 0 ? 'culte1' : 'culte2', from, to: toMinutes(s.endTime) ?? from + 120 } as SundayWindow;
+          })
+        );
+      })
+      .catch(() => undefined);
+  }, []);
+  const programs = useMemo(() => classifyLives(lives ?? [], windows), [lives, windows]);
+  // Direct coupé puis relancé : « partie 1/2 », « partie 2/2 »
+  const segments = useMemo(() => segmentLabels(lives ?? [], programs), [lives, programs]);
   const inRange = useMemo(() => {
     if (!lives) return [];
     if (range === 'date') return lives.filter((l) => liveDay(l.startedAt) === day);
@@ -175,7 +213,7 @@ export default function YoutubeLiveStats() {
   const byProgram = useMemo(
     () =>
       PROGRAMS.map((p) => {
-        const list = inRange.filter((l) => programs.get(l.videoId) === p.id);
+        const list = mergeSegments(inRange.filter((l) => programs.get(l.videoId) === p.id), p.id);
         return {
           program: p,
           count: list.length,
@@ -476,6 +514,7 @@ export default function YoutubeLiveStats() {
                               <span className="font-medium" style={{ color: PROGRAM_BY_ID[programs.get(l.videoId) ?? 'autre'].color }}>
                                 {PROGRAM_BY_ID[programs.get(l.videoId) ?? 'autre'].short}
                               </span>
+                              {segments.get(l.videoId) && <span className="font-medium text-[#8A5A0B]"> · {segments.get(l.videoId)}</span>}
                               {' · '}
                               {l.startedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} · {l.title}
                             </p>

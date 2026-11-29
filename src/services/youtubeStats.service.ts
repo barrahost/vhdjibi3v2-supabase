@@ -19,6 +19,8 @@ export interface YoutubeStatus {
 }
 
 export interface YoutubeLive {
+  /** Nombre de directs réunis (culte coupé puis relancé) */
+  segments?: number;
   videoId: string;
   title: string;
   thumbnailUrl: string | null;
@@ -107,11 +109,50 @@ export function exchangeYoutubeCodeOnce(code: string, redirectUri: string): Prom
 
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 
+/** Plusieurs parties d'un même culte (coupure puis relance) réunies en un seul direct. */
+export function combineLives(parts: YoutubeLive[]): YoutubeLive {
+  const sorted = [...parts].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
+  const sum = (pick: (l: YoutubeLive) => number | null) => {
+    const values = sorted.map(pick).filter((v): v is number => v !== null);
+    return values.length ? values.reduce((a, b) => a + b, 0) : null;
+  };
+  const max = (pick: (l: YoutubeLive) => number | null) => {
+    const values = sorted.map(pick).filter((v): v is number => v !== null);
+    return values.length ? Math.max(...values) : null;
+  };
+  const views = sorted.reduce((n, l) => n + l.views, 0);
+  const watched = sorted.filter((l) => l.avgViewDurationSec !== null);
+  const avgViewDurationSec = watched.length
+    ? Math.round(
+        watched.reduce((n, l) => n + (l.avgViewDurationSec as number) * Math.max(l.views, 1), 0) /
+          watched.reduce((n, l) => n + Math.max(l.views, 1), 0)
+      )
+    : null;
+  return {
+    ...sorted[0],
+    title: `${sorted[0].title} (${sorted.length} directs : coupure puis relance)`,
+    endedAt: sorted[sorted.length - 1].endedAt,
+    durationSeconds: sum((l) => l.durationSeconds),
+    views,
+    liveViews: sum((l) => l.liveViews),
+    replayViews: sum((l) => l.replayViews),
+    minutesWatched: sum((l) => l.minutesWatched),
+    avgViewDurationSec,
+    peakConcurrent: max((l) => l.peakConcurrent),
+    avgConcurrent: max((l) => l.avgConcurrent),
+    likes: sum((l) => l.likes),
+    comments: sum((l) => l.comments),
+    subscribersGained: sum((l) => l.subscribersGained),
+    segments: sorted.length,
+  };
+}
+
 /**
- * Le direct YouTube d'un culte (lecture seule) : un direct commencé ce jour-là, le plus proche de l'heure prévue.
+ * Le direct YouTube d'un culte (lecture seule) : les directs commencés ce jour-là dans le créneau du culte
+ * (jusqu'à 30 min avant le début, et avant la fin). Un culte coupé puis relancé réunit ses parties.
  * Null s'il n'y en a pas, ou si les statistiques ne sont pas encore synchronisées.
  */
-export async function findLiveForCulte(serviceDate: string, startTime?: string | null): Promise<YoutubeLive | null> {
+export async function findLiveForCulte(serviceDate: string, startTime?: string | null, endTime?: string | null): Promise<YoutubeLive | null> {
   const day = serviceDate.slice(0, 10);
   const lives = (await listYoutubeLives()).filter((l) => {
     const d = l.startedAt;
@@ -120,9 +161,16 @@ export async function findLiveForCulte(serviceDate: string, startTime?: string |
   });
   if (lives.length === 0) return null;
   if (!startTime) return lives[lives.length - 1];
-  const [h, m] = startTime.split(':').map(Number);
-  const target = h * 60 + (m || 0);
+  const toMin = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + (m || 0);
+  };
+  const target = toMin(startTime);
+  const end = endTime ? toMin(endTime) : target + 120;
   const minutes = (l: YoutubeLive) => l.startedAt.getHours() * 60 + l.startedAt.getMinutes();
+  const inSlot = lives.filter((l) => minutes(l) >= target - 30 && minutes(l) < end);
+  if (inSlot.length > 1) return combineLives(inSlot);
+  if (inSlot.length === 1) return inSlot[0];
   return lives.reduce((best, l) => (Math.abs(minutes(l) - target) < Math.abs(minutes(best) - target) ? l : best));
 }
 
