@@ -190,6 +190,9 @@ export default function PrayerRequestForm() {
               Chaîne de Prière
             </h1>
             <p className="text-sm text-white/70 mt-2">Dépose ton sujet, la communauté prie avec toi.</p>
+            <div className="mx-auto mt-5 w-full max-w-[240px] rounded-[28px] bg-[#FAF7F1] p-2 shadow-lg shadow-black/10">
+              <img src="/illustrations/priere.webp" alt="Une sœur prie avec une autre, la main sur son épaule" width={900} height={678} className="w-full rounded-[22px]" />
+            </div>
             <ScheduleBadge tone="light" />
           </div>
         </div>
