@@ -194,9 +194,9 @@ export default function Login() {
     'appearance-none block w-full min-h-[52px] pl-12 pr-4 border rounded-xl bg-white placeholder-gray-400 text-base text-[#1C2321] focus:outline-none focus:ring-2 focus:ring-[#0E4D3F]/30 focus:border-[#0E4D3F] transition-colors';
 
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
+    <div className="min-h-screen bg-white lg:h-screen lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
       {/* Panneau de gauche (ordinateur) / bandeau (téléphone) */}
-      <aside className="relative overflow-hidden bg-gradient-to-br from-[#0E4D3F] via-[#0B4136] to-[#082E27] text-white px-6 py-6 sm:px-10 lg:px-14 lg:py-12 flex flex-col">
+      <aside className="relative overflow-hidden bg-gradient-to-br from-[#0E4D3F] via-[#0B4136] to-[#082E27] text-white px-6 py-6 sm:px-10 lg:px-14 lg:py-[4vh] lg:h-screen flex flex-col">
         <div className="pointer-events-none absolute -top-24 right-[-10%] w-[420px] h-[420px] rounded-full bg-[#1E6B5A]/25 blur-3xl" aria-hidden="true" />
 
         <div className="relative flex items-center gap-3">
@@ -211,8 +211,9 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="relative hidden lg:flex flex-1 flex-col justify-center py-10">
-          <div className="w-full max-w-[340px] rounded-[44%_56%_48%_52%/52%_44%_56%_48%] bg-[#FAF7F1] p-5 shadow-xl shadow-black/10">
+        {/* Sur ordinateur, tout tient dans la hauteur de l'écran : tailles et espaces suivent la hauteur de la fenêtre */}
+        <div className="relative hidden lg:flex flex-1 min-h-0 flex-col justify-center py-[2.5vh]">
+          <div className="w-full max-w-[min(340px,34vh)] rounded-[44%_56%_48%_52%/52%_44%_56%_48%] bg-[#FAF7F1] p-[1.6vh] shadow-xl shadow-black/10">
             <img
               src="/illustrations/accueil.webp"
               alt="Une responsable accueille des nouveaux venus"
@@ -221,20 +222,20 @@ export default function Login() {
               className="w-full rounded-[36%] mix-blend-multiply"
             />
           </div>
-          <h1 className="mt-10 font-display text-[40px] xl:text-[46px] leading-[1.08] font-semibold max-w-[560px]">
+          <h1 className="mt-[3.5vh] font-display text-[clamp(26px,4.6vh,46px)] leading-[1.08] font-semibold max-w-[560px]">
             Prendre soin de chaque âme, ensemble.
           </h1>
-          <p className="mt-5 text-[17px] leading-relaxed text-white/75 max-w-[520px]">
+          <p className="mt-[2vh] text-[clamp(14px,1.9vh,17px)] leading-relaxed text-white/75 max-w-[520px]">
             Suivi des âmes, cultes, rapports des départements et évangélisation. Connectez-vous pour reprendre là où vous en étiez.
           </p>
-          <ul className="mt-8 space-y-4">
+          <ul className="mt-[3vh] space-y-[1.4vh]">
             {[
               'Chaque âme suivie par son berger',
               'Brief, contrôle et débrief de chaque culte',
               'Amos, votre assistant, toujours à vos côtés',
             ].map((item) => (
-              <li key={item} className="flex items-center gap-3 text-[16px] font-medium">
-                <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 text-[#7FD1AE] flex-shrink-0">
+              <li key={item} className="flex items-center gap-3 text-[clamp(14px,1.8vh,16px)] font-medium">
+                <span className="flex items-center justify-center w-[clamp(24px,3.4vh,32px)] h-[clamp(24px,3.4vh,32px)] rounded-lg bg-white/10 text-[#7FD1AE] flex-shrink-0">
                   <Check className="w-4 h-4" aria-hidden="true" />
                 </span>
                 {item}
@@ -250,7 +251,7 @@ export default function Login() {
       </aside>
 
       {/* Formulaire */}
-      <main className="flex flex-col min-h-[70vh] lg:min-h-screen px-5 sm:px-10 py-6 lg:py-10">
+      <main className="flex flex-col min-h-[70vh] lg:min-h-0 lg:h-screen lg:overflow-y-auto px-5 sm:px-10 py-6 lg:py-[4vh]">
         <div className="flex justify-end text-sm text-[#5B6461]">
           <span>
             Besoin d'aide ?{' '}
@@ -262,7 +263,7 @@ export default function Login() {
 
         <div className="flex-1 flex flex-col justify-center">
           <PWAInstallBanner placement="login" />
-          <div className="w-full max-w-[460px] mx-auto py-8">
+          <div className="w-full max-w-[460px] mx-auto py-[3vh]">
             <h2 className="font-display text-[34px] sm:text-[40px] font-semibold text-[#1C2321] leading-tight">Connexion</h2>
             <p className="mt-2 text-[#5B6461]">Connectez-vous à votre espace {churchShort} pour continuer.</p>
 
