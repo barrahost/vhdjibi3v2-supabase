@@ -112,19 +112,27 @@ export interface SonoReportData {
     proclamationLaunch: 'OK' | 'PROBLEME';
     roomSoundQuality: 'SATISFAISANT' | 'NON_SATISFAISANT';
     liveStreaming: 'OUI' | 'NON';
-    onlineSoundQuality: 'BONNE' | 'MOYENNE' | 'MAUVAISE';
-    onlineVideoQuality: 'BONNE' | 'MOYENNE' | 'MAUVAISE';
+    /** Absents quand le culte n'a pas été diffusé en direct */
+    onlineSoundQuality?: 'BONNE' | 'MOYENNE' | 'MAUVAISE';
+    onlineVideoQuality?: 'BONNE' | 'MOYENNE' | 'MAUVAISE';
+    verseProjection?: 'A_TEMPS' | 'LEGER_RETARD' | 'EN_RETARD';
     photoshootDuringService: 'OUI' | 'NON';
     technicalProblems?: string;
   };
   afterService: {
-    servantsPhotos: 'OUI' | 'NON';
-    photoMasking: 'EFFECTUEE' | 'NON_EFFECTUEE';
-    audioReplayPublication: SonoOkNok;
+    /** Anciens rapports seulement (point retiré) */
+    servantsPhotos?: 'OUI' | 'NON';
+    photoMasking?: 'EFFECTUEE' | 'NON_EFFECTUEE';
+    audioReplayPublication?: SonoOkNok;
     audioReplayTime?: string;
-    videoReplayPublication: 'OK' | 'EN_COURS' | 'NOK';
-    fileArchiving: SonoOkNok;
+    /** Anciens rapports seulement (point retiré) */
+    videoReplayPublication?: 'OK' | 'EN_COURS' | 'NOK';
+    fileArchiving?: 'OK' | 'PARTIEL' | 'NOK';
   };
+  /** Explication donnée pour chaque point en problème (clé du point → ce qui s'est passé) */
+  problemNotes?: Record<string, string>;
+  /** « Après le culte » pas encore rempli : le rapport a été envoyé le jour même, à compléter plus tard */
+  afterPending?: boolean;
   generalObservations?: string;
 }
 

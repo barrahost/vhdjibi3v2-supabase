@@ -11,7 +11,7 @@ import {
   AcademieReportData,
 } from '../../types/culteReport.types';
 import { exportCulteReportPdf } from '../../utils/culteReportPdf';
-import { sonoPointLabel } from '../../lib/sonoReportFields';
+import { answeredSonoPoints } from '../../lib/sonoReportFields';
 
 interface CulteReportPreviewModalProps {
   report: CulteReport;
@@ -19,14 +19,6 @@ interface CulteReportPreviewModalProps {
   onClose: () => void;
 }
 
-const OK_NOK_LABELS: Record<string, string> = {
-  OK: 'OK', NOK: 'NOK', OUI: 'Oui', NON: 'Non',
-  SATISFAISANT: 'Satisfaisant', NON_SATISFAISANT: 'Non satisfaisant',
-  BONNE: 'Bonne', MOYENNE: 'Moyenne', MAUVAISE: 'Mauvaise',
-  EFFECTUEE: 'Effectuée', NON_EFFECTUEE: 'Non effectuée',
-  PROBLEME: 'Problème', EN_COURS: 'En cours',
-};
-const statusLabel = (v?: string) => (v ? OK_NOK_LABELS[v] ?? v : '—');
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -235,46 +227,40 @@ function renderBody(report: CulteReport) {
     }
     case 'sono': {
       const d = report.data as SonoReportData;
+      const toneCls = { good: 'text-green-700', warn: 'text-amber-700', bad: 'text-red-700' } as const;
+      const block = (title: string, section: 'sonoBefore' | 'sonoDuring' | 'sonoAfter', values: Record<string, string | undefined> | undefined) => (
+        <Section title={title}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {answeredSonoPoints(section, values).map((p) => (
+              <div key={p.key}>
+                <p className="text-sm text-gray-500">{p.label}</p>
+                <p className={`font-medium ${p.tone ? toneCls[p.tone] : 'text-gray-900'}`}>{p.value}</p>
+                {d.problemNotes?.[p.key] && <p className="text-sm text-red-700">{d.problemNotes[p.key]}</p>}
+              </div>
+            ))}
+          </div>
+        </Section>
+      );
       return (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <Field label="Date" value={new Date(report.serviceDate).toLocaleDateString('fr-FR')} />
             <Field label="Soumis par" value={report.submittedByName} />
           </div>
-          <Section title="Avant le culte">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label={sonoPointLabel('materialCheck')} value={statusLabel(d.beforeService?.materialCheck)} />
-              <Field label={sonoPointLabel('soundQualityTest')} value={statusLabel(d.beforeService?.soundQualityTest)} />
-              <Field label={sonoPointLabel('liveStreamingTest')} value={statusLabel(d.beforeService?.liveStreamingTest)} />
-              <Field label={sonoPointLabel('onlineSoundTest')} value={statusLabel(d.beforeService?.onlineSoundTest)} />
-              <Field label={sonoPointLabel('onlineVideoTest')} value={statusLabel(d.beforeService?.onlineVideoTest)} />
-              <Field label={sonoPointLabel('photoEquipmentPrep')} value={statusLabel(d.beforeService?.photoEquipmentPrep)} />
-            </div>
-          </Section>
-          <Section title="Pendant le culte">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label={sonoPointLabel('proclamationLaunch')} value={statusLabel(d.duringService?.proclamationLaunch)} />
-              <Field label={sonoPointLabel('roomSoundQuality')} value={statusLabel(d.duringService?.roomSoundQuality)} />
-              <Field label={sonoPointLabel('liveStreaming')} value={statusLabel(d.duringService?.liveStreaming)} />
-              <Field label={sonoPointLabel('onlineSoundQuality')} value={statusLabel(d.duringService?.onlineSoundQuality)} />
-              <Field label={sonoPointLabel('onlineVideoQuality')} value={statusLabel(d.duringService?.onlineVideoQuality)} />
-              <Field label={sonoPointLabel('photoshootDuringService')} value={statusLabel(d.duringService?.photoshootDuringService)} />
-            </div>
-            {d.duringService?.technicalProblems && (
-              <p className="mt-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">
-                Problèmes techniques : {d.duringService.technicalProblems}
-              </p>
-            )}
-          </Section>
-          <Section title="Après le culte">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label={sonoPointLabel('servantsPhotos')} value={statusLabel(d.afterService?.servantsPhotos)} />
-              <Field label={sonoPointLabel('photoMasking')} value={statusLabel(d.afterService?.photoMasking)} />
-              <Field label={sonoPointLabel('audioReplayPublication')} value={statusLabel(d.afterService?.audioReplayPublication)} />
-              <Field label={sonoPointLabel('videoReplayPublication')} value={statusLabel(d.afterService?.videoReplayPublication)} />
-              <Field label={sonoPointLabel('fileArchiving')} value={statusLabel(d.afterService?.fileArchiving)} />
-            </div>
-          </Section>
+          {block('Avant le culte', 'sonoBefore', d.beforeService as Record<string, string | undefined>)}
+          {block('Pendant le culte', 'sonoDuring', d.duringService as Record<string, string | undefined>)}
+          {d.duringService?.liveStreaming === 'NON' && <p className="text-xs text-gray-500 -mt-2 mb-3">Pas de direct : qualité en ligne sans objet.</p>}
+          {d.duringService?.technicalProblems && (
+            <p className="mb-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">
+              Autres problèmes techniques : {d.duringService.technicalProblems}
+            </p>
+          )}
+          {d.afterPending ? (
+            <p className="mb-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">Après le culte : à compléter par l'équipe Com & Sono.</p>
+          ) : (
+            block('Après le culte', 'sonoAfter', d.afterService as Record<string, string | undefined>)
+          )}
+          {d.afterService?.audioReplayTime && <Field label="Heure de publication du replay audio" value={d.afterService.audioReplayTime} />}
           {d.generalObservations && (
             <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-md p-3">{d.generalObservations}</p>
           )}

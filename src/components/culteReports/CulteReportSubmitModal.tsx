@@ -10,6 +10,7 @@ import { CulteReportService } from '../../services/culteReport.service';
 import { MeetingTypeService, SpeakerService } from '../../services/meetingTypeSpeaker.service';
 import { CulteEventService, RecurringScheduleService } from '../../services/culteEvent.service';
 import { CulteMeetingService } from '../../services/culteBrief.service';
+import { CulteActionService } from '../../services/culteAction.service';
 import { isNewcomerReceptionDay } from '../../types/evangelized.types';
 import { findLiveForCulte, type YoutubeLive } from '../../services/youtubeStats.service';
 import type { BriefContent } from '../../types/culteBrief.types';
@@ -24,7 +25,7 @@ import {
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { SONO_SECTIONS } from '../../lib/sonoReportFields';
-import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sortReportEvents } from '../../utils/culteReportFormHelpers';
+import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, sonoProblemsWithoutNote, sonoProblemActionLines, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
   isOpen: boolean;
@@ -349,6 +350,12 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           toast.error(`Cochez chaque point avant de continuer. Reste${missing.length > 1 ? 'nt' : ''} : ${missing.join(', ')}.`, { duration: 6000 });
           return;
         }
+        // Chaque problème doit être expliqué en quelques mots
+        const unexplained = sonoProblemsWithoutNote(values, section);
+        if (unexplained.length > 0) {
+          toast.error(`Dites en quelques mots ce qui s'est passé : ${unexplained.join(', ')}.`, { duration: 6000 });
+          return;
+        }
       }
       // Emmeraude : qui a compté, motif des offrandes spéciales
       if (reportType === 'sainte_cene') {
@@ -419,6 +426,17 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         });
         reportId = report.id;
         setSavedReport({ id: report.id, eventId: selectedEvent.id });
+        // Com & Sono : chaque problème signalé devient une action à suivre
+        if (reportType === 'sono') {
+          try {
+            actionsCreated += await CulteActionService.createNeedsFromLines(
+              { eventId: selectedEvent.id, reportId, departmentName, text: sonoProblemActionLines(values).join('\n'), source: 'rapport', priority: 'high' },
+              { id: user?.id || null, name: user?.fullName || 'Inconnu' }
+            );
+          } catch (actionError) {
+            console.error('Error creating sono problem actions:', actionError);
+          }
+        }
       }
       if (debrief.enabled) {
         try {
@@ -428,7 +446,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
             departmentId,
             actor: { id: user?.id || null, name: user?.fullName || 'Inconnu' },
           });
-          actionsCreated = actions;
+          actionsCreated += actions;
         } catch (debriefError) {
           // Le rapport est enregistré mais la fiche non : on garde les réponses à l'écran pour réessayer
           console.error('Error saving department debrief:', debriefError);
@@ -467,7 +485,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
             </p>
             {done.actions > 0 && (
               <p className="text-sm text-[#1E6B3F] bg-[#E3F3E9] rounded-xl px-3 py-2">
-                {done.actions} besoin{done.actions > 1 ? 's sont devenus des actions' : ' est devenu une action'} du plan d'actions.
+                {done.actions} action{done.actions > 1 ? 's ajoutées' : ' ajoutée'} au plan d'actions{reportType === 'sono' ? ' (problèmes signalés et besoins)' : ''}.
               </p>
             )}
           </div>
@@ -751,7 +769,29 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         {currentStep.key === 'data-during' && (
           <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoSection="during" />
         )}
-        {currentStep.key === 'data-after' && (
+        {currentStep.key === 'data-after' && values.sonoAfterPending && (
+          <div className="rounded-2xl border border-[#E7E1D6] bg-[#FBF1DC] p-4 space-y-2">
+            <p className="text-sm text-[#8A5A0B]">
+              Vous compléterez « Après le culte » plus tard (habillage des photos, replay audio, archivage sur le NAS). Le rapport « Avant » et « Pendant » sera envoyé maintenant.
+            </p>
+            <button type="button" onClick={() => handleFieldChange('sonoAfterPending', false)} className="text-sm font-medium text-[#0E4D3F] hover:underline">
+              Finalement, je remplis cette partie maintenant
+            </button>
+          </div>
+        )}
+        {currentStep.key === 'data-after' && !values.sonoAfterPending && (
+          <div className="rounded-2xl border border-[#E7E1D6] bg-[#F7F5F0] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-[#5B6461]">Pas encore fait (replay, archivage…) ? Envoyez « Avant » et « Pendant » maintenant.</p>
+            <button
+              type="button"
+              onClick={() => { handleFieldChange('sonoAfterPending', true); setStepIndex((i) => Math.min(i + 1, steps.length - 1)); }}
+              className="text-sm font-medium text-[#0E4D3F] hover:underline"
+            >
+              Compléter plus tard →
+            </button>
+          </div>
+        )}
+        {currentStep.key === 'data-after' && !values.sonoAfterPending && (
           <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoSection="after" />
         )}
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CulteReportType } from '../../types/culteReport.types';
 import { CulteReportFormValues, formatMoneyInput, moneyValue } from '../../utils/culteReportFormHelpers';
-import { SONO_SECTIONS, type SonoChoice, type SonoSectionKey } from '../../lib/sonoReportFields';
+import { SONO_SECTIONS, sonoChoiceTone, visibleSonoPoints, type SonoChoice, type SonoSectionKey } from '../../lib/sonoReportFields';
 import { HelpTip } from '../culteBrief/ui';
 
 // Champs des rapports de culte des départements. Mêmes rubriques, même ordre et mêmes données que d'habitude :
@@ -14,6 +14,8 @@ interface CulteReportFieldsProps {
   /** Sono uniquement : n'affiche qu'une des 3 sections (utilise par la modale en etapes).
    * Omis = affiche les 3 sections d'un coup (ex: modale d'edition). */
   sonoSection?: 'before' | 'during' | 'after';
+  /** Sono, toutes sections : masque « Après le culte » (sera complété plus tard) */
+  sonoHideAfter?: boolean;
 }
 
 const inputCls = 'w-full px-3 py-2.5 border border-[#D8D1C4] rounded-[10px] bg-white text-base sm:text-sm focus:ring-[#0E4D3F] focus:border-[#0E4D3F]';
@@ -128,7 +130,7 @@ function ChoiceRow({ label, hint, choices, value, onChange }: { label: string; h
   );
 }
 
-export function CulteReportFields({ reportType, values: v, onChange, sonoSection }: CulteReportFieldsProps) {
+export function CulteReportFields({ reportType, values: v, onChange, sonoSection, sonoHideAfter }: CulteReportFieldsProps) {
   const set = <K extends keyof CulteReportFormValues>(key: K) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => onChange(key, e.target.value as CulteReportFormValues[K]);
@@ -282,16 +284,36 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
           intro={section.intro}
         >
           <div>
-            {section.points.map((point) => (
-              <ChoiceRow
-                key={point.key}
-                label={point.label}
-                hint={point.hint}
-                choices={point.choices}
-                value={current[point.key]}
-                onChange={(value) => setPoint(section.key, point.key, value)}
-              />
-            ))}
+            {visibleSonoPoints(section.key, v.sonoDuring).map((point) => {
+              const problem = sonoChoiceTone(point.key, current[point.key]) === 'bad';
+              return (
+                <div key={point.key}>
+                  <ChoiceRow
+                    label={point.label}
+                    hint={point.hint}
+                    choices={point.choices}
+                    value={current[point.key]}
+                    onChange={(value) => setPoint(section.key, point.key, value)}
+                  />
+                  {problem && (
+                    <label className="block pb-3">
+                      <span className="block text-xs font-medium text-[#B42318] mb-1">Que s'est-il passé ? (obligatoire)</span>
+                      <input
+                        type="text"
+                        value={v.sonoProblems[point.key] ?? ''}
+                        onChange={(e) => onChange('sonoProblems', { ...v.sonoProblems, [point.key]: e.target.value })}
+                        placeholder="Ex. micro HF 2 en panne, remplacé par le micro filaire"
+                        className={inputCls}
+                      />
+                      <span className="block mt-1 text-xs text-[#5B6461]">Ce problème deviendra une action à suivre dans le plan d'actions.</span>
+                    </label>
+                  )}
+                </div>
+              );
+            })}
+            {section.key === 'sonoDuring' && v.sonoDuring.liveStreaming === 'NON' && (
+              <p className="py-2 text-xs text-[#5B6461]">Pas de direct : la qualité du son et de la vidéo en ligne n'est pas demandée.</p>
+            )}
           </div>
           {extra}
         </Section>
@@ -302,7 +324,7 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
     const duringBlock = sectionBlock(
       1,
       <label className="block">
-        <span className={labelCls}>Problèmes techniques</span>
+        <span className={labelCls}>Autres problèmes techniques</span>
         <textarea
           rows={2}
           value={v.sonoDuring.technicalProblems}
@@ -310,7 +332,7 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
           placeholder="ex : coupure du micro du prédicateur vers 10h20 pendant 2 minutes"
           className={inputCls}
         />
-        <span className="block mt-1 text-xs text-[#5B6461]">Ce qui s'est passé et à quel moment. Laissez vide s'il n'y a eu aucun problème.</span>
+        <span className="block mt-1 text-xs text-[#5B6461]">Un problème qui ne figure pas dans la liste ci-dessus. Laissez vide s'il n'y en a pas eu.</span>
       </label>
     );
     const afterBlock = (
@@ -347,7 +369,7 @@ export function CulteReportFields({ reportType, values: v, onChange, sonoSection
       <>
         {beforeBlock}
         {duringBlock}
-        {afterBlock}
+        {!sonoHideAfter && afterBlock}
       </>
     );
   }
