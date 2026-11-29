@@ -111,6 +111,13 @@ export interface EventSummary {
   actionsOverdue: number;
 }
 
+/** Dimanche de la semaine en cours (semaine du lundi au dimanche) ; le dimanche, c'est le jour même. */
+function endOfWeekISO(date: string): string {
+  const day = new Date(`${date}T00:00:00`).getDay(); // 0 = dimanche
+  return addDaysISO(date, day === 0 ? 0 : 7 - day);
+}
+const minISO = (a: string, b: string) => (a < b ? a : b);
+
 export const CulteCockpitService = {
   /** Crée les cultes du programme récurrent (avec brief activé) des prochains jours s'ils n'existent pas. */
   async ensureUpcomingEvents(days = 10): Promise<void> {
@@ -146,7 +153,8 @@ export const CulteCockpitService = {
       .eq('church_id', getChurchId())
       // Rien avant le démarrage du module (les essais ne doivent pas réclamer de brief ni de débrief)
       .gte('service_date', maxISO(addDaysISO(today, -pastDays), CULTE_MODULE_START_DATE))
-      .lte('service_date', addDaysISO(today, futureDays))
+      // Les cultes de la semaine suivante n'apparaissent qu'à partir du lundi (fin de la semaine en cours : dimanche)
+      .lte('service_date', minISO(addDaysISO(today, futureDays), endOfWeekISO(today)))
       .order('service_date', { ascending: true });
     if (error) throw error;
 
