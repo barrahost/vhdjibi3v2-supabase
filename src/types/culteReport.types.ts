@@ -46,6 +46,9 @@ export interface WorshipReportData {
   messageSource: string;
   speakerId?: string;
   speakerName?: string;
+  /** Heure réelle de début et de fin du culte (« HH:MM »). */
+  actualStart?: string;
+  actualEnd?: string;
   attendance: {
     adults: GenderCount;
     children: { boys: number; girls: number };

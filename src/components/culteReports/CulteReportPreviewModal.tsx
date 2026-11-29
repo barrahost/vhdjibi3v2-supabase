@@ -60,6 +60,9 @@ function renderBody(report: CulteReport) {
               <Field label="Soumis par" value={report.submittedByName} />
               <div className="md:col-span-2"><Field label="Thème" value={d.messageTheme || '—'} /></div>
               <div className="md:col-span-2"><Field label="Source biblique" value={d.messageSource || '—'} /></div>
+              {(d.actualStart || d.actualEnd) && (
+                <div className="md:col-span-2"><Field label="Horaires réels" value={`${d.actualStart || '?'} – ${d.actualEnd || '?'}`} /></div>
+              )}
             </div>
           </Section>
           <Section title="Statistiques de présence">

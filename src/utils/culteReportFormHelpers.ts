@@ -13,6 +13,7 @@ export interface CulteReportFormValues {
   messageTheme: string;
   messageSource: string;
   speakerName: string;
+  actualStart: string; actualEnd: string;
   adultMen: string; adultWomen: string; childBoys: string; childGirls: string;
   servedMen: string; servedWomen: string; blooms: string;
   conversionMen: string; conversionWomen: string;
@@ -42,7 +43,7 @@ function n(v: string): number {
 
 export function blankFormValues(): CulteReportFormValues {
   return {
-    messageTheme: '', messageSource: '', speakerName: '',
+    messageTheme: '', messageSource: '', speakerName: '', actualStart: '', actualEnd: '',
     adultMen: '0', adultWomen: '0', childBoys: '0', childGirls: '0',
     servedMen: '0', servedWomen: '0', blooms: '0',
     conversionMen: '0', conversionWomen: '0',
@@ -85,6 +86,7 @@ export function valuesFromExistingData(reportType: CulteReportType, data: CulteR
       return {
         ...blank,
         messageTheme: d.messageTheme || '', messageSource: d.messageSource || '', speakerName: d.speakerName || '',
+        actualStart: d.actualStart || '', actualEnd: d.actualEnd || '',
         adultMen: String(d.attendance?.adults?.men ?? 0), adultWomen: String(d.attendance?.adults?.women ?? 0),
         childBoys: String(d.attendance?.children?.boys ?? 0), childGirls: String(d.attendance?.children?.girls ?? 0),
         servedMen: String(d.attendance?.served?.men ?? 0), servedWomen: String(d.attendance?.served?.women ?? 0),
@@ -146,6 +148,7 @@ export function buildCulteReportData(reportType: CulteReportType, v: CulteReport
     case 'worship': {
       const data: WorshipReportData = {
         messageTheme: v.messageTheme, messageSource: v.messageSource, speakerName: v.speakerName || undefined,
+        actualStart: v.actualStart || undefined, actualEnd: v.actualEnd || undefined,
         attendance: {
           adults: { men: n(v.adultMen), women: n(v.adultWomen) },
           children: { boys: n(v.childBoys), girls: n(v.childGirls) },

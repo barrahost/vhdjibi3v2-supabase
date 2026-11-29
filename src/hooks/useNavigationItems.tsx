@@ -338,6 +338,10 @@ export function useNavigationItems(): NavItem[] {
     // (seulement pour les départements concernés par le brief et le débrief)
     if (culteModule && ledInvolved && hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) children.push({ ...cultesNavItem, id: 'leader-brief-debrief', label: 'Brief & Débrief' });
     if (culteModule && hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) children.push(needsNavItem('leader-plan-actions'));
+    // Direction du culte (Gestion des cultes) : audience des directs YouTube
+    if (ledCulteReports.some((r) => r.reportType === 'worship')) {
+      children.push({ id: 'leader-youtube', label: 'Directs YouTube', href: '/directs-youtube', icon: <Youtube className="w-5 h-5" /> });
+    }
     if (hasPermission(PERMISSIONS.MANAGE_SERVANTS) || hasPermission(PERMISSIONS.MANAGE_DEPARTMENT_SERVANTS)) {
       children.push({ id: 'servants', label: 'B.O.S.S', href: '/serviteurs', icon: <UsersRound className="w-5 h-5" /> });
     }
