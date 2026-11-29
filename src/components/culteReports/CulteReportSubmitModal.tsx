@@ -12,7 +12,7 @@ import { CulteEventService, RecurringScheduleService } from '../../services/cult
 import { CulteCockpitService, CulteMeetingService } from '../../services/culteBrief.service';
 import { CulteActionService } from '../../services/culteAction.service';
 import { AcademieSettingsService, DEFAULT_ACADEMIE_SETTINGS, isAcademieSessionOpen, type AcademieSettings } from '../../services/academieSettings.service';
-import type { AcademieReportData } from '../../types/culteReport.types';
+import { normalizeDeptName, type AcademieReportData } from '../../types/culteReport.types';
 import { isNewcomerReceptionDay } from '../../types/evangelized.types';
 import { findLiveForCulte, type YoutubeLive } from '../../services/youtubeStats.service';
 import type { BriefContent } from '../../types/culteBrief.types';
@@ -26,7 +26,9 @@ import {
   isMeetingTypeEligible,
 } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
-import { SONO_SECTIONS } from '../../lib/sonoReportFields';
+import { SONO_SECTIONS, sonoBeforeFromControl } from '../../lib/sonoReportFields';
+import { CulteChecklistService } from '../../services/culteChecklist.service';
+import type { ChecklistItem } from '../../types/culteBrief.types';
 import { CulteReportFormValues, blankFormValues, buildCulteReportData, reportEventLabel, reportGapWarning, sonoMissingPoints, sonoProblemsWithoutNote, sonoProblemActionLines, financeMissing, financeUnusualWarning, sainteCeneError, isSainteCeneEvent, academieError, academieReportedClasses, sortReportEvents } from '../../utils/culteReportFormHelpers';
 
 interface CulteReportSubmitModalProps {
@@ -230,6 +232,39 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reportType, selectedEvent?.id]);
+
+  // Sono : le contrôle de préparation de COM & SONO pour ce culte, repris dans « Avant le culte »
+  const [controlItems, setControlItems] = useState<ChecklistItem[]>([]);
+  const [sonoFromControl, setSonoFromControl] = useState<string[]>([]);
+  useEffect(() => {
+    setControlItems([]);
+    setSonoFromControl([]);
+    if (reportType !== 'sono' || !selectedEventId) return;
+    let cancelled = false;
+    CulteChecklistService.list(selectedEventId)
+      .then((items) => {
+        if (cancelled) return;
+        const mine = items.filter((i) => normalizeDeptName(i.departmentName) === normalizeDeptName(departmentName));
+        setControlItems(mine);
+        const { values: fromControl, notes } = sonoBeforeFromControl(mine);
+        const keys: string[] = [];
+        setValues((prev) => {
+          const before = { ...prev.sonoBefore };
+          const problems = { ...prev.sonoProblems };
+          Object.entries(fromControl).forEach(([key, value]) => {
+            if ((before as Record<string, string>)[key]) return; // déjà coché ici : on ne remplace pas
+            (before as Record<string, string>)[key] = value;
+            if (notes[key] && !problems[key]) problems[key] = notes[key];
+            keys.push(key);
+          });
+          return { ...prev, sonoBefore: before, sonoProblems: problems };
+        });
+        setSonoFromControl(keys);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportType, selectedEventId]);
 
   // Rapport du culte : horaires prévus (programme du culte) pour comparer avec les horaires réels
   const [plannedTimes, setPlannedTimes] = useState<{ start: string; end: string | null } | null>(null);
@@ -865,7 +900,26 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
           </>
         )}
         {currentStep.key === 'data-before' && (
-          <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoSection="before" />
+          <>
+            {controlItems.length > 0 && (
+              <div className="rounded-xl border border-[#E7E1D6] bg-[#F7F5F0] p-3 text-sm" data-testid="sono-control">
+                <p className="font-semibold text-[#1C2321]">Votre contrôle de préparation pour ce culte</p>
+                <ul className="mt-1 space-y-0.5">
+                  {controlItems.map((i) => (
+                    <li key={i.id} className={i.status === 'ok' ? 'text-[#1E6B3F]' : i.status === 'nok' ? 'text-[#B42318]' : 'text-[#5B6461]'}>
+                      {i.status === 'ok' ? '✓' : i.status === 'nok' ? '✗' : '•'} {i.task}
+                      {i.status === 'pending' ? ' (pas encore coché)' : ''}
+                      {i.status === 'nok' && i.observation ? ` — ${i.observation}` : ''}
+                    </li>
+                  ))}
+                </ul>
+                {sonoFromControl.length > 0 && (
+                  <p className="mt-1 text-xs text-[#5B6461]">Les points du rapport qui correspondent sont déjà cochés d'après ce contrôle : vérifiez-les.</p>
+                )}
+              </div>
+            )}
+            <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoSection="before" sonoFromControl={sonoFromControl} />
+          </>
         )}
         {currentStep.key === 'data-during' && (
           <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoSection="during" />
