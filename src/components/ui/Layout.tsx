@@ -13,6 +13,7 @@ import BugReportButton from './BugReportButton';
 import { MobileBottomNav } from './MobileBottomNav';
 import { SMSStatusBanner } from '../sms/SMSStatusBanner';
 import { ImpersonationBanner } from './ImpersonationBanner';
+import { DefaultPasswordBanner } from './DefaultPasswordBanner';
 
 export default function Layout() {
   const { user } = useAuth();
@@ -40,6 +41,7 @@ export default function Layout() {
         <ImpersonationBanner />
         <Header />
         <SMSStatusBanner />
+        <DefaultPasswordBanner />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           <Outlet />
         </main>

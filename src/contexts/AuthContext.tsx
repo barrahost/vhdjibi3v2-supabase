@@ -2,7 +2,6 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
-import { DEFAULT_PASSWORDS } from '../constants/auth';
 import { RoleService } from '../services/auth/roleService';
 import type { Permission, Role, BaseRole } from '../types/permission.types';
 import { ROLE_PERMISSIONS } from '../constants/roles';
@@ -51,7 +50,6 @@ function mapUserRow(row: any) {
     nickname: row.nickname,
     email: row.email,
     phone: row.phone,
-    password: row.password,
     role: row.role,
     roles: row.roles,
     businessProfiles: row.business_profiles,
@@ -74,7 +72,6 @@ function mapAdminRow(row: any) {
     fullName: row.full_name,
     email: row.email,
     phone: row.phone,
-    password: row.password,
     role: row.role,
     status: row.status,
     createdAt: row.created_at,
@@ -136,7 +133,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const userData = withInternAccess(JSON.parse(savedUser));
+    const parsedUser = JSON.parse(savedUser);
+    // Les anciennes versions gardaient le mot de passe dans le téléphone : on l'efface
+    if (parsedUser && 'password' in parsedUser) {
+      delete parsedUser.password;
+      localStorage.setItem('user', JSON.stringify(parsedUser));
+    }
+    const userData = withInternAccess(parsedUser);
 
     const loadPermissions = async () => {
       // Load additional menus for shepherds / interns from Supabase
@@ -229,8 +232,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const cleanPhone = phoneValidation.cleanNumber;
       const phoneCandidates = Array.from(new Set([formattedPhone, cleanPhone].filter(Boolean)));
 
-      console.log('Attempting login with:', { phone: formattedPhone, passwordLength: password.length });
-
       // ---------------------------------------------------------------
       // Séparation stricte par domaine :
       //   bergerie-adm.evdh.org → UNIQUEMENT table admins (super admin central)
@@ -239,112 +240,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const churchId = getCurrentChurchId();
       const isSuperAdminDomain = churchId === '';
 
-      type Candidate = { data: any; collectionName: 'users' | 'admins' };
-      const candidateMap = new Map<string, Candidate>();
-
-      if (isSuperAdminDomain) {
-        // Domaine super admin central : cherche uniquement dans admins
-        const { data: adminsData } = await supabase
-          .from('admins')
-          .select('*')
-          .in('phone', phoneCandidates)
-          .eq('role', 'super_admin')
-          .eq('status', 'active');
-        (adminsData || []).forEach((row: any) => {
-          candidateMap.set(`admins:${row.id}`, { data: mapAdminRow(row), collectionName: 'admins' });
-        });
-      } else {
-        // Domaine d'église : cherche uniquement dans users (filtrés par church_id)
-        const { data: usersData } = await supabase
-          .from('users')
-          .select('*')
-          .in('phone', phoneCandidates)
-          .eq('church_id', churchId)
-          .eq('status', 'active');
-        (usersData || []).forEach((row: any) => {
-          candidateMap.set(`users:${row.id}`, { data: mapUserRow(row), collectionName: 'users' });
-        });
+      // Vérification du mot de passe DANS LA BASE (fonction app_login) : le téléphone ne reçoit jamais
+      // de mot de passe, seulement le compte reconnu.
+      const { data: result, error: loginError } = await supabase.rpc('app_login', {
+        p_church_id: isSuperAdminDomain ? '' : churchId,
+        p_phones: phoneCandidates,
+        p_password: password,
+      });
+      if (loginError) {
+        console.error('Login error:', loginError.message);
+        throw new Error('Login unavailable');
       }
-
-      const candidateDocs = Array.from(candidateMap.values());
-
-      if (candidateDocs.length === 0) {
-        console.error('User profile not found');
-        throw new Error('User not found');
+      if (!result?.ok) {
+        if (result?.error === 'locked') throw new Error('Trop de tentatives : réessayez dans 15 minutes.');
+        throw new Error(result?.error === 'not_found' ? 'User not found' : 'Invalid password');
       }
-
-      const validateCandidatePassword = (candidateData: any) => {
-        if (candidateData.password && password === String(candidateData.password)) {
-          return { isValid: true, matchType: 'custom_password' };
-        }
-
-        if (candidateData.businessProfiles && candidateData.businessProfiles.length > 0) {
-          for (const profile of candidateData.businessProfiles) {
-            if (['shepherd', 'department_leader', 'family_leader', 'evangelist'].includes(profile.type)) {
-              if (password === DEFAULT_PASSWORDS.SHEPHERD) {
-                return { isValid: true, matchType: `business_profile:${profile.type}` };
-              }
-            } else if (profile.type === 'adn' && password === DEFAULT_PASSWORDS.ADN) {
-              return { isValid: true, matchType: 'business_profile:adn' };
-            } else if (profile.type === 'admin' && password === DEFAULT_PASSWORDS.ADMIN) {
-              return { isValid: true, matchType: 'business_profile:admin' };
-            }
-          }
-        }
-
-        if (candidateData.role) {
-          if (['shepherd', 'intern', 'adn', 'department_leader', 'family_leader', 'evangelist'].includes(candidateData.role)) {
-            const defaultPassword = candidateData.role === 'adn' ? DEFAULT_PASSWORDS.ADN : DEFAULT_PASSWORDS.SHEPHERD;
-            if (password === defaultPassword) {
-              return { isValid: true, matchType: `legacy_role:${candidateData.role}` };
-            }
-          } else if (['admin', 'super_admin'].includes(candidateData.role) && password === DEFAULT_PASSWORDS.ADMIN) {
-            return { isValid: true, matchType: `legacy_role:${candidateData.role}` };
-          }
-        }
-
-        return { isValid: false, matchType: null };
+      const collectionName: 'users' | 'admins' = result.collection === 'admins' ? 'admins' : 'users';
+      const matchedCandidate: { data: any; collectionName: 'users' | 'admins' } = {
+        data: collectionName === 'admins' ? mapAdminRow(result.account) : mapUserRow(result.account),
+        collectionName,
       };
+      // Mot de passe par défaut : on proposera d'en choisir un personnel
+      try {
+        if (result.matchType === 'default') localStorage.setItem('suggest_password_change', '1');
+        else localStorage.removeItem('suggest_password_change');
+      } catch { /* ignore */ }
 
-      const customPasswordMatch = candidateDocs.find(c => {
-        return c.data.password && password === String(c.data.password);
-      });
-      const fallbackMatch = candidateDocs.find(c => validateCandidatePassword(c.data).isValid);
-      const matchedCandidate = customPasswordMatch || fallbackMatch;
-
-      console.log('Login candidates found:', candidateDocs.map(c => {
-        const validation = validateCandidatePassword(c.data);
-        return {
-          role: c.data.role,
-          docId: c.data.id,
-          collection: c.collectionName,
-          hasStoredPassword: !!c.data.password,
-          matchesPassword: validation.isValid,
-          matchType: validation.matchType,
-        };
-      }));
-
-      if (!matchedCandidate) {
-        console.error('Invalid password');
-        throw new Error('Invalid password');
-      }
-
-      const userData = withInternAccess(matchedCandidate.data);
-      console.log('Password validated:', {
-        role: userData.role,
-        docId: userData.id,
-        collection: matchedCandidate.collectionName,
-        matchType: validateCandidatePassword(userData).matchType,
-      });
-
-      // Met a jour la date de derniere connexion (best-effort, ne bloque jamais le login)
-      supabase
-        .from(matchedCandidate.collectionName)
-        .update({ last_login_at: new Date().toISOString() })
-        .eq('id', userData.id)
-        .then(({ error }: { error: any }) => {
-          if (error) console.warn('last_login_at non mis a jour:', error.message);
-        });
+      // Compte reconnu (la date de dernière connexion est mise à jour par la base)
+      const userData: any = { ...withInternAccess(matchedCandidate.data), accountCollection: matchedCandidate.collectionName };
 
       // Determine permissions (union de tous les profils détenus)
       let permissions: Permission[] = [];
@@ -411,6 +334,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearAssistantConversations();
     localStorage.removeItem('user');
     localStorage.removeItem('activeProfileType');
+    localStorage.removeItem('suggest_password_change');
     setState({
       user: null,
       loading: false,

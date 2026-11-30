@@ -59,11 +59,6 @@ const PROFILE_LABELS: Record<BusinessProfileType, string> = {
   intern:             'Stagiaire',
 };
 
-const DEFAULT_PWD: Record<BusinessProfileType, string> = {
-  admin: '@123456', adn: '@123456', shepherd: '@123456',
-  department_leader: '@123456', family_leader: '@123456', evangelist: '@123456', pasteur: '@123456', pasteur_assistant: '@123456',
-  academie_moderator: '@123456', intern: '@123456',
-};
 
 const normalize = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -233,7 +228,7 @@ export default function ImportUsersFromExcel({ onSuccess }: ImportUsersFromExcel
           phone: row.phone,
           role: profileType,
           business_profiles: [{ type: profileType, isActive: true, isPrimary: true }],
-          password: DEFAULT_PWD[profileType],
+          // Pas de mot de passe : la base attribue le mot de passe par défaut habituel (chiffré)
           status: 'active',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
