@@ -242,7 +242,7 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
           {messages.length === 0 && (
             <div className="space-y-4">
               <img
-                src="/illustrations/amos.webp"
+                src="/illustrations/amos-robot.webp"
                 alt={`${ASSISTANT_NAME}, l'assistant IA : un petit robot berger`}
                 width={720}
                 height={720}

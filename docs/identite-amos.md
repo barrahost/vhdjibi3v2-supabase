@@ -16,8 +16,8 @@ lampe-lanterne).
 
 | Fichier | Usage |
 | --- | --- |
-| `public/illustrations/amos.webp` | grande image : robot berger (accueil du panneau d'Amos) |
-| `public/illustrations/amos-icone.webp` | icône ronde : tête du robot (bouton « Amos » / « Demander à Amos », en-tête du panneau, à côté de chaque réponse, résumé de la semaine, synthèse du débrief) |
+| `public/illustrations/amos-robot.webp` | grande image : robot berger (accueil du panneau d'Amos) |
+| `public/illustrations/amos-robot-icone.webp` | icône ronde : tête du robot (bouton « Amos » / « Demander à Amos », en-tête du panneau, à côté de chaque réponse, résumé de la semaine, synthèse du débrief) |
 
 Dans le code, toujours passer par le composant `src/components/assistant/AmosAvatar.tsx` pour l'icône.
 
