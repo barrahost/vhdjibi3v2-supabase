@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { formatDuration } from '../../utils/dateUtils';
 import { supabase } from '../../lib/supabase';
-import { getChurchId } from '../../lib/churchId';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import toast from 'react-hot-toast';
 
@@ -41,6 +40,8 @@ export function AudioPlayer({
   const initialTimeRef  = useRef(initialTime);
   const onTimeUpdateRef = useRef(onTimeUpdate);
   const onEndedRef      = useRef(onEnded);
+  const idRef           = useRef(id);
+  idRef.current = id;
   const sleepOnEndRef   = useRef(false);
   const lastSavedRef    = useRef(0);
 
@@ -59,6 +60,10 @@ export function AudioPlayer({
   const [error, setError]           = useState<string | null>(null);
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const playTrackedRef = useRef(false);
+  // Écoute comptée après 30 s réellement écoutées (pas au simple clic)
+  const listenedRef = useRef(0);
+  const lastTickRef = useRef<number | null>(null);
+  const countedRef = useRef(false);
   const isMobile = useMediaQuery('(max-width: 768px)');
   const [isExpanded, setIsExpanded] = useState(false);
   const progressPercent = duration ? (currentTime / duration) * 100 : 0;
@@ -115,6 +120,7 @@ export function AudioPlayer({
     lastSavedRef.current = 0;
     setError(null); setIsLoading(true); setCurrentTime(0); setDuration(0);
     playTrackedRef.current = false;
+    listenedRef.current = 0; lastTickRef.current = null; countedRef.current = false;
 
     const handleLoadedMetadata = () => {
       setDuration(audio.duration);
@@ -125,6 +131,19 @@ export function AudioPlayer({
     };
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
+      // Temps réellement écouté (les sauts dans la barre ne comptent pas)
+      const now = audio.currentTime;
+      if (lastTickRef.current !== null && !audio.paused) {
+        const step = now - lastTickRef.current;
+        if (step > 0 && step < 2) listenedRef.current += step / (audio.playbackRate || 1);
+      }
+      lastTickRef.current = now;
+      if (!countedRef.current && listenedRef.current >= 30) {
+        countedRef.current = true;
+        Promise.resolve(supabase.rpc('increment_teaching_plays', { p_id: idRef.current }))
+          .then((res: any) => { if (res?.error) console.warn('Compteur d\'écoutes :', res.error.message); })
+          .catch(() => {});
+      }
       const floor = Math.floor(audio.currentTime);
       if (floor - lastSavedRef.current >= 5 && audio.duration) {
         lastSavedRef.current = floor;
@@ -144,7 +163,7 @@ export function AudioPlayer({
       if (autoPlayRef.current) {
         autoPlayRef.current = false;
         audio.play()
-          .then(() => { setIsPlaying(true); setShouldPlay(true); playTrackedRef.current = true; })
+          .then(() => { setIsPlaying(true); setShouldPlay(true); })
           .catch(() => { setIsPlaying(false); setShouldPlay(false); });
       }
     };
@@ -157,6 +176,17 @@ export function AudioPlayer({
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('canplay', handleCanPlay);
     audio.addEventListener('error', handleError);
+    // « Récemment écoutés » : dès que la lecture démarre (clic ou enchaînement automatique)
+    const handlePlaying = () => {
+      if (playTrackedRef.current) return;
+      playTrackedRef.current = true;
+      try {
+        const stored: string[] = JSON.parse(localStorage.getItem('recently_played') || '[]');
+        localStorage.setItem('recently_played', JSON.stringify([idRef.current, ...stored.filter(v => v !== idRef.current)].slice(0, 10)));
+        window.dispatchEvent(new Event('recently_played:updated'));
+      } catch { /* ignore */ }
+    };
+    audio.addEventListener('playing', handlePlaying);
     audio.src = url; audio.load();
     return () => {
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
@@ -164,9 +194,10 @@ export function AudioPlayer({
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('canplay', handleCanPlay);
       audio.removeEventListener('error', handleError);
+      audio.removeEventListener('playing', handlePlaying);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url]);
+  }, [url, id]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = isMuted ? 0 : volume;
@@ -212,16 +243,6 @@ export function AudioPlayer({
     } else {
       const p = audioRef.current.play();
       if (p !== undefined) {
-        if (!playTrackedRef.current) {
-          supabase.from('teachings').select('plays').eq('church_id', getChurchId()).eq('id', id).single()
-            .then(({ data }: any) => { if (data) supabase.from('teachings').update({ plays: (data.plays || 0) + 1 }).eq('id', id).then(() => {}); });
-          playTrackedRef.current = true;
-          try {
-            const stored: string[] = JSON.parse(localStorage.getItem('recently_played') || '[]');
-            localStorage.setItem('recently_played', JSON.stringify([id, ...stored.filter(v => v !== id)].slice(0, 10)));
-            window.dispatchEvent(new Event('recently_played:updated'));
-          } catch { /* ignore */ }
-        }
         p.then(() => { setIsPlaying(true); setShouldPlay(true); })
          .catch(() => toast.error('Erreur lors de la lecture'));
       }
@@ -248,6 +269,59 @@ export function AudioPlayer({
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation(); onShare?.(audioRef.current?.currentTime ?? 0);
   };
+
+  // ── Écran verrouillé / écouteurs Bluetooth (Media Session) ──────
+  const mediaActionsRef = useRef({ onNext, onPrevious });
+  mediaActionsRef.current = { onNext, onPrevious };
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    try {
+      ms.metadata = new MediaMetadata({
+        title,
+        artist: speaker,
+        album: 'Replay — Vases d\'Honneur',
+        artwork: [{ src: thumbnailUrl || '/logo-512.png', sizes: '512x512' }],
+      });
+    } catch { /* navigateur sans MediaMetadata */ }
+    const seek = (delta: number) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.currentTime = Math.max(0, Math.min(audio.currentTime + delta, audio.duration || audio.currentTime + delta));
+      setCurrentTime(audio.currentTime);
+    };
+    const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
+      ['play', () => { audioRef.current?.play().then(() => { setIsPlaying(true); setShouldPlay(true); }).catch(() => {}); }],
+      ['pause', () => { audioRef.current?.pause(); setIsPlaying(false); setShouldPlay(false); }],
+      ['seekbackward', (d) => seek(-(d.seekOffset || 10))],
+      ['seekforward', (d) => seek(d.seekOffset || 10)],
+      ['seekto', (d) => {
+        const audio = audioRef.current;
+        if (audio && d.seekTime !== undefined) { audio.currentTime = d.seekTime; setCurrentTime(d.seekTime); }
+      }],
+      ['previoustrack', mediaActionsRef.current.onPrevious ? () => mediaActionsRef.current.onPrevious?.() : null],
+      ['nexttrack', mediaActionsRef.current.onNext ? () => mediaActionsRef.current.onNext?.() : null],
+    ];
+    handlers.forEach(([action, handler]) => {
+      try { ms.setActionHandler(action, handler); } catch { /* action non prise en charge */ }
+    });
+    return () => {
+      handlers.forEach(([action]) => { try { ms.setActionHandler(action, null); } catch { /* ignore */ } });
+    };
+  }, [title, speaker, thumbnailUrl, !!onNext, !!onPrevious]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !duration || !isFinite(duration)) return;
+    try {
+      navigator.mediaSession.setPositionState({ duration, playbackRate: playbackSpeed, position: Math.min(currentTime, duration) });
+    } catch { /* ignore */ }
+  }, [Math.floor(currentTime / 5), duration, playbackSpeed]);
 
   const handleSpeedChange = (s: number) => {
     setPlaybackSpeed(s); toast.success(`Vitesse : ${s}x`);
