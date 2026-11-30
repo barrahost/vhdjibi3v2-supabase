@@ -2,16 +2,38 @@ import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
 
 /**
- * Service for password operations.
+ * Changement de mot de passe.
  *
- * The app uses a custom Supabase-based auth system: `AuthContext.login`
- * validates the typed password against the `password` field on each user
- * document. We therefore update that field directly from the client.
- *
- * IMPORTANT: when possible, callers should pass the document id (`docId`)
- * so that we update the EXACT same document that login reads.
+ * Les mots de passe sont chiffrés dans la base et jamais renvoyés au téléphone : les changements passent par
+ * des fonctions de la base (voir supabase_mots_de_passe_securises.sql) :
+ *  - app_change_own_password : son propre mot de passe, en donnant l'actuel ;
+ *  - app_admin_set_password  : réinitialisation par un administrateur, qui confirme avec SON mot de passe.
  */
+const ERRORS: Record<string, string> = {
+  too_short: 'Le mot de passe doit contenir au moins 6 caractères',
+  wrong_password: 'Mot de passe actuel incorrect',
+  wrong_admin_password: 'Votre mot de passe (administrateur) est incorrect',
+  not_admin: "Seuls les administrateurs peuvent réinitialiser le mot de passe d'un autre utilisateur",
+  not_found: 'Utilisateur introuvable',
+};
+
+function callerAccount() {
+  const raw = localStorage.getItem('user');
+  const user = raw ? JSON.parse(raw) : null;
+  if (!user?.id) throw new Error('Vous devez être connecté pour effectuer cette action');
+  const collection: 'users' | 'admins' =
+    user.accountCollection === 'admins' || (user.role === 'super_admin' && !user.businessProfiles) ? 'admins' : 'users';
+  return { user, collection };
+}
+
 export class CloudFunctionsService {
+  /**
+   * @param uid             identifiant « uid » de la personne visée (si docId absent)
+   * @param newPassword     nouveau mot de passe
+   * @param isSelfReset     true : son propre mot de passe ; false : réinitialisation par un administrateur
+   * @param currentPassword son mot de passe actuel (isSelfReset) ou celui de l'administrateur (sinon)
+   * @param docId           identifiant de la ligne visée (prioritaire)
+   */
   static async resetUserPassword(
     uid: string,
     newPassword: string,
@@ -22,118 +44,46 @@ export class CloudFunctionsService {
     if ((!uid && !docId) || !newPassword) {
       throw new Error('Identifiant utilisateur et nouveau mot de passe requis');
     }
-
-    if (newPassword.length < 6) {
-      throw new Error('Le mot de passe doit contenir au moins 6 caractères');
+    if (newPassword.length < 6) throw new Error(ERRORS.too_short);
+    if (!currentPassword) {
+      throw new Error(isSelfReset ? 'Saisissez votre mot de passe actuel' : 'Saisissez votre mot de passe (administrateur)');
     }
 
-    const savedUserRaw = localStorage.getItem('user');
-    const callerUser = savedUserRaw ? JSON.parse(savedUserRaw) : null;
+    const { user, collection } = callerAccount();
 
-    if (!callerUser) {
-      throw new Error('Vous devez être connecté pour effectuer cette action');
+    if (isSelfReset) {
+      const { data, error } = await supabase.rpc('app_change_own_password', {
+        p_collection: collection,
+        p_account_id: user.id,
+        p_current: currentPassword,
+        p_new: newPassword,
+      });
+      if (error) throw new Error(error.message);
+      if (!data?.ok) throw new Error(ERRORS[data?.error] || 'Changement impossible');
+      try { localStorage.removeItem('suggest_password_change'); } catch { /* ignore */ }
+      return { success: true };
     }
 
-    if (!isSelfReset) {
-      const isAdmin =
-        callerUser.role === 'admin' ||
-        callerUser.role === 'super_admin' ||
-        callerUser.role === 'pasteur' ||
-        (Array.isArray(callerUser.businessProfiles) &&
-          callerUser.businessProfiles.some(
-            (p: any) =>
-              p &&
-              (p.type === 'admin' || p.type === 'super_admin') &&
-              p.isActive !== false
-          ));
-
-      if (!isAdmin) {
-        throw new Error(
-          "Seuls les administrateurs peuvent réinitialiser le mot de passe d'un autre utilisateur"
-        );
-      }
-    } else if (uid && callerUser.uid !== uid) {
-      throw new Error(
-        "Vous ne pouvez pas réinitialiser le mot de passe d'un autre utilisateur"
-      );
-    }
-
-    let resolvedDocId: string | null = null;
-    let collectionName: 'users' | 'admins' = 'users';
-    let targetData: any = null;
-
-    // Strategy 1: direct lookup by docId
-    if (docId) {
-      const { data: usersRow } = await supabase
-        .from('users')
-        .select('*')
-        .eq('church_id', getChurchId())
-        .eq('id', docId)
-        .single();
-      if (usersRow) {
-        resolvedDocId = usersRow.id;
-        targetData = usersRow;
-      } else {
-        const { data: adminsRow } = await supabase
-          .from('admins')
-          .select('*')
-          .eq('id', docId)
-          .single();
-        if (adminsRow) {
-          resolvedDocId = adminsRow.id;
-          collectionName = 'admins';
-          targetData = adminsRow;
-        }
+    let targetId = docId || '';
+    if (!targetId) {
+      const { data: rows } = await supabase.from('users').select('id').eq('church_id', getChurchId()).eq('uid', uid).limit(1);
+      targetId = rows?.[0]?.id || '';
+      if (!targetId) {
+        const { data: adminRows } = await supabase.from('admins').select('id').eq('uid', uid).limit(1);
+        targetId = adminRows?.[0]?.id || '';
       }
     }
+    if (!targetId) throw new Error(ERRORS.not_found);
 
-    // Strategy 2: fallback — lookup by uid field
-    if (!resolvedDocId && uid) {
-      const { data: usersRows } = await supabase
-        .from('users')
-        .select('*')
-        .eq('church_id', getChurchId())
-        .eq('uid', uid)
-        .limit(1);
-      if (usersRows && usersRows.length > 0) {
-        resolvedDocId = usersRows[0].id;
-        targetData = usersRows[0];
-      } else {
-        const { data: adminsRows } = await supabase
-          .from('admins')
-          .select('*')
-          .eq('uid', uid)
-          .limit(1);
-        if (adminsRows && adminsRows.length > 0) {
-          resolvedDocId = adminsRows[0].id;
-          collectionName = 'admins';
-          targetData = adminsRows[0];
-        }
-      }
-    }
-
-    if (!resolvedDocId || !targetData) {
-      throw new Error('Utilisateur introuvable');
-    }
-
-    if (isSelfReset && targetData.password && currentPassword !== targetData.password) {
-      throw new Error('Mot de passe actuel incorrect');
-    }
-
-    console.log('[resetUserPassword] Updating password on:', {
-      collection: collectionName,
-      docId: resolvedDocId,
-      phone: targetData.phone,
-      hadPreviousPassword: !!targetData.password,
+    const { data, error } = await supabase.rpc('app_admin_set_password', {
+      p_admin_collection: collection,
+      p_admin_id: user.id,
+      p_admin_password: currentPassword,
+      p_target_id: targetId,
+      p_new: newPassword,
     });
-
-    const { error } = await supabase
-      .from(collectionName)
-      .update({ password: newPassword, updated_at: new Date().toISOString() })
-      .eq('id', resolvedDocId);
-
-    if (error) throw error;
-
+    if (error) throw new Error(error.message);
+    if (!data?.ok) throw new Error(ERRORS[data?.error] || 'Réinitialisation impossible');
     return { success: true };
   }
 }

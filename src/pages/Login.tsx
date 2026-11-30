@@ -75,8 +75,15 @@ export default function Login() {
       // Toujours le Tableau de bord : avec plusieurs casquettes, il s'ouvre déjà sur l'onglet
       // du profil principal (voir Dashboard.tsx) -- pas besoin de sauter cet écran.
       navigate(superAdmin ? '/churches' : '/');
-    } catch {
-      setError('Identifiant ou mot de passe incorrect. Vérifiez vos informations et réessayez.');
+    } catch (err: any) {
+      const message = String(err?.message || '');
+      setError(
+        message.startsWith('Trop de tentatives')
+          ? 'Trop de tentatives de connexion pour ce numéro. Réessayez dans 15 minutes.'
+          : message === 'Login unavailable'
+            ? 'La connexion est momentanément indisponible. Réessayez dans un instant.'
+            : 'Identifiant ou mot de passe incorrect. Vérifiez vos informations et réessayez.'
+      );
     } finally {
       setIsLoading(false);
     }
