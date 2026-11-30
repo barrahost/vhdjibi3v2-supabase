@@ -264,6 +264,8 @@ export interface TimingSheetModel {
   title: string;
   dateLabel: string;
   banner: ServiceBanner;
+  /** Thème du culte, écrit dans la bannière après le nom du culte */
+  theme: string;
   preacher: string;
   leader: string;
   communionLeads: string;
@@ -292,6 +294,7 @@ export function buildFicheModel({ content: rawContent, defaults = {}, rows, even
     title: content.ficheTitle?.trim() || defaults.ficheTitle?.trim() || churchName,
     dateLabel: longDateLabel(event.serviceDate),
     banner: serviceBanner(event.meetingTypeName),
+    theme: content.theme?.trim() ?? '',
     preacher: content.preacher?.trim() ?? '',
     leader: content.leader?.trim() ?? '',
     communionLeads: content.communionLeads?.trim() ?? '',
