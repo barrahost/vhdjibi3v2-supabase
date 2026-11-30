@@ -47,7 +47,6 @@ export async function impersonateUser(targetUserId: string): Promise<void> {
     nickname: row.nickname,
     email: row.email,
     phone: row.phone,
-    password: row.password,
     role: row.role,
     roles: row.roles,
     businessProfiles: row.business_profiles,

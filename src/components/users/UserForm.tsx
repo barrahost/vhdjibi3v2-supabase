@@ -12,12 +12,6 @@ import { BusinessProfile } from '../../types/businessProfile.types';
 import { supabase } from '../../lib/supabase';
 import { getChurchId } from '../../lib/churchId';
 
-const DEFAULT_PASSWORDS = {
-  ADMIN: '@123456',
-  SHEPHERD: '@123456',
-  ADN: '@123456'
-};
-
 interface UserFormProps {
   onSuccess?: () => void;
 }
@@ -29,24 +23,11 @@ export default function UserForm({ onSuccess }: UserFormProps) {
     phone: '',
     email: '',
     businessProfiles: [] as BusinessProfile[],
-    password: DEFAULT_PASSWORDS.ADMIN,
     location: '',
     coordinates: null as { latitude: number; longitude: number; } | null,
     photo: null as File | null
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const updatePasswordForProfiles = (profiles: BusinessProfile[]) => {
-    let password = DEFAULT_PASSWORDS.ADMIN;
-    if (profiles.some(p => p.type === 'admin')) {
-      password = DEFAULT_PASSWORDS.ADMIN;
-    } else if (profiles.some(p => p.type === 'adn')) {
-      password = DEFAULT_PASSWORDS.ADN;
-    } else if (profiles.some(p => p.type === 'shepherd' || p.type === 'department_leader' || p.type === 'family_leader')) {
-      password = DEFAULT_PASSWORDS.SHEPHERD;
-    }
-    setFormData(prev => ({ ...prev, password }));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +89,7 @@ export default function UserForm({ onSuccess }: UserFormProps) {
         email: trimmedEmail || null,
         role: primaryRole,
         business_profiles: formData.businessProfiles,
-        password: formData.password,
+        // Pas de mot de passe ici : la base attribue le mot de passe par défaut habituel (chiffré)
         phone: phoneValidation.formattedNumber,
         location: formData.location?.trim() || null,
         coordinates: formData.coordinates,
@@ -129,7 +110,6 @@ export default function UserForm({ onSuccess }: UserFormProps) {
         phone: '',
         email: '',
         businessProfiles: [],
-        password: DEFAULT_PASSWORDS.ADMIN,
         location: '',
         coordinates: null,
         photo: null
@@ -248,25 +228,14 @@ export default function UserForm({ onSuccess }: UserFormProps) {
             selectedProfiles={formData.businessProfiles}
             onChange={(profiles) => {
               setFormData(prev => ({ ...prev, businessProfiles: profiles }));
-              updatePasswordForProfiles(profiles);
             }}
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Mot de passe par défaut
-          </label>
-          <input
-            type="text"
-            value={formData.password}
-            readOnly
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-50"
-          />
-          <p className="mt-1 text-sm text-gray-500">
-            Mot de passe par défaut qui sera attribué à l'utilisateur selon ses profils
-          </p>
-        </div>
+        <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
+          La personne se connectera avec le <strong>mot de passe par défaut</strong> de l'église ; l'appli lui proposera
+          ensuite d'en choisir un personnel.
+        </p>
 
         <button
           type="submit"

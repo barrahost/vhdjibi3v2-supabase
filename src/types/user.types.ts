@@ -10,7 +10,7 @@ export type UserType = UserRoles | null;
 export interface UserCreateData {
   fullName: string;
   email: string;
-  password: string;
+  password?: string;
   roles: UserRoles;
   phone?: string;
   photo?: File | null;

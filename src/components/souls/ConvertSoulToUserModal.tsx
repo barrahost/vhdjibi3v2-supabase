@@ -23,7 +23,7 @@ interface Props {
 
 export default function ConvertSoulToUserModal({ isOpen, onClose, soul, onSuccess }: Props) {
   const [role, setRole] = useState('shepherd');
-  const [password, setPassword] = useState('@123456');
+  const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const phone = soul.phone?.replace('+225', '') || '';
@@ -54,7 +54,8 @@ export default function ConvertSoulToUserModal({ isOpen, onClose, soul, onSucces
         phone: soul.phone,
         role,
         business_profiles: [{ type: role, isActive: true }],
-        password,
+        // Vide : la base attribue le mot de passe par défaut habituel. Sinon il est chiffré par la base.
+        password: password.trim() || null,
         status: 'active',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -99,15 +100,16 @@ export default function ConvertSoulToUserModal({ isOpen, onClose, soul, onSucces
 
         {/* Mot de passe */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe initial *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe initial (facultatif)</label>
           <input
             type="text"
             value={password}
             onChange={e => setPassword(e.target.value)}
+            placeholder="Laisser vide : mot de passe par défaut"
+            minLength={6}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-[#0E4D3F] focus:border-[#0E4D3F] font-mono"
-            required
           />
-          <p className="text-xs text-gray-500 mt-1">L'utilisateur se connecte avec son numéro de téléphone et ce mot de passe.</p>
+          <p className="text-xs text-gray-500 mt-1">L'utilisateur se connecte avec son numéro de téléphone et ce mot de passe (ou le mot de passe par défaut si vous laissez vide).</p>
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
