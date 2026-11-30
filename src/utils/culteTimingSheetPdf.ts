@@ -310,9 +310,38 @@ function drawBanner(doc: jsPDF, model: TimingSheetModel) {
     doc.text(sup ?? '', x, base - 4.6);
     x += measure(doc, sup ?? '', big * 0.55) + 2.2;
   }
-  const label = fitText(doc, `${text} :`, true, big, 14, BANNER_RIGHT - 4 - x);
+  const width = BANNER_RIGHT - 4 - x;
+  const theme = printable(model.theme ?? '').replace(/\s+/g, ' ').trim();
+  if (!theme) {
+    const label = fitText(doc, `${text} :`, true, big, 14, width);
+    style(doc, label.size, true);
+    doc.text(label.text, x, base);
+    return;
+  }
+  // Le thème du culte suit le nom du culte : « 1er Culte : Marcher dans la lumière »
+  const head = `${text} :`;
+  for (let size = big; size >= 14; size -= 0.5) {
+    const gap = size * PT * 0.45; // espace après les deux-points
+    style(doc, size, true);
+    const headW = measure(doc, head, size);
+    style(doc, size, false);
+    const w = headW + gap + measure(doc, theme, size);
+    if (w <= width) {
+      style(doc, size, true);
+      doc.text(head, x, base);
+      const hx = x + headW + gap;
+      style(doc, size, false);
+      doc.text(theme, hx, base);
+      return;
+    }
+  }
+  // Trop long pour une ligne : le nom du culte en haut, le thème en dessous
+  const label = fitText(doc, `${text} :`, true, 18, 11, width);
   style(doc, label.size, true);
-  doc.text(label.text, x, base);
+  doc.text(label.text, x, 29.6);
+  const line = fitText(doc, theme, false, 16, 9, width);
+  style(doc, line.size, false);
+  doc.text(line.text, x, 36.4);
 }
 
 function drawFooter(doc: jsPDF, model: TimingSheetModel) {
