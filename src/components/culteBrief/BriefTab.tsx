@@ -12,7 +12,7 @@ import {
   CulteRunSheetService,
 } from '../../services/culteBrief.service';
 import { CulteDirectory, type DirectoryDepartment } from '../../services/culteDirectory.service';
-import { CulteNotifyService } from '../../services/culteNotify.service';
+import { CulteNotifyService, MAX_SMS_BRIEF } from '../../services/culteNotify.service';
 import type { BriefContent, BriefInstruction, CulteMeeting, RunSheetItem, TimingMoment } from '../../types/culteBrief.types';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
@@ -197,7 +197,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
 
   const handleReady = async () => {
     const ok = await confirm(
-      "Le brief sera marqué comme prêt et les responsables de département, les assistants et les pasteurs seront prévenus par notification.",
+      "Le brief sera marqué comme prêt. Les responsables de département, les assistants et les pasteurs seront prévenus par notification, ou par SMS s'ils n'ont pas activé les notifications (un SMS à chaque envoi).",
       { title: 'Partager le brief', confirmLabel: 'Marquer prêt et prévenir', variant: 'default' }
     );
     if (!ok) return;
@@ -212,10 +212,15 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
           title: 'Brief du culte prêt',
           body: `${event.meetingTypeName} — ${formatDayFr(event.serviceDate)}${event.startTime ? ` à ${formatTimeFr(event.startTime)}` : ''}`,
           url: `/cultes/${event.id}?tab=brief`,
+          sms: `Brief pret : ${shortServiceLabel(event.meetingTypeName)} du ${formatDayFr(event.serviceDate)}${event.startTime ? ` a ${formatTimeFr(event.startTime)}` : ''}. A lire dans l'appli : ${window.location.origin}/cultes`,
         },
-        { excludeUserId: access.userId }
+        { excludeUserId: access.userId, maxSms: MAX_SMS_BRIEF }
       );
-      toast.success(result.pushed > 0 ? `Brief prêt — ${result.pushed} personne(s) prévenue(s)` : 'Brief marqué comme prêt');
+      const parts = [
+        result.pushed > 0 ? `${result.pushed} par notification` : '',
+        result.sms > 0 ? `${result.sms} par SMS` : '',
+      ].filter(Boolean);
+      toast.success(parts.length > 0 ? `Brief prêt — prévenus : ${parts.join(', ')}` : 'Brief marqué comme prêt (personne à prévenir ou SMS indisponible)');
       await load();
       onChanged?.();
     } catch (error: any) {

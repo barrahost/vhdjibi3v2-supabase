@@ -5,8 +5,10 @@ import { SMSService } from './sms.service';
 import { CulteDirectory } from './culteDirectory.service';
 import { toSmsText } from '../lib/smsText';
 
-/** Garde-fou : un SMS coûte de l'argent, jamais d'envoi en masse depuis ce module. */
+/** Garde-fou : un SMS coûte de l'argent, jamais d'envoi en masse depuis ce module (sauf plafond explicite, ex. le brief). */
 const MAX_SMS_PER_CALL = 5;
+/** Brief prêt : toute l'équipe du culte (pasteurs, assistants, responsables concernés) peut être prévenue par SMS. */
+export const MAX_SMS_BRIEF = 40;
 
 export interface NotifyPayload {
   title: string;
@@ -26,7 +28,7 @@ export const CulteNotifyService = {
   async notifyUsers(
     userIds: string[],
     payload: NotifyPayload,
-    options: { excludeUserId?: string | null } = {}
+    options: { excludeUserId?: string | null; maxSms?: number } = {}
   ): Promise<{ pushed: number; sms: number }> {
     const ids = Array.from(new Set(userIds.filter(Boolean))).filter((id) => id !== options.excludeUserId);
     if (ids.length === 0) return { pushed: 0, sms: 0 };
@@ -53,8 +55,9 @@ export const CulteNotifyService = {
       let sms = 0;
       if (payload.sms) {
         const toSms = ids.filter((id) => !subscribed.has(id));
-        if (toSms.length > MAX_SMS_PER_CALL) console.warn(`SMS de secours limité à ${MAX_SMS_PER_CALL} destinataires.`);
-        if (toSms.length > 0) sms = await sendSmsTo(toSms.slice(0, MAX_SMS_PER_CALL), toSmsText(payload.sms));
+        const max = options.maxSms ?? MAX_SMS_PER_CALL;
+        if (toSms.length > max) console.warn(`SMS de secours limité à ${max} destinataires.`);
+        if (toSms.length > 0) sms = await sendSmsTo(toSms.slice(0, max), toSmsText(payload.sms));
       }
       return { pushed: toPush.length, sms };
     } catch (error) {
