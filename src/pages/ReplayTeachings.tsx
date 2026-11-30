@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
 import { useSearchParams } from 'react-router-dom';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { formatDateForInput, isWithinLast7Days } from '../utils/dateUtils';
+import { formatDuration, isWithinLast7Days } from '../utils/dateUtils';
 import { AudioPlayer } from '../components/audio/AudioPlayer';
 import { DateRangePicker, DateRange } from '../components/ui/DateRangePicker';
 import { SpotifyCard, getSpeakerAvatar } from '../components/audio/SpotifyCard';
@@ -12,8 +12,13 @@ import toast from 'react-hot-toast';
 import {
   Search, X, Share2, Info, Headphones, Menu,
   Facebook, Copy, Check, Star, Clock, Sun, Moon,
-  Heart, ListMusic, Layers,
+  Heart, ListMusic, Layers, Play, Repeat,
 } from 'lucide-react';
+
+/** Texte sans accents ni majuscules, pour une recherche tolérante (« priere » trouve « Prière »). */
+const fold = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 // ─── Pagination helper ────────────────────────────────────────────────────────
 function getPageNumbers(current: number, total: number): (number | string)[] {
@@ -65,11 +70,6 @@ const T = {
 } as const;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-const getOneMonthAgoDate = () => {
-  const d = new Date(); d.setMonth(d.getMonth() - 1);
-  return formatDateForInput(d);
-};
-
 interface Teaching {
   id: string; title: string; description: string;
   speaker: string; category: string; tags: string[];
@@ -100,14 +100,11 @@ export default function ReplayTeachings() {
 
   // Data
   const [teachings, setTeachings]              = useState<Teaching[]>([]);
-  const [featuredTeachings, setFeaturedTeachings] = useState<Teaching[]>([]);
   const [selectedTeaching, setSelectedTeaching] = useState<Teaching | null>(null);
   const [loading, setLoading]                   = useState(true);
   const [currentIndex, setCurrentIndex]         = useState(-1);
-  const [dateRange, setDateRange]               = useState<DateRange>({
-    startDate: getOneMonthAgoDate(),
-    endDate:   formatDateForInput(new Date()),
-  });
+  // Par défaut : toute la période (le dernier culte et les audios plus anciens restent visibles)
+  const [dateRange, setDateRange]               = useState<DateRange>({ startDate: '', endDate: '' });
 
   // Filters
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -134,6 +131,16 @@ export default function ReplayTeachings() {
 
   // Queue
   const [queue, setQueue]       = useState<Teaching[]>([]);
+  // Lecture continue : à la fin d'un audio, enchaîner le suivant de la liste affichée
+  const [autoContinue, setAutoContinue] = useState<boolean>(() => {
+    try { return localStorage.getItem('replay_auto_continue') !== 'off'; } catch { return true; }
+  });
+  const toggleAutoContinue = () => setAutoContinue(v => {
+    const next = !v;
+    try { localStorage.setItem('replay_auto_continue', next ? 'on' : 'off'); } catch {}
+    toast(next ? 'Lecture continue activée' : 'Lecture continue désactivée');
+    return next;
+  });
   const [showQueue, setShowQueue] = useState(false);
 
   // UI
@@ -158,10 +165,9 @@ export default function ReplayTeachings() {
   const fetchTeachings = async () => {
     try {
       let q = supabase.from('teachings').select('*').eq('church_id', getChurchId()).eq('status', 'active').order('date', { ascending: false });
-      if (dateRange.startDate && dateRange.endDate) {
-        q = q.gte('date', new Date(dateRange.startDate).toISOString())
-             .lte('date', new Date(dateRange.endDate).toISOString());
-      }
+      // Journées entières, heure locale : un audio du jour même est inclus
+      if (dateRange.startDate) q = q.gte('date', new Date(`${dateRange.startDate}T00:00:00`).toISOString());
+      if (dateRange.endDate)   q = q.lte('date', new Date(`${dateRange.endDate}T23:59:59.999`).toISOString());
       const { data, error } = await q;
       if (error) { toast.error('Erreur de chargement'); setLoading(false); return; }
       const list = (data ?? []).map((r: any) => ({
@@ -173,7 +179,6 @@ export default function ReplayTeachings() {
         featured: r.featured || false, file_url: r.fileUrl || r.file_url,
         theme: r.theme, plays: r.plays || 0,
       })) as Teaching[];
-      setFeaturedTeachings(list.filter(t => isWithinLast7Days(t.date)));
       setTeachings(list);
       setLoading(false);
     } catch { toast.error('Erreur de chargement'); setLoading(false); }
@@ -181,10 +186,13 @@ export default function ReplayTeachings() {
 
   useEffect(() => {
     fetchTeachings();
+    // Une seule recharge pour une rafale de changements (ex. compteurs d'écoutes)
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const reload = () => { clearTimeout(timer); timer = setTimeout(fetchTeachings, 3000); };
     const ch = supabase.channel('replay-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'teachings' }, fetchTeachings)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'teachings', filter: `church_id=eq.${getChurchId()}` }, reload)
       .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { clearTimeout(timer); supabase.removeChannel(ch); };
   }, [dateRange.startDate, dateRange.endDate]);
 
   useEffect(() => {
@@ -212,10 +220,6 @@ export default function ReplayTeachings() {
     }
   }, [teachings, searchParams]);
 
-  useEffect(() => {
-    if (selectedTeaching) setCurrentIndex(teachings.findIndex(t => t.id === selectedTeaching.id));
-    else setCurrentIndex(-1);
-  }, [selectedTeaching, teachings]);
 
   // ── Derived ────────────────────────────────────────────────────
   const categories = useMemo(() => [...new Set(teachings.map(t => t.category).filter(Boolean))], [teachings]);
@@ -223,9 +227,10 @@ export default function ReplayTeachings() {
   const themes     = useMemo(() => [...new Set(teachings.map(t => t.theme).filter(Boolean) as string[])], [teachings]);
 
   const filteredTeachings = useMemo(() => teachings.filter(t => {
-    const q = searchTerm.toLowerCase();
+    const q = fold(searchTerm.trim());
+    const haystack = !q ? '' : fold([t.title, t.speaker, t.theme, t.category, t.description, ...(t.tags || [])].filter(Boolean).join(' '));
     return (
-      (!searchTerm || t.title.toLowerCase().includes(q) || t.speaker.toLowerCase().includes(q) || (t.theme || '').toLowerCase().includes(q))
+      (!q || q.split(/\s+/).every(word => haystack.includes(word)))
       && (!selectedCategory || t.category === selectedCategory)
       && (!selectedSpeaker  || t.speaker  === selectedSpeaker)
       && (!selectedTheme    || t.theme    === selectedTheme)
@@ -245,6 +250,30 @@ export default function ReplayTeachings() {
       }
     });
   }, [filteredTeachings, sortBy, showFavoritesOnly, favorites]);
+
+  // Suivant / Précédent suivent la liste affichée (filtres et tri) ; sinon toute la liste
+  const playlist = useMemo(
+    () => (selectedTeaching && sortedTeachings.some(t => t.id === selectedTeaching.id) ? sortedTeachings : teachings),
+    [selectedTeaching, sortedTeachings, teachings],
+  );
+  useEffect(() => {
+    setCurrentIndex(selectedTeaching ? playlist.findIndex(t => t.id === selectedTeaching.id) : -1);
+  }, [selectedTeaching, playlist]);
+
+  // Dernier culte : les audios du jour le plus récent
+  const lastCulte = useMemo(() => {
+    if (teachings.length === 0) return [];
+    const latest = teachings.reduce((a, b) => (b.date > a.date ? b : a));
+    return teachings.filter(t => sameDay(t.date, latest.date)).sort((a, b) => a.date.getTime() - b.date.getTime() || a.title.localeCompare(b.title, 'fr', { numeric: true }));
+  }, [teachings]);
+
+  // À la une : audios mis en avant par l'administration, puis ceux des 7 derniers jours (hors dernier culte)
+  const featuredTeachings = useMemo(() => {
+    const lastIds = new Set(lastCulte.map(t => t.id));
+    return teachings
+      .filter(t => !lastIds.has(t.id) && (t.featured || isWithinLast7Days(t.date)))
+      .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.date.getTime() - a.date.getTime());
+  }, [teachings, lastCulte]);
 
   const totalPages       = Math.ceil(sortedTeachings.length / PAGE_SIZE);
   const paginatedTeachings = sortedTeachings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -296,7 +325,6 @@ export default function ReplayTeachings() {
   const handleTeachingSelect = (t: Teaching, startTime?: number) => {
     const initTime = startTime !== undefined ? startTime : getInitialTime(t);
     setSelectedTeaching(t);
-    supabase.from('teachings').update({ plays: (t.plays || 0) + 1 }).eq('id', t.id).then(() => {});
     setAudioPlayerProps({
       url: t.fileUrl, id: t.id, title: t.title, speaker: t.speaker,
       thumbnailUrl: t.thumbnail_url, initialTime: initTime,
@@ -314,20 +342,24 @@ export default function ReplayTeachings() {
       const next = queue[0];
       setQueue(q => q.slice(1));
       handleTeachingSelect(next);
-    } else if (currentIndex < teachings.length - 1) {
-      handleTeachingSelect(teachings[currentIndex + 1]);
+    } else if (currentIndex >= 0 && currentIndex < playlist.length - 1) {
+      handleTeachingSelect(playlist[currentIndex + 1]);
     }
   };
 
   const handlePrevious = () => {
-    if (currentIndex > 0) handleTeachingSelect(teachings[currentIndex - 1]);
+    if (currentIndex > 0) handleTeachingSelect(playlist[currentIndex - 1]);
   };
 
   const handleEnded = () => {
     if (queue.length > 0) {
       const next = queue[0];
       setQueue(q => q.slice(1));
-      handleTeachingSelect(next);
+      shouldContinuePlaying.current = true;
+      handleTeachingSelect(next, 0);
+    } else if (autoContinue && currentIndex >= 0 && currentIndex < playlist.length - 1) {
+      shouldContinuePlaying.current = true;
+      handleTeachingSelect(playlist[currentIndex + 1]);
     } else {
       setIsAudioPlayerVisible(false);
       setSelectedTeaching(null);
@@ -386,7 +418,7 @@ export default function ReplayTeachings() {
   };
 
   // ── Sidebar content ────────────────────────────────────────────
-  const SidebarContent = () => (
+  const SidebarContent = () => ( // appelé comme fonction (pas <SidebarContent />) pour garder le focus des champs
     <div className="flex flex-col h-full overflow-y-auto" style={{ color: th.textBody }}>
       {/* Logo */}
       <div className="px-5 pt-5 pb-4 flex items-center gap-3 flex-shrink-0"
@@ -571,7 +603,7 @@ export default function ReplayTeachings() {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col flex-shrink-0 sticky top-0 h-screen overflow-hidden"
              style={{ width: 240, background: th.sidebarBg, borderRight: `1px solid ${th.sidebarBorder}` }}>
-        <SidebarContent />
+        {SidebarContent()}
       </aside>
 
       {/* Mobile Drawer */}
@@ -586,7 +618,7 @@ export default function ReplayTeachings() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <SidebarContent />
+            {SidebarContent()}
           </aside>
         </>
       )}
@@ -723,6 +755,53 @@ export default function ReplayTeachings() {
 
         <div className="px-4 sm:px-6 lg:px-8 py-6 space-y-10">
 
+          {/* Dernier culte */}
+          {lastCulte.length > 0 && !searchTerm && !selectedCategory && !selectedSpeaker && !selectedTheme && !showFavoritesOnly && (
+            <section data-testid="replay-last-culte" className="rounded-3xl p-5 sm:p-6 text-white"
+                     style={{ background: 'linear-gradient(135deg, #0E4D3F 0%, #145C4C 60%, #1B6B58 100%)' }}>
+              <div className="flex flex-col sm:flex-row gap-5">
+                <div className="w-full sm:w-40 aspect-square sm:h-40 rounded-2xl overflow-hidden flex-shrink-0 max-w-[160px] mx-auto sm:mx-0">
+                  {lastCulte[0].thumbnail_url
+                    ? <img src={lastCulte[0].thumbnail_url} alt="" className="w-full h-full object-cover" />
+                    : <div className="w-full h-full flex items-center justify-center text-3xl font-bold"
+                           style={{ background: getSpeakerAvatar(lastCulte[0].speaker).gradient }}>
+                        {getSpeakerAvatar(lastCulte[0].speaker).initials}
+                      </div>}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#E8C27A' }}>Dernier culte</p>
+                  <h2 className="text-xl sm:text-2xl font-bold mt-1 first-letter:uppercase">
+                    {lastCulte[0].date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </h2>
+                  <ul className="mt-3 space-y-2">
+                    {lastCulte.map(t => {
+                      const active = selectedTeaching?.id === t.id && isAudioPlayerVisible;
+                      const progress = getProgressPercent(t);
+                      return (
+                        <li key={t.id}>
+                          <button onClick={() => handleTeachingSelect(t)}
+                            className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors bg-white/10 hover:bg-white/20">
+                            <span className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                                  style={{ background: '#E8C27A', color: '#0E4D3F' }}>
+                              {active ? <Headphones className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold truncate">{t.title}</span>
+                              <span className="block text-xs text-white/70 truncate">
+                                {[t.speaker, t.duration ? formatDuration(t.duration) : ''].filter(Boolean).join(' · ')}
+                                {progress !== undefined && progress > 2 && progress < 95 ? ` · reprise à ${Math.round(progress)} %` : ''}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* À la une */}
           {featuredTeachings.length > 0 && !searchTerm && !selectedCategory && !selectedSpeaker && !selectedTheme && !showFavoritesOnly && (
             <section>
@@ -731,7 +810,7 @@ export default function ReplayTeachings() {
                 <h2 className="text-lg font-bold" style={{ color: th.textH }}>À la une</h2>
                 <span className="text-xs px-2 py-0.5 rounded-full"
                       style={{ background: th.badgeBg, color: th.badgeText }}>
-                  {featuredTeachings.length} nouveau{featuredTeachings.length > 1 ? 'x' : ''}
+                  {featuredTeachings.length}
                 </span>
               </div>
               <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(155px, 1fr))' }}>
@@ -811,6 +890,14 @@ export default function ReplayTeachings() {
                   {sortedTeachings.length} audio{sortedTeachings.length > 1 ? 's' : ''}
                 </span>
               </div>
+              <div className="flex items-center gap-2">
+              <button onClick={toggleAutoContinue} data-testid="replay-auto-continue"
+                className="text-xs rounded-lg px-3 py-1.5 flex items-center gap-1.5"
+                title="À la fin d'un audio, lancer le suivant de la liste"
+                style={{ background: autoContinue ? th.accentBg : th.inputBg, color: autoContinue ? th.accent : th.textMuted, fontWeight: autoContinue ? 600 : 400 }}>
+                <Repeat className="w-3.5 h-3.5" />
+                Lecture continue{autoContinue ? '' : ' : non'}
+              </button>
               {/* Sort selector */}
               <select value={sortBy} onChange={e => { setSortBy(e.target.value as SortKey); setPage(1); }}
                 className="text-xs rounded-lg px-3 py-1.5 border-none outline-none cursor-pointer"
@@ -820,6 +907,7 @@ export default function ReplayTeachings() {
                 <option value="title">Titre A→Z</option>
                 <option value="speaker">Orateur A→Z</option>
               </select>
+              </div>
             </div>
 
             {sortedTeachings.length === 0 ? (
