@@ -2,7 +2,7 @@ import { ASSISTANT_NAME } from '../../lib/assistant';
 
 /**
  * Amos est une IA : un petit robot berger. Grande image : le robot entier (/illustrations/amos.webp) ;
- * icône : sa tête (/illustrations/amos-icone.webp). Jamais une personne. Voir docs/identite-amos.md.
+ * icône : sa tête recadrée (/illustrations/amos-icone.webp). Jamais une personne. Voir docs/identite-amos.md.
  */
 export function AmosAvatar({ size = 24, className = '' }: { size?: number; className?: string }) {
   return (
