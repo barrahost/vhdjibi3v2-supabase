@@ -243,9 +243,9 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
             <div className="space-y-4">
               <img
                 src="/illustrations/amos.webp"
-                alt={`Le symbole d'${ASSISTANT_NAME} : une lampe allumée`}
-                width={900}
-                height={678}
+                alt={`${ASSISTANT_NAME}, l'assistant IA : un petit robot berger`}
+                width={720}
+                height={720}
                 className="mx-auto w-full max-w-[180px] rounded-2xl"
               />
               <div className="rounded-2xl bg-white border border-[#E7E1D6] p-4 text-sm text-[#1C2321] space-y-2">

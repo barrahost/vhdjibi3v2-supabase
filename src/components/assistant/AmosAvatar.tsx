@@ -1,9 +1,8 @@
 import { ASSISTANT_NAME } from '../../lib/assistant';
 
 /**
- * Le symbole d'Amos : une lampe-lanterne verte et dorée (« Ta parole est une lampe à mes pieds », Ps 119:105).
- * Amos est une IA : il est toujours représenté par ce symbole, jamais par une personne.
- * Fichiers : /illustrations/amos.webp (grand), /illustrations/amos-icone.webp (petit). Voir docs/identite-amos.md.
+ * Amos est une IA : un petit robot berger. Grande image : le robot entier (/illustrations/amos.webp) ;
+ * icône : sa tête (/illustrations/amos-icone.webp). Jamais une personne. Voir docs/identite-amos.md.
  */
 export function AmosAvatar({ size = 24, className = '' }: { size?: number; className?: string }) {
   return (
