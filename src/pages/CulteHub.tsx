@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarRange, ChevronRight, ClipboardList, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { EmptyState, ModuleNotReady, Pill, Spinner, StepGuide } from '../components/culteBrief/ui';
+import { TutorialVideoCard } from '../components/culteBrief/TutorialVideo';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { capitalize, daysFromToday, formatTimeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
@@ -220,6 +221,8 @@ export default function CulteHub() {
         </span>
         <ChevronRight className="w-5 h-5 text-[#5B6461]" aria-hidden="true" />
       </Link>
+
+      <TutorialVideoCard video={access.isManager ? 'direction' : 'responsables'} other={access.isManager ? 'responsables' : 'direction'} />
 
       <StepGuide
         storageKey="cultes-hub"

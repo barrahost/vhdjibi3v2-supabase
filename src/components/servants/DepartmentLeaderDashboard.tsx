@@ -1,3 +1,4 @@
+import { TutorialVideoCard } from '../culteBrief/TutorialVideo';
 import { useState, useEffect, useCallback } from 'react';
 import SonoAfterPending from '../culteReports/SonoAfterPending';
 import ReportTodoCard from '../culteReports/ReportTodoCard';
@@ -335,6 +336,7 @@ export default function DepartmentLeaderDashboard() {
           <ChevronRight className="h-5 w-5 text-[#5B6461] flex-shrink-0" />
         </button>
       )}
+      {culteModule && culteInvolved && hasPermission('MANAGE_CULTE_REPORTS') && <TutorialVideoCard video="responsables" hideWhenSeen />}
 
       {/* Département Baptême : où en sont les âmes (nouvelle naissance, baptême) */}
       {isBaptismDepartmentName(department.name) && hasModule('souls') && <BaptismDashboardCard />}
