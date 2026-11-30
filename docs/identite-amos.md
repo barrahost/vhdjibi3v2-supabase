@@ -8,7 +8,8 @@ lampe-lanterne).
 
 - **Grande image** : le robot berger entier, souriant, yeux lumineux, écharpe verte, croix dorée sur la poitrine,
   bâton de berger doré.
-- **Icône** : la tête du même robot, de face, yeux lumineux, petite antenne dorée, sur fond vert Pin.
+- **Icône** : la tête du robot berger, recadrée dans la grande image (zone 600 × 600 px à x 160, y 10 de l'image
+  d'origine 1024 px), affichée en rond sur fond crème.
 - Couleurs : vert Pin `#0E4D3F`, crème `#FAF7F1`, or `#E8C27A`. Style aplats, sans texte.
 
 ## Fichiers
@@ -25,7 +26,7 @@ Dans le code, toujours passer par le composant `src/components/assistant/AmosAva
 Higgsfield, modèle GPT Image 2.6, qualité haute, en donnant l'image d'origine comme **référence** pour garder exactement
 le même robot :
 - robot berger : génération `6fd2d1bc-b335-4239-aae1-718a5990ab4e` (30/11/2026) ;
-- tête (icône) : génération `f5c9802a-11ad-48bd-b4c2-0146351a4f6d` (30/11/2026).
+- l'icône n'est pas une génération à part : c'est un recadrage de la tête de ce même robot.
 
 Toujours préciser dans la consigne : « exactly the same robot as the reference image, a robot, not a person ».
 
