@@ -10,6 +10,22 @@ import type {
   CulteEventInfo,
 } from '../types/culteBrief.types';
 import type { Actor } from './culteBrief.service';
+import { DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
+
+/** Département de la Sainte Cène (ses points de contrôle n'ont pas lieu d'être sans Sainte Cène). */
+const isCommunionDepartment = (name?: string | null) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(name ?? '')] === 'sainte_cene';
+
+/** Le brief du culte indique-t-il « Pas de Sainte Cène à ce culte » ? */
+async function briefHasNoCommunion(eventId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from('culte_meetings')
+    .select('content')
+    .eq('church_id', getChurchId())
+    .eq('event_id', eventId)
+    .eq('kind', 'brief')
+    .limit(1);
+  return (data?.[0]?.content as any)?.noCommunion === true;
+}
 
 function mapTemplate(row: any): ChecklistTemplate {
   return {
@@ -166,11 +182,22 @@ export const CulteChecklistService = {
    * chaque appel pour les points encore « à vérifier » : ouvrir le 2e culte avant que le 1er soit
    * contrôlé ne les laisse pas en attente pour toujours.
    */
+  /** Retire du contrôle d'un culte les points de la Sainte Cène encore « à vérifier » (brief : pas de Sainte Cène). */
+  async removeCommunionItems(eventId: string): Promise<void> {
+    const ids = (await this.list(eventId)).filter((item) => item.status === 'pending' && isCommunionDepartment(item.departmentName)).map((item) => item.id);
+    if (ids.length === 0) return;
+    const { error } = await supabase.from('culte_checklist_items').delete().eq('church_id', getChurchId()).in('id', ids);
+    if (error) throw error;
+  },
+
   async ensureForEvent(event: CulteEventInfo, dayEvents: CulteEventInfo[]): Promise<void> {
     // Jamais de points créés sur un culte passé : ouvrir un ancien culte n'y injecte pas les modèles d'aujourd'hui
     if (event.serviceDate < todayISO()) return;
 
-    const templates = (await CulteChecklistTemplateService.list()).filter((t) => t.isActive);
+    // Pas de Sainte Cène à ce culte : ni points de contrôle de la Sainte Cène, ni ceux déjà créés « à vérifier »
+    const noCommunion = await briefHasNoCommunion(event.id);
+    if (noCommunion) await this.removeCommunionItems(event.id);
+    const templates = (await CulteChecklistTemplateService.list()).filter((t) => t.isActive && !(noCommunion && isCommunionDepartment(t.departmentName)));
     if (templates.length === 0) return;
 
     const existing = await this.list(event.id);
