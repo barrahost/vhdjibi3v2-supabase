@@ -6,7 +6,7 @@ import { BRIEF_REGIE_QUESTION } from '../../data/culteGuide';
 import { supabase } from '../../lib/supabase';
 import { addDaysISO, compareEventsInDay, formatRangeFr, formatTimeFr, getPreparationWindow, shortServiceLabel } from '../../lib/culteTiming';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
-import { checklistProgress, CulteChecklistService, CulteChecklistTemplateService } from '../../services/culteChecklist.service';
+import { briefHasNoCommunion, checklistProgress, CulteChecklistService, CulteChecklistTemplateService, isCommunionDepartment, isEventClosed } from '../../services/culteChecklist.service';
 import { CulteActionService } from '../../services/culteAction.service';
 import { CulteDirectory } from '../../services/culteDirectory.service';
 import { CulteNotifyService } from '../../services/culteNotify.service';
@@ -34,6 +34,8 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
   const [newTask, setNewTask] = useState<Record<string, string>>({});
   /** Modèles « non bloquants » : ils n'empêchent pas l'alerte « Tout est prêt ». Les points ajoutés à la main restent bloquants. */
   const [nonBlocking, setNonBlocking] = useState<Set<string>>(new Set());
+  /** Débrief clôturé : le contrôle est figé (lecture seule) ; seules les actions continuent d'être suivies. */
+  const [closed, setClosed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const actor = useMemo(() => ({ id: access.userId, name: access.userName }), [access.userId, access.userName]);
@@ -52,10 +54,15 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
     async (ensure = false, silent = false) => {
       try {
         if (ensure) await CulteChecklistService.ensureForEvent(event, dayEvents);
-        const [list, templates] = await Promise.all([
+        const [all, templates, noCommunion, isClosed] = await Promise.all([
           CulteChecklistService.list(event.id),
           CulteChecklistTemplateService.list().catch(() => []),
+          briefHasNoCommunion(event.id).catch(() => false),
+          isEventClosed(event.id).catch(() => false),
         ]);
+        setClosed(isClosed);
+        // Pas de Sainte Cène à ce culte : ses points ne s'affichent pas (même s'ils n'ont pas pu être supprimés)
+        const list = noCommunion ? all.filter((i) => !isCommunionDepartment(i.departmentName)) : all;
         setItems(list);
         setNonBlocking(new Set(templates.filter((t) => !t.blocking).map((t) => t.id)));
 
@@ -216,10 +223,12 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
   // Les points non bloquants (ex. appareil photo) ne retardent pas l'alerte ; ceux qui restent sont signalés.
   const alertAllReady = async () => {
     try {
-      const [list, templates] = await Promise.all([
+      const [all, templates, noCommunion] = await Promise.all([
         CulteChecklistService.list(event.id),
         CulteChecklistTemplateService.list().catch(() => []),
+        briefHasNoCommunion(event.id).catch(() => false),
       ]);
+      const list = noCommunion ? all.filter((i) => !isCommunionDepartment(i.departmentName)) : all;
       const optional = new Set(templates.filter((t) => !t.blocking).map((t) => t.id));
       const blocking = list.filter((i) => !(i.templateId && optional.has(i.templateId)));
       const progress = checklistProgress(blocking);
@@ -317,6 +326,12 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
           ]}
         />
       )}
+      {closed && (
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700" data-testid="checklist-closed">
+          <strong>Culte clôturé :</strong> le contrôle est figé et ne peut plus être modifié. Les points non OK continuent d'être suivis dans le{' '}
+          <Link to="/plan-actions" className="text-[#0E4D3F] font-medium hover:underline">plan d'actions</Link>.
+        </div>
+      )}
       <Card className="p-4 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -383,7 +398,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
       ) : (
         groups.map((group) => {
           const progress = checklistProgress(group.items);
-          const canEdit = access.canEditDepartment(group.id);
+          const canEdit = !closed && access.canEditDepartment(group.id);
           // Dépliée d'office : mon département et toute rubrique qui a un « non OK ». Les autres restent
           // repliées avec leur barre de progression : la direction voit l'ensemble d'un coup d'œil.
           const isOwn = !!group.id && access.managedDepartmentIds.includes(group.id);
@@ -409,7 +424,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
 
               {!isCollapsed && (
                 <div className="border-t border-gray-100 divide-y divide-gray-100">
-                  {!canEdit && (
+                  {!canEdit && !closed && (
                     <p className="px-4 py-2 text-xs text-gray-500 bg-gray-50">Lecture seule : seul le responsable de ce département (ou la direction du culte) coche ces points.</p>
                   )}
                   {group.items.map((item) => (
@@ -423,6 +438,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
                       onUpdate={(patch) => handleUpdate(item, patch)}
                       onCreateAction={() => openActionFor(item)}
                       onDelete={item.templateId ? undefined : () => handleDelete(item)}
+                      canCreateAction={closed && item.status === 'nok' && access.canEditDepartment(group.id)}
                     />
                   ))}
                   {canEdit && (
@@ -487,9 +503,11 @@ interface ChecklistRowProps {
   onUpdate: (patch: { observation?: string; responsibleName?: string }) => void;
   onCreateAction: () => void;
   onDelete?: () => void;
+  /** Culte clôturé : le point est figé, mais un « non OK » peut encore donner lieu à une action. */
+  canCreateAction?: boolean;
 }
 
-function ChecklistRow({ item, blocking, canEdit, inheritedFrom, onStatus, onUpdate, onCreateAction, onDelete }: ChecklistRowProps) {
+function ChecklistRow({ item, blocking, canEdit, inheritedFrom, onStatus, onUpdate, onCreateAction, onDelete, canCreateAction = false }: ChecklistRowProps) {
   const isNok = item.status === 'nok';
   const showDetails = isNok || !!item.observation || !!item.responsibleName;
 
@@ -579,14 +597,14 @@ function ChecklistRow({ item, blocking, canEdit, inheritedFrom, onStatus, onUpda
         </div>
       )}
 
-      {(isNok || onDelete) && canEdit && (
+      {(((isNok || onDelete) && canEdit) || canCreateAction) && (
         <div className="mt-2 flex items-center gap-3">
           {isNok && (
             <button type="button" onClick={onCreateAction} className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-[#0E4D3F] hover:underline">
               <ClipboardPlus className="w-4 h-4" /> Créer une action
             </button>
           )}
-          {onDelete && (
+          {onDelete && canEdit && (
             <button type="button" onClick={onDelete} className="inline-flex items-center gap-1 py-2 pl-3 text-sm text-gray-500 hover:text-red-600 ml-auto">
               <Trash2 className="w-3.5 h-3.5" /> Retirer ce point
             </button>

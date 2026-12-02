@@ -13,10 +13,10 @@ import type { Actor } from './culteBrief.service';
 import { DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
 
 /** Département de la Sainte Cène (ses points de contrôle n'ont pas lieu d'être sans Sainte Cène). */
-const isCommunionDepartment = (name?: string | null) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(name ?? '')] === 'sainte_cene';
+export const isCommunionDepartment = (name?: string | null) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(name ?? '')] === 'sainte_cene';
 
 /** Le brief du culte indique-t-il « Pas de Sainte Cène à ce culte » ? */
-async function briefHasNoCommunion(eventId: string): Promise<boolean> {
+export async function briefHasNoCommunion(eventId: string): Promise<boolean> {
   const { data } = await supabase
     .from('culte_meetings')
     .select('content')
@@ -25,6 +25,29 @@ async function briefHasNoCommunion(eventId: string): Promise<boolean> {
     .eq('kind', 'brief')
     .limit(1);
   return (data?.[0]?.content as any)?.noCommunion === true;
+}
+
+/** Culte clôturé (débrief clôturé) : son contrôle est figé, seules les actions continuent d'être suivies. */
+export async function isEventClosed(eventId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from('culte_meetings')
+    .select('status')
+    .eq('church_id', getChurchId())
+    .eq('event_id', eventId)
+    .eq('kind', 'debrief')
+    .limit(1);
+  return data?.[0]?.status === 'done';
+}
+
+export const CLOSED_CONTROL_MESSAGE = 'Culte clôturé : le contrôle ne peut plus être modifié. Les actions restent suivies dans le plan d\'actions.';
+
+async function assertEventOpen(eventId: string): Promise<void> {
+  if (await isEventClosed(eventId)) throw new Error(CLOSED_CONTROL_MESSAGE);
+}
+
+async function assertItemOpen(itemId: string): Promise<void> {
+  const { data } = await supabase.from('culte_checklist_items').select('event_id').eq('id', itemId).limit(1);
+  if (data?.[0]?.event_id) await assertEventOpen(data[0].event_id);
 }
 
 function mapTemplate(row: any): ChecklistTemplate {
@@ -184,21 +207,24 @@ export const CulteChecklistService = {
    * chaque appel pour les points encore « à vérifier » : ouvrir le 2e culte avant que le 1er soit
    * contrôlé ne les laisse pas en attente pour toujours.
    */
-  /** Retire du contrôle d'un culte les points de la Sainte Cène encore « à vérifier » (brief : pas de Sainte Cène). */
+  /** Retire du contrôle d'un culte tous les points de la Sainte Cène (brief : pas de Sainte Cène), cochés ou non. */
   async removeCommunionItems(eventId: string): Promise<void> {
-    const ids = (await this.list(eventId)).filter((item) => item.status === 'pending' && isCommunionDepartment(item.departmentName)).map((item) => item.id);
+    const ids = (await this.list(eventId)).filter((item) => isCommunionDepartment(item.departmentName)).map((item) => item.id);
     if (ids.length === 0) return;
     const { error } = await supabase.from('culte_checklist_items').delete().eq('church_id', getChurchId()).in('id', ids);
     if (error) throw error;
   },
 
   async ensureForEvent(event: CulteEventInfo, dayEvents: CulteEventInfo[]): Promise<void> {
+    // Pas de Sainte Cène à ce culte (même passé) : aucun point de contrôle de la Sainte Cène
+    const noCommunion = await briefHasNoCommunion(event.id);
+    if (noCommunion) await this.removeCommunionItems(event.id).catch(() => undefined); // sans droit d'écriture : la liste les masque
+
     // Jamais de points créés sur un culte passé : ouvrir un ancien culte n'y injecte pas les modèles d'aujourd'hui
     if (event.serviceDate < todayISO()) return;
+    // Culte clôturé : contrôle figé
+    if (await isEventClosed(event.id)) return;
 
-    // Pas de Sainte Cène à ce culte : ni points de contrôle de la Sainte Cène, ni ceux déjà créés « à vérifier »
-    const noCommunion = await briefHasNoCommunion(event.id);
-    if (noCommunion) await this.removeCommunionItems(event.id);
     const templates = (await CulteChecklistTemplateService.list()).filter((t) => t.isActive && !(noCommunion && isCommunionDepartment(t.departmentName)));
     if (templates.length === 0) return;
 
@@ -289,6 +315,7 @@ export const CulteChecklistService = {
   },
 
   async setStatus(itemId: string, status: ChecklistStatus, actor: Actor): Promise<ChecklistItem> {
+    await assertItemOpen(itemId);
     const { data, error } = await supabase
       .from('culte_checklist_items')
       .update({
@@ -307,6 +334,7 @@ export const CulteChecklistService = {
   },
 
   async update(itemId: string, patch: { observation?: string | null; responsibleName?: string | null }): Promise<ChecklistItem> {
+    await assertItemOpen(itemId);
     const fields: Record<string, any> = { updated_at: new Date().toISOString() };
     if (patch.observation !== undefined) fields.observation = patch.observation?.trim() || null;
     if (patch.responsibleName !== undefined) fields.responsible_name = patch.responsibleName?.trim() || null;
@@ -317,6 +345,7 @@ export const CulteChecklistService = {
 
   /** Point ajouté à la main pour ce culte seulement (hors modèle). */
   async addCustom(eventId: string, department: { id: string | null; name: string }, task: string): Promise<ChecklistItem> {
+    await assertEventOpen(eventId);
     const { data, error } = await supabase
       .from('culte_checklist_items')
       .insert({
@@ -335,6 +364,7 @@ export const CulteChecklistService = {
   },
 
   async remove(itemId: string): Promise<void> {
+    await assertItemOpen(itemId);
     const { error } = await supabase.from('culte_checklist_items').delete().eq('id', itemId);
     if (error) throw error;
   },
