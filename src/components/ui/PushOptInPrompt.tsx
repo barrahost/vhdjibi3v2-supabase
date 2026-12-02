@@ -6,7 +6,7 @@ import { useAlertTopics } from '../../hooks/useReceivesAlerts';
 import { useCookieConsent } from '../../lib/cookieConsent';
 import { dismissPushPrompt, isPushPromptDismissed } from '../../lib/pwaInstall';
 import { PushService } from '../../services/push.service';
-import { FloatingPrompt, PromptBar } from './PromptBar';
+import { PromptBar } from './PromptBar';
 
 /**
  * Notifications activées par défaut, autant que le téléphone le permet :
@@ -73,7 +73,9 @@ export function PushOptInPrompt() {
   if (!visible) return null;
 
   return (
-    <FloatingPrompt>
+    // En haut de l'écran, sous l'en-tête : en bas, il cacherait les boutons d'enregistrement (brief, rapports…)
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(68px+env(safe-area-inset-top))] z-40 px-3 lg:left-64">
+      <div className="pointer-events-auto mx-auto max-w-lg">
       <PromptBar
         icon={
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50">
@@ -95,6 +97,7 @@ export function PushOptInPrompt() {
         onDismiss={dismiss}
         busy={busy}
       />
-    </FloatingPrompt>
+      </div>
+    </div>
   );
 }

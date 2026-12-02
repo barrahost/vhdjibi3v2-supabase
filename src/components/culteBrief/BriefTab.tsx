@@ -13,6 +13,7 @@ import {
 } from '../../services/culteBrief.service';
 import { CulteDirectory, type DirectoryDepartment } from '../../services/culteDirectory.service';
 import { CulteNotifyService, MAX_SMS_BRIEF } from '../../services/culteNotify.service';
+import { CulteChecklistService } from '../../services/culteChecklist.service';
 import type { BriefContent, BriefInstruction, CulteMeeting, RunSheetItem, TimingMoment } from '../../types/culteBrief.types';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
@@ -165,6 +166,8 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
         ])
       );
       await CulteMeetingService.savePatch<BriefContent>(event.id, 'brief', patch, actor);
+      // « Pas de Sainte Cène » : ses points de contrôle disparaissent du contrôle de ce culte
+      if (patch.noCommunion === true) await CulteChecklistService.removeCommunionItems(event.id).catch(() => undefined);
     }
     if (rowsDirty.current) {
       await CulteRunSheetService.sync(
