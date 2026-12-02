@@ -37,6 +37,7 @@ function mapTemplate(row: any): ChecklistTemplate {
     indicator: row.indicator,
     scope: row.scope,
     isActive: !!row.is_active,
+    blocking: row.blocking !== false, // colonne absente (script pas encore passé) : tout reste bloquant
   };
 }
 
@@ -117,12 +118,13 @@ export const CulteChecklistTemplateService = {
   },
 
   /** Modifie seulement les champs donnés : deux modifications rapprochées ne s'écrasent pas. */
-  async update(id: string, patch: { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean }): Promise<ChecklistTemplate> {
+  async update(id: string, patch: { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean; blocking?: boolean }): Promise<ChecklistTemplate> {
     const fields: Record<string, any> = {};
     if (patch.task !== undefined) fields.task = patch.task.trim();
     if (patch.indicator !== undefined) fields.indicator = patch.indicator?.trim() || null;
     if (patch.scope !== undefined) fields.scope = patch.scope;
     if (patch.isActive !== undefined) fields.is_active = patch.isActive;
+    if (patch.blocking !== undefined) fields.blocking = patch.blocking;
     const { data, error } = await supabase.from('culte_checklist_templates').update(fields).eq('id', id).select().single();
     if (error) throw error;
     return mapTemplate(data);

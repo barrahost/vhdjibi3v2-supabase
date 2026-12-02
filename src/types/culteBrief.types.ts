@@ -144,6 +144,8 @@ export interface ChecklistTemplate {
   indicator: string | null;
   scope: ChecklistScope;
   isActive: boolean;
+  /** Bloquant (par défaut) : le culte ne peut pas commencer sans ce point. Non bloquant : n'empêche pas « Tout est prêt ». */
+  blocking: boolean;
 }
 
 export interface ChecklistItem {

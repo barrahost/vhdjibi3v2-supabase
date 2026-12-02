@@ -6,7 +6,7 @@ import { BRIEF_REGIE_QUESTION } from '../../data/culteGuide';
 import { supabase } from '../../lib/supabase';
 import { addDaysISO, compareEventsInDay, formatRangeFr, formatTimeFr, getPreparationWindow, shortServiceLabel } from '../../lib/culteTiming';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
-import { checklistProgress, CulteChecklistService } from '../../services/culteChecklist.service';
+import { checklistProgress, CulteChecklistService, CulteChecklistTemplateService } from '../../services/culteChecklist.service';
 import { CulteActionService } from '../../services/culteAction.service';
 import { CulteDirectory } from '../../services/culteDirectory.service';
 import { CulteNotifyService } from '../../services/culteNotify.service';
@@ -32,6 +32,8 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [actionDraft, setActionDraft] = useState<ActionDraft | null>(null);
   const [newTask, setNewTask] = useState<Record<string, string>>({});
+  /** Modèles « non bloquants » : ils n'empêchent pas l'alerte « Tout est prêt ». Les points ajoutés à la main restent bloquants. */
+  const [nonBlocking, setNonBlocking] = useState<Set<string>>(new Set());
   const containerRef = useRef<HTMLDivElement>(null);
 
   const actor = useMemo(() => ({ id: access.userId, name: access.userName }), [access.userId, access.userName]);
@@ -50,8 +52,12 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
     async (ensure = false, silent = false) => {
       try {
         if (ensure) await CulteChecklistService.ensureForEvent(event, dayEvents);
-        const list = await CulteChecklistService.list(event.id);
+        const [list, templates] = await Promise.all([
+          CulteChecklistService.list(event.id),
+          CulteChecklistTemplateService.list().catch(() => []),
+        ]);
         setItems(list);
+        setNonBlocking(new Set(templates.filter((t) => !t.blocking).map((t) => t.id)));
 
         if (earlier.length > 0) {
           const earlierIds = earlier.map((e) => e.id);
@@ -119,6 +125,9 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
   }, [items, access]);
 
   const total = checklistProgress(items);
+  const isBlocking = useCallback((i: ChecklistItem) => !(i.templateId && nonBlocking.has(i.templateId)), [nonBlocking]);
+  const blockingTotal = checklistProgress(items.filter(isBlocking));
+  const readyToStart = blockingTotal.total > 0 && blockingTotal.ok === blockingTotal.total;
 
   // Points « non OK » d'un culte précédent du jour qui ne sont pas encore corrigés ici
   const unresolvedCarry = useMemo(
@@ -147,7 +156,8 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
     // Le point est enregistré : un souci d'alerte ne doit ni l'annuler à l'écran ni afficher une erreur
     if (next === 'nok' && before.status !== 'nok') {
       void alertManagers(item);
-      void setAllReadyFlag(false); // un nouveau souci : « tout est prêt » pourra être renvoyé une fois réglé
+      // un nouveau souci bloquant : « tout est prêt » pourra être renvoyé une fois réglé
+      if (isBlocking(item)) void setAllReadyFlag(false);
     }
     if (next === 'ok' && before.status === 'nok') void alertFixed(item);
     if (next === 'ok') void alertAllReady();
@@ -202,22 +212,30 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
     return !!claimed && claimed.length > 0;
   };
 
-  // ── Tout est OK : la Gestion peut lancer le culte (notification, ou SMS à défaut) ──
+  // ── Tous les points bloquants sont OK : la Gestion peut lancer le culte (notification, ou SMS à défaut) ──
+  // Les points non bloquants (ex. appareil photo) ne retardent pas l'alerte ; ceux qui restent sont signalés.
   const alertAllReady = async () => {
     try {
-      const list = await CulteChecklistService.list(event.id);
-      const progress = checklistProgress(list);
+      const [list, templates] = await Promise.all([
+        CulteChecklistService.list(event.id),
+        CulteChecklistTemplateService.list().catch(() => []),
+      ]);
+      const optional = new Set(templates.filter((t) => !t.blocking).map((t) => t.id));
+      const blocking = list.filter((i) => !(i.templateId && optional.has(i.templateId)));
+      const progress = checklistProgress(blocking);
       if (progress.total === 0 || progress.ok !== progress.total) return;
       if (!(await setAllReadyFlag(true))) return;
+      const remaining = list.filter((i) => !blocking.includes(i) && i.status !== 'ok').length;
       const audience = await CulteDirectory.managersAudience();
       const label = shortServiceLabel(event.meetingTypeName);
+      const rest = remaining > 0 ? ` (${remaining} point${remaining > 1 ? 's' : ''} non bloquant${remaining > 1 ? 's' : ''} encore à vérifier)` : '';
       await CulteNotifyService.notifyUsers(
         audience.map((u) => u.id),
         {
           title: 'Tout est prêt : le culte peut commencer',
-          body: `${label} : les ${progress.total} points de contrôle sont OK.`,
+          body: `${label} : les ${progress.total} points bloquants sont OK${rest}.`,
           url: `/cultes/${event.id}?tab=controle`,
-          sms: `Controle termine : tout est OK pour le ${label} (${progress.total} points). Le culte peut commencer.`,
+          sms: `Controle termine : tout est OK pour le ${label} (${progress.total} points bloquants). Le culte peut commencer.`,
         },
         { maxSms: 10 }
       );
@@ -295,7 +313,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
             <>Avant le culte, passez en revue <strong>chaque point de votre département</strong> sur place.</>,
             <>Appuyez sur <strong>✓ OK</strong> si c'est prêt, sur <strong>✗ Non OK</strong> sinon. Un 2e appui sur le même bouton annule.</>,
             <>Pour un point non OK, notez ce qui ne va pas et qui s'en occupe : la direction du culte est <strong>prévenue aussitôt</strong>. Si ça ne se règle pas tout de suite, appuyez sur « Créer une action ».</>,
-            <>Une fois le problème réglé, repassez le point en <strong>OK</strong> : la direction est prévenue qu'il est corrigé. Quand <strong>tous les points</strong> sont OK, elle reçoit « Tout est prêt : le culte peut commencer ».</>,
+            <>Une fois le problème réglé, repassez le point en <strong>OK</strong> : la direction est prévenue qu'il est corrigé. Quand <strong>tous les points bloquants</strong> sont OK, elle reçoit « Tout est prêt : le culte peut commencer ». Les points marqués « Non bloquant » ne retardent pas cette alerte.</>,
           ]}
         />
       )}
@@ -319,6 +337,13 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
           </div>
         </div>
         <ProgressBar progress={total} />
+        {readyToStart && (
+          <p className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800" data-testid="checklist-ready">
+            <Check className="w-4 h-4 flex-shrink-0" />
+            Tous les points bloquants sont OK : le culte peut commencer.
+            {total.ok < total.total && <span className="font-normal text-emerald-700"> Les points non bloquants restants peuvent se régler ensuite.</span>}
+          </p>
+        )}
       </Card>
 
       {(unresolvedCarry.length > 0 || carryActions.length > 0) && previous && (
@@ -391,6 +416,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
                     <ChecklistRow
                       key={item.id}
                       item={item}
+                      blocking={isBlocking(item)}
                       canEdit={canEdit}
                       inheritedFrom={previous ? shortServiceLabel(previous.meetingTypeName) : 'culte précédent'}
                       onStatus={(status) => handleStatus(item, status)}
@@ -452,6 +478,8 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
 
 interface ChecklistRowProps {
   item: ChecklistItem;
+  /** Non bloquant : n'empêche pas « Tout est prêt : le culte peut commencer ». */
+  blocking: boolean;
   canEdit: boolean;
   /** Culte dont le point a été repris (ex. « 1er culte »). */
   inheritedFrom: string;
@@ -461,7 +489,7 @@ interface ChecklistRowProps {
   onDelete?: () => void;
 }
 
-function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCreateAction, onDelete }: ChecklistRowProps) {
+function ChecklistRow({ item, blocking, canEdit, inheritedFrom, onStatus, onUpdate, onCreateAction, onDelete }: ChecklistRowProps) {
   const isNok = item.status === 'nok';
   const showDetails = isNok || !!item.observation || !!item.responsibleName;
 
@@ -484,8 +512,11 @@ function ChecklistRow({ item, canEdit, inheritedFrom, onStatus, onUpdate, onCrea
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-gray-900">{item.task}</p>
-          {item.indicator && <p className="text-xs text-gray-500 mt-0.5">Objectif : {item.indicator}</p>}
+          {item.indicator && (
+            <p className="text-xs text-gray-500 mt-0.5">{/^ok si\b/i.test(item.indicator) ? item.indicator : `Objectif : ${item.indicator}`}</p>
+          )}
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            {!blocking && <Pill tone="gray" title="Ce point n'empêche pas le culte de commencer">Non bloquant</Pill>}
             {item.inherited && <Pill tone="blue" title="Vérifié lors du culte précédent du jour">Repris du {inheritedFrom}</Pill>}
             {item.status !== 'pending' && item.checkedByName && <span className="text-xs text-gray-400">par {item.checkedByName}</span>}
           </div>
