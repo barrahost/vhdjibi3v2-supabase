@@ -178,7 +178,7 @@ export function answeredSonoPoints(
 // coche pas deux fois la même chose. Chaque point du rapport regroupe les points du contrôle qui en parlent.
 const CONTROL_KEYWORDS: Record<string, RegExp> = {
   materialCheck: /mat[ée]riel|micro|ordinateur|[ée]cran|c[âa]ble|retour|instrument/i,
-  soundQualityTest: /qualit[ée] du son|sonorisation|balance|test (du )?son/i,
+  soundQualityTest: /qualit[ée] du son(?! en ligne)|sonorisation|balance|test (du )?son(?! en ligne)/i, // le son de la salle, pas celui du direct
   liveStreamingTest: /direct|live|stream|diffusion/i,
   onlineSoundTest: /son en ligne/i,
   onlineVideoTest: /vid[ée]o en ligne|cam[ée]ra/i,

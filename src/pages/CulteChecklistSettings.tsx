@@ -12,7 +12,7 @@ import { CulteChecklistTemplateService } from '../services/culteChecklist.servic
 import { CulteDirectory, type DirectoryDepartment } from '../services/culteDirectory.service';
 import type { ChecklistScope, ChecklistTemplate } from '../types/culteBrief.types';
 
-type TemplatePatch = { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean };
+type TemplatePatch = { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean; blocking?: boolean };
 
 interface TemplateRowProps {
   template: ChecklistTemplate;
@@ -93,6 +93,15 @@ function TemplateRow({ template, index, total, onSave, onMove, onDelete }: Templ
           />
           Actif
         </label>
+        <label className="flex items-center gap-2" title="Un point non bloquant n'empêche pas l'alerte « Tout est prêt : le culte peut commencer »">
+          <input
+            type="checkbox"
+            checked={template.blocking}
+            onChange={(e) => onSave({ blocking: e.target.checked })}
+            className="rounded border-gray-300 text-[#0E4D3F] focus:ring-[#0E4D3F]"
+          />
+          Bloquant <span className="text-xs text-gray-400">(sans lui, le culte ne commence pas)</span>
+        </label>
       </div>
     </li>
   );
@@ -162,7 +171,8 @@ export default function CulteChecklistSettings() {
       const updated = await CulteChecklistTemplateService.update(template.id, patch);
       setTemplates((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
     } catch (error: any) {
-      toast.error(error?.message || "Erreur lors de l'enregistrement");
+      const missingColumn = patch.blocking !== undefined && /blocking/i.test(error?.message ?? '');
+      toast.error(missingColumn ? 'Le script SQL « contrôles bloquants » doit d\'abord être exécuté dans Supabase.' : error?.message || "Erreur lors de l'enregistrement");
     }
   };
 
