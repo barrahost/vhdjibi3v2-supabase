@@ -19,11 +19,15 @@ self.addEventListener('push', (event) => {
   }
 
   const title = data.title || 'Bergerie';
+  const body = data.body || '';
   const options = {
-    body: data.body || '',
+    body,
     icon: data.icon || '/logo-192.png',
     badge: data.badge || '/logo-192.png',
     data: { url: data.url || '/' },
+    // Même notification reçue plusieurs fois (ex. appareil abonné deux fois) : affichée une seule fois
+    tag: data.tag || `${title}|${body}`.slice(0, 120),
+    renotify: false,
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
