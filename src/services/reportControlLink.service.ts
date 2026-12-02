@@ -1,4 +1,4 @@
-import { CulteChecklistService } from './culteChecklist.service';
+import { CulteChecklistService, isEventClosed } from './culteChecklist.service';
 import { controlItemsForSonoPoint } from '../lib/sonoReportFields';
 import { normalizeDeptName, type CulteReportType, type SainteCeneReportData, type SonoReportData } from '../types/culteReport.types';
 import type { ChecklistItem } from '../types/culteBrief.types';
@@ -25,6 +25,7 @@ export async function applyReportToControl(
 ): Promise<number> {
   if (reportType !== 'sono' && reportType !== 'sainte_cene') return 0;
   try {
+    if (await isEventClosed(eventId)) return 0; // culte clôturé : contrôle figé
     const pending = (await CulteChecklistService.list(eventId)).filter(
       (i) => i.status === 'pending' && normalizeDeptName(i.departmentName) === normalizeDeptName(departmentName)
     );

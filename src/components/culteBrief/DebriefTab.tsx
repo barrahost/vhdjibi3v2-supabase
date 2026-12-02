@@ -157,7 +157,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
       dirtyGeneralFields.current = new Set();
       generalDirtyRef.current = false;
       setGeneralDirty(false);
-      toast.success(status === 'done' ? 'Débrief clôturé' : 'Débrief enregistré');
+      toast.success(status === 'done' ? 'Débrief clôturé : le contrôle du culte est figé' : status === 'draft' ? 'Débrief rouvert' : 'Débrief enregistré');
       await load(true);
       onChanged?.();
     } catch (error: any) {
@@ -376,7 +376,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
                   )}
                 </div>
                 <p className="text-xs text-gray-500">
-                  « Enregistrer » garde vos réponses pour plus tard. « Clôturer » indique que le débrief est terminé (il reste modifiable avec « Rouvrir »).
+                  « Enregistrer » garde vos réponses pour plus tard. « Clôturer » indique que le culte est terminé : le contrôle est alors figé, seules les actions continuent d'être suivies. « Rouvrir » permet de corriger.
                 </p>
               </>
             ) : (
