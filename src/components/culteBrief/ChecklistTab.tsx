@@ -145,7 +145,85 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
       return;
     }
     // Le point est enregistré : un souci d'alerte ne doit ni l'annuler à l'écran ni afficher une erreur
-    if (next === 'nok' && before.status !== 'nok') void alertManagers(item);
+    if (next === 'nok' && before.status !== 'nok') {
+      void alertManagers(item);
+      void setAllReadyFlag(false); // un nouveau souci : « tout est prêt » pourra être renvoyé une fois réglé
+    }
+    if (next === 'ok' && before.status === 'nok') void alertFixed(item);
+    if (next === 'ok') void alertAllReady();
+  };
+
+  // ── Point corrigé : la Gestion sait que l'alerte est levée (notification seule, pas de SMS) ──
+  const alertFixed = async (item: ChecklistItem) => {
+    try {
+      const audience = await CulteDirectory.managersAudience();
+      await CulteNotifyService.notifyUsers(
+        audience.map((u) => u.id),
+        {
+          title: 'Point corrigé',
+          body: `${item.departmentName} : ${item.task}, maintenant OK (${shortServiceLabel(event.meetingTypeName)})`,
+          url: `/cultes/${event.id}?tab=controle`,
+        },
+        { excludeUserId: access.userId }
+      );
+    } catch (error) {
+      console.error('Erreur lors de l\'alerte du point corrigé:', error);
+    }
+  };
+
+  /**
+   * Repère « tout est prêt » dans le brief du culte : posé quand l'alerte part (une seule fois, même si plusieurs
+   * personnes cochent le dernier point en même temps), retiré quand un point repasse « non OK ».
+   * Renvoie true si c'est cet appel qui a posé le repère.
+   */
+  const setAllReadyFlag = async (on: boolean): Promise<boolean> => {
+    const { data } = await supabase
+      .from('culte_meetings')
+      .select('id, content')
+      .eq('event_id', event.id)
+      .eq('kind', 'brief')
+      .limit(1);
+    const row = data?.[0];
+    if (!row) return false;
+    const content = { ...((row.content as Record<string, unknown>) ?? {}) };
+    if (!on) {
+      if (!content.allReadySentAt) return false;
+      delete content.allReadySentAt;
+      await supabase.from('culte_meetings').update({ content }).eq('id', row.id);
+      return false;
+    }
+    if (content.allReadySentAt) return false;
+    const { data: claimed } = await supabase
+      .from('culte_meetings')
+      .update({ content: { ...content, allReadySentAt: new Date().toISOString() } })
+      .eq('id', row.id)
+      .is('content->>allReadySentAt', null)
+      .select('id');
+    return !!claimed && claimed.length > 0;
+  };
+
+  // ── Tout est OK : la Gestion peut lancer le culte (notification, ou SMS à défaut) ──
+  const alertAllReady = async () => {
+    try {
+      const list = await CulteChecklistService.list(event.id);
+      const progress = checklistProgress(list);
+      if (progress.total === 0 || progress.ok !== progress.total) return;
+      if (!(await setAllReadyFlag(true))) return;
+      const audience = await CulteDirectory.managersAudience();
+      const label = shortServiceLabel(event.meetingTypeName);
+      await CulteNotifyService.notifyUsers(
+        audience.map((u) => u.id),
+        {
+          title: 'Tout est prêt : le culte peut commencer',
+          body: `${label} : les ${progress.total} points de contrôle sont OK.`,
+          url: `/cultes/${event.id}?tab=controle`,
+          sms: `Controle termine : tout est OK pour le ${label} (${progress.total} points). Le culte peut commencer.`,
+        },
+        { maxSms: 10 }
+      );
+    } catch (error) {
+      console.error('Erreur lors de l\'alerte « tout est prêt »:', error);
+    }
   };
 
   const alertManagers = async (item: ChecklistItem) => {
@@ -217,6 +295,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
             <>Avant le culte, passez en revue <strong>chaque point de votre département</strong> sur place.</>,
             <>Appuyez sur <strong>✓ OK</strong> si c'est prêt, sur <strong>✗ Non OK</strong> sinon. Un 2e appui sur le même bouton annule.</>,
             <>Pour un point non OK, notez ce qui ne va pas et qui s'en occupe : la direction du culte est <strong>prévenue aussitôt</strong>. Si ça ne se règle pas tout de suite, appuyez sur « Créer une action ».</>,
+            <>Une fois le problème réglé, repassez le point en <strong>OK</strong> : la direction est prévenue qu'il est corrigé. Quand <strong>tous les points</strong> sont OK, elle reçoit « Tout est prêt : le culte peut commencer ».</>,
           ]}
         />
       )}
