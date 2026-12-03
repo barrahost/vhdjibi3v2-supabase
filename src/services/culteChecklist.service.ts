@@ -61,8 +61,16 @@ function mapTemplate(row: any): ChecklistTemplate {
     scope: row.scope,
     isActive: !!row.is_active,
     blocking: row.blocking !== false, // colonne absente (script pas encore passé) : tout reste bloquant
+    weekdays: Array.isArray(row.weekdays) && row.weekdays.length > 0 ? row.weekdays.map(Number) : null,
   };
 }
+
+/** Jour de la semaine d'une date « AAAA-MM-JJ » (0 = dimanche). */
+export const weekdayOf = (isoDate: string) => new Date(`${isoDate}T12:00:00`).getDay();
+
+/** Le modèle s'applique-t-il à un culte de cette date ? (ex. ECODIM : le dimanche seulement) */
+export const templateAppliesOn = (template: Pick<ChecklistTemplate, 'weekdays'>, isoDate: string) =>
+  !template.weekdays || template.weekdays.includes(weekdayOf(isoDate));
 
 function mapItem(row: any): ChecklistItem {
   return {
@@ -141,13 +149,14 @@ export const CulteChecklistTemplateService = {
   },
 
   /** Modifie seulement les champs donnés : deux modifications rapprochées ne s'écrasent pas. */
-  async update(id: string, patch: { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean; blocking?: boolean }): Promise<ChecklistTemplate> {
+  async update(id: string, patch: { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean; blocking?: boolean; weekdays?: number[] | null }): Promise<ChecklistTemplate> {
     const fields: Record<string, any> = {};
     if (patch.task !== undefined) fields.task = patch.task.trim();
     if (patch.indicator !== undefined) fields.indicator = patch.indicator?.trim() || null;
     if (patch.scope !== undefined) fields.scope = patch.scope;
     if (patch.isActive !== undefined) fields.is_active = patch.isActive;
     if (patch.blocking !== undefined) fields.blocking = patch.blocking;
+    if (patch.weekdays !== undefined) fields.weekdays = patch.weekdays && patch.weekdays.length > 0 && patch.weekdays.length < 7 ? patch.weekdays : null;
     const { data, error } = await supabase.from('culte_checklist_templates').update(fields).eq('id', id).select().single();
     if (error) throw error;
     return mapTemplate(data);
@@ -220,15 +229,26 @@ export const CulteChecklistService = {
     const noCommunion = await briefHasNoCommunion(event.id);
     if (noCommunion) await this.removeCommunionItems(event.id).catch(() => undefined); // sans droit d'écriture : la liste les masque
 
+    // Points limités à certains jours (ex. ECODIM le dimanche) : retirés des autres cultes, cochés ou non, même passés
+    const allTemplates = await CulteChecklistTemplateService.list();
+    const offDay = new Set(allTemplates.filter((t) => !templateAppliesOn(t, event.serviceDate)).map((t) => t.id));
+    let existing = await this.list(event.id);
+    const stale = existing.filter((i) => i.templateId && offDay.has(i.templateId)).map((i) => i.id);
+    if (stale.length > 0) {
+      await supabase.from('culte_checklist_items').delete().eq('church_id', getChurchId()).in('id', stale);
+      existing = existing.filter((i) => !stale.includes(i.id));
+    }
+
     // Jamais de points créés sur un culte passé : ouvrir un ancien culte n'y injecte pas les modèles d'aujourd'hui
     if (event.serviceDate < todayISO()) return;
     // Culte clôturé : contrôle figé
     if (await isEventClosed(event.id)) return;
 
-    const templates = (await CulteChecklistTemplateService.list()).filter((t) => t.isActive && !(noCommunion && isCommunionDepartment(t.departmentName)));
+    const templates = allTemplates.filter(
+      (t) => t.isActive && templateAppliesOn(t, event.serviceDate) && !(noCommunion && isCommunionDepartment(t.departmentName))
+    );
     if (templates.length === 0) return;
 
-    const existing = await this.list(event.id);
     const have = new Set(existing.map((item) => item.templateId).filter(Boolean));
     const missing = templates.filter((t) => !have.has(t.id));
     const dayTemplateIds = new Set(templates.filter((t) => t.scope === 'day').map((t) => t.id));

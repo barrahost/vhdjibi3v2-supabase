@@ -6,7 +6,7 @@ import { BRIEF_REGIE_QUESTION } from '../../data/culteGuide';
 import { supabase } from '../../lib/supabase';
 import { addDaysISO, compareEventsInDay, formatRangeFr, formatTimeFr, getPreparationWindow, shortServiceLabel } from '../../lib/culteTiming';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
-import { briefHasNoCommunion, checklistProgress, CulteChecklistService, CulteChecklistTemplateService, isCommunionDepartment, isEventClosed } from '../../services/culteChecklist.service';
+import { briefHasNoCommunion, checklistProgress, CulteChecklistService, CulteChecklistTemplateService, isCommunionDepartment, isEventClosed, templateAppliesOn } from '../../services/culteChecklist.service';
 import { CulteActionService } from '../../services/culteAction.service';
 import { CulteDirectory } from '../../services/culteDirectory.service';
 import { CulteNotifyService } from '../../services/culteNotify.service';
@@ -62,7 +62,11 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
         ]);
         setClosed(isClosed);
         // Pas de Sainte Cène à ce culte : ses points ne s'affichent pas (même s'ils n'ont pas pu être supprimés)
-        const list = noCommunion ? all.filter((i) => !isCommunionDepartment(i.departmentName)) : all;
+        // … ni ceux d'un point limité à d'autres jours (ex. ECODIM le dimanche seulement)
+        const offDay = new Set(templates.filter((t) => !templateAppliesOn(t, event.serviceDate)).map((t) => t.id));
+        const list = all.filter(
+          (i) => !(noCommunion && isCommunionDepartment(i.departmentName)) && !(i.templateId && offDay.has(i.templateId))
+        );
         setItems(list);
         setNonBlocking(new Set(templates.filter((t) => !t.blocking).map((t) => t.id)));
 
@@ -228,7 +232,10 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
         CulteChecklistTemplateService.list().catch(() => []),
         briefHasNoCommunion(event.id).catch(() => false),
       ]);
-      const list = noCommunion ? all.filter((i) => !isCommunionDepartment(i.departmentName)) : all;
+      const offDay = new Set(templates.filter((t) => !templateAppliesOn(t, event.serviceDate)).map((t) => t.id));
+      const list = all.filter(
+        (i) => !(noCommunion && isCommunionDepartment(i.departmentName)) && !(i.templateId && offDay.has(i.templateId))
+      );
       const optional = new Set(templates.filter((t) => !t.blocking).map((t) => t.id));
       const blocking = list.filter((i) => !(i.templateId && optional.has(i.templateId)));
       const progress = checklistProgress(blocking);
