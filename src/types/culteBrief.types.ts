@@ -146,6 +146,8 @@ export interface ChecklistTemplate {
   isActive: boolean;
   /** Bloquant (par défaut) : le culte ne peut pas commencer sans ce point. Non bloquant : n'empêche pas « Tout est prêt ». */
   blocking: boolean;
+  /** Jours de la semaine où le point s'applique (0 = dimanche … 6 = samedi) ; null = tous les cultes. */
+  weekdays: number[] | null;
 }
 
 export interface ChecklistItem {

@@ -12,7 +12,18 @@ import { CulteChecklistTemplateService } from '../services/culteChecklist.servic
 import { CulteDirectory, type DirectoryDepartment } from '../services/culteDirectory.service';
 import type { ChecklistScope, ChecklistTemplate } from '../types/culteBrief.types';
 
-type TemplatePatch = { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean; blocking?: boolean };
+type TemplatePatch = { task?: string; indicator?: string | null; scope?: ChecklistScope; isActive?: boolean; blocking?: boolean; weekdays?: number[] | null };
+
+/** Ordre d'affichage : du dimanche au samedi (0 = dimanche, comme Date.getDay()). */
+const WEEKDAYS = [
+  { day: 0, short: 'D', label: 'Dimanche' },
+  { day: 1, short: 'L', label: 'Lundi' },
+  { day: 2, short: 'M', label: 'Mardi' },
+  { day: 3, short: 'M', label: 'Mercredi' },
+  { day: 4, short: 'J', label: 'Jeudi' },
+  { day: 5, short: 'V', label: 'Vendredi' },
+  { day: 6, short: 'S', label: 'Samedi' },
+];
 
 interface TemplateRowProps {
   template: ChecklistTemplate;
@@ -103,6 +114,31 @@ function TemplateRow({ template, index, total, onSave, onMove, onDelete }: Templ
           Bloquant <span className="text-xs text-gray-400">(sans lui, le culte ne commence pas)</span>
         </label>
       </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-sm text-gray-600" role="group" aria-label="Jours où ce point s'applique">
+        <span className="mr-1">Jours :</span>
+        {WEEKDAYS.map(({ day, short, label }) => {
+          const on = !template.weekdays || template.weekdays.includes(day);
+          return (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={on}
+              aria-label={label}
+              title={label}
+              onClick={() => {
+                const current = template.weekdays ?? WEEKDAYS.map((w) => w.day);
+                const next = on ? current.filter((d) => d !== day) : [...current, day].sort();
+                if (next.length === 0) return; // au moins un jour
+                onSave({ weekdays: next.length === 7 ? null : next });
+              }}
+              className={`w-8 h-8 rounded-full text-xs font-semibold border ${on ? 'bg-[#0E4D3F] text-white border-[#0E4D3F]' : 'bg-white text-gray-400 border-gray-300'}`}
+            >
+              {short}
+            </button>
+          );
+        })}
+        <span className="text-xs text-gray-400 ml-1">{template.weekdays ? `seulement : ${template.weekdays.map((d) => WEEKDAYS.find((w) => w.day === d)?.label.toLowerCase()).join(', ')}` : 'tous les cultes'}</span>
+      </div>
     </li>
   );
 }
@@ -171,7 +207,7 @@ export default function CulteChecklistSettings() {
       const updated = await CulteChecklistTemplateService.update(template.id, patch);
       setTemplates((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
     } catch (error: any) {
-      const missingColumn = patch.blocking !== undefined && /blocking/i.test(error?.message ?? '');
+      const missingColumn = (patch.blocking !== undefined || patch.weekdays !== undefined) && /blocking|weekdays/i.test(error?.message ?? '');
       toast.error(missingColumn ? 'Le script SQL « contrôles bloquants » doit d\'abord être exécuté dans Supabase.' : error?.message || "Erreur lors de l'enregistrement");
     }
   };
