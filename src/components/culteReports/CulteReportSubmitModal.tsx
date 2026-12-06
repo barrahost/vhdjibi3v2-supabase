@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
+import { ExtraPointsEditor } from './ExtraPointsEditor';
+import { extraPointProblemLines, extraPointsError, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
 import toast from 'react-hot-toast';
 import { Check, Pencil } from 'lucide-react';
 import { Modal } from '../ui/Modal';
@@ -79,6 +81,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const [meetingTypes, setMeetingTypes] = useState<CulteReportMeetingType[]>([]);
   const [speakers, setSpeakers] = useState<CulteReportSpeaker[]>([]);
   const [notes, setNotes] = useState('');
+  const [extraPoints, setExtraPoints] = useState<ExtraPoint[]>([]);
   const [needsNotes, setNeedsNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Rapport déjà enregistré dont la fiche de débrief a échoué : on réessaie la fiche, sans recréer le rapport
@@ -146,7 +149,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
   const resetState = () => {
     setValues(blankFormValues());
     debrief.reset();
-    setNotes(''); setNeedsNotes(''); setSelectedEventId(''); setStepIndex(0); setShowCreateEvent(false); setSavedReport(null);
+    setNotes(''); setNeedsNotes(''); setExtraPoints([]); setSelectedEventId(''); setStepIndex(0); setShowCreateEvent(false); setSavedReport(null);
     setNewEventMeetingType(''); setIsCustomMeetingType(false); setAdnPrefillCount(null);
     setShowEditEvent(false);
   };
@@ -521,13 +524,17 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
 
   const handleSubmit = async () => {
     if (!selectedEvent) return;
+    const extraError = extraPointsError(extraPoints);
+    if (extraError) { toast.error(extraError, { duration: 6000 }); return; }
     setIsSubmitting(true);
     let actionsCreated = 0;
     try {
       let reportId = savedReport && savedReport.eventId === selectedEvent.id ? savedReport.id : null;
       if (!reportId) {
-        const data = buildCulteReportData(reportType, values);
-        if (!data) throw new Error('Type de rapport inconnu');
+        const built = buildCulteReportData(reportType, values);
+        if (!built) throw new Error('Type de rapport inconnu');
+        // Points supplémentaires ajoutés par la personne qui remplit le rapport
+        const data = withExtraPoints(built, extraPoints);
         if (reportType === 'worship' && youtubeLive) {
           (data as any).youtube = {
             videoId: youtubeLive.videoId,
@@ -558,6 +565,18 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
         setSavedReport({ id: report.id, eventId: selectedEvent.id });
         // Rapport → contrôle : les points du contrôle encore « à vérifier » sont cochés d'après le rapport
         await applyReportToControl(reportType, selectedEvent.id, departmentName, data, { id: user?.id || null, name: user?.fullName || 'Inconnu' });
+        // Points supplémentaires « Non OK » : à suivre dans le plan d'actions
+        const extraProblems = extraPointProblemLines(extraPoints);
+        if (extraProblems.length > 0) {
+          try {
+            actionsCreated += await CulteActionService.createNeedsFromLines(
+              { eventId: selectedEvent.id, reportId, departmentName, text: extraProblems.join('\n'), source: 'rapport' },
+              { id: user?.id || null, name: user?.fullName || 'Inconnu' }
+            );
+          } catch (actionError) {
+            console.error('Error creating extra point actions:', actionError);
+          }
+        }
         // Com & Sono : chaque problème signalé devient une action à suivre
         if (reportType === 'sono') {
           try {
@@ -975,6 +994,7 @@ export default function CulteReportSubmitModal({ isOpen, reportType, departmentI
                 Culte : <span className="font-medium text-gray-700">{frDate(selectedEvent.serviceDate)} — {selectedEvent.meetingTypeName}</span>
               </p>
             )}
+            <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} />
             {debrief.enabled ? (
               <ReportDebriefSection values={debrief.values} onChange={debrief.setValues} preloaded={debrief.preloaded} />
             ) : (

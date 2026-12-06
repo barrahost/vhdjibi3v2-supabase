@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { extraPointLabel, readExtraPoints, type ExtraPoint } from '../lib/reportExtraPoints';
 import {
   CulteReport,
   WorshipReportData,
@@ -138,6 +139,31 @@ class PdfBuilder {
     d.text(label, MARGIN + 4, this.y + 7);
     d.text(value, PAGE_W - MARGIN - 4, this.y + 7, { align: 'right' });
     this.y += 14;
+  }
+
+  /** Points supplémentaires ajoutés par la personne qui a rempli le rapport. */
+  extraPoints(points: ExtraPoint[]) {
+    if (points.length === 0) return;
+    this.section('Points supplémentaires');
+    const d = this.doc;
+    const width = CONTENT_W - 72;
+    const wrapped = (key: string, value: string, bold: boolean) => {
+      const lines = d.splitTextToSize(value, width) as string[];
+      this.checkPage();
+      d.setFontSize(9);
+      d.setFont('helvetica', 'normal');
+      d.setTextColor(...GRAY);
+      d.text(key, MARGIN + 2, this.y + 1);
+      d.setTextColor(...DARK);
+      d.setFont('helvetica', bold ? 'bold' : 'italic');
+      d.text(lines, MARGIN + 70, this.y + 1);
+      this.y += Math.max(7, lines.length * 4.5 + 2.5);
+    };
+    points.forEach((p) => {
+      const status = p.status === 'OK' ? ' — OK' : p.status === 'NOK' ? ' — NON OK' : '';
+      wrapped(extraPointLabel(p.kind), `${p.text}${status}`, true);
+      if (p.comment) wrapped('   - précision', p.comment, false);
+    });
   }
 
   notes(text: string) {
@@ -380,5 +406,6 @@ const FILENAME_PREFIX: Record<CulteReport['reportType'], string> = {
 export function exportCulteReportPdf(report: CulteReport) {
   const b = new PdfBuilder();
   BUILDERS[report.reportType](b, report);
+  b.extraPoints(readExtraPoints(report.data));
   b.save(`${FILENAME_PREFIX[report.reportType]}_${report.serviceDate}.pdf`);
 }

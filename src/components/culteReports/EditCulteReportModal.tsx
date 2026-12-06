@@ -3,6 +3,8 @@ import toast from 'react-hot-toast';
 import { Modal } from '../ui/Modal';
 import { CulteReport, CulteReportSpeaker, CULTE_REPORT_TYPE_LABELS } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
+import { ExtraPointsEditor } from './ExtraPointsEditor';
+import { extraPointsError, readExtraPoints, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
 import { CulteReportFormValues, valuesFromExistingData, buildCulteReportData } from '../../utils/culteReportFormHelpers';
 import { CulteReportService } from '../../services/culteReport.service';
 import { SpeakerService } from '../../services/meetingTypeSpeaker.service';
@@ -21,6 +23,7 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
   const [serviceDate, setServiceDate] = useState(report.serviceDate);
   const [notes, setNotes] = useState(report.notes || '');
   const [values, setValues] = useState<CulteReportFormValues>(() => valuesFromExistingData(report.reportType, report.data));
+  const [extraPoints, setExtraPoints] = useState<ExtraPoint[]>(() => readExtraPoints(report.data));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [speakers, setSpeakers] = useState<CulteReportSpeaker[]>([]);
 
@@ -36,8 +39,11 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const data = buildCulteReportData(report.reportType, values);
-      if (!data) throw new Error('Type de rapport inconnu');
+      const extraError = extraPointsError(extraPoints);
+      if (extraError) throw new Error(extraError);
+      const built = buildCulteReportData(report.reportType, values);
+      if (!built) throw new Error('Type de rapport inconnu');
+      const data = withExtraPoints(built, extraPoints);
 
       await CulteReportService.updateReport(report.id, { data, notes: notes || undefined, serviceDate });
 
@@ -79,6 +85,7 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
           </label>
         )}
         <CulteReportFields reportType={report.reportType} values={values} onChange={handleFieldChange} sonoHideAfter={report.reportType === 'sono' && values.sonoAfterPending} />
+        <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} />
 
         <div>
           <label className={labelCls}>Notes</label>

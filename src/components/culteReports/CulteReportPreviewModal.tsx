@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react';
+import { ExtraPointsView } from './ExtraPointsEditor';
 import { Modal } from '../ui/Modal';
 import {
   CulteReport,
@@ -293,6 +294,7 @@ export default function CulteReportPreviewModal({ report, isOpen, onClose }: Cul
       </div>
       <div className="p-6 space-y-6 overflow-y-auto flex-1">
         {renderBody(report)}
+        <ExtraPointsView data={report.data} />
         {report.notes && (
           <Section title="Notes">
             <p className="whitespace-pre-wrap text-gray-800">{report.notes}</p>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { readExtraPoints, withExtraPoints } from '../../lib/reportExtraPoints';
 import toast from 'react-hot-toast';
 import { Clock } from 'lucide-react';
 import { Modal } from '../ui/Modal';
@@ -106,8 +107,9 @@ function CompleteAfterModal({ report, onClose, onDone }: { report: CulteReport; 
     }
     setSaving(true);
     try {
-      const data = buildCulteReportData('sono', values);
-      if (!data) throw new Error('Rapport invalide');
+      const built = buildCulteReportData('sono', values);
+      if (!built) throw new Error('Rapport invalide');
+      const data = withExtraPoints(built, readExtraPoints(report.data)); // les points supplémentaires sont conservés
       await CulteReportService.updateReport(report.id, { data });
       let actions = 0;
       if (report.eventId) {
