@@ -247,13 +247,13 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
   const [template, setTemplate] = useState<{ id: string; serviceDate: string } | null>(null);
   useEffect(() => {
     setTemplate(null);
-    if (!access.isManager) return;
+    if (!access.canEditBrief) return;
     let cancelled = false;
     CulteBriefCopyService.lastSameType(event)
       .then((t) => !cancelled && setTemplate(t))
       .catch(() => undefined);
     return () => { cancelled = true; };
-  }, [event.id, event.serviceDate, event.meetingTypeName, access.isManager]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [event.id, event.serviceDate, event.meetingTypeName, access.canEditBrief]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleFromTemplate = async () => {
     if (!template) return;
@@ -291,7 +291,7 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
   const isEmpty = !Object.values(content).some(hasContent) && rows.length === 0 && savedInstructions.length === 0;
 
   // ── Lecture seule (responsables de département) ────────────────────────────────────────────
-  if (!access.isManager) {
+  if (!access.canEditBrief) {
     if (!isReady) {
       return <EmptyState>Le brief de ce culte n'est pas encore prêt. Vous serez prévenu(e) dès qu'il sera partagé.</EmptyState>;
     }

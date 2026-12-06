@@ -4,6 +4,7 @@ import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { DEPARTMENT_NAME_BY_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
 import { CulteDirectory, type DirectoryDepartment } from '../services/culteDirectory.service';
 import { loadInternDepartments } from '../services/internReports.service';
+import { CulteDelegationService, type CulteDelegation } from '../services/culteDelegation.service';
 
 export interface CulteAccess {
   loading: boolean;
@@ -22,6 +23,22 @@ export interface CulteAccess {
   canManageAction: (action: { responsibleId?: string | null; departmentName: string }) => boolean;
   /** Peut-il cocher le contrôle / écrire le débrief de ce département ? */
   canEditDepartment: (departmentId?: string | null) => boolean;
+  /** Départements où l'on sert (fiche B.O.S.S) : on y voit le brief, le contrôle et les rapports, en lecture. */
+  memberDepartmentIds: string[];
+  /** Délégations reçues de son responsable. */
+  delegations: CulteDelegation[];
+  /** Voir les points de contrôle / le débrief d'un département (direction, responsable, membre, délégué). */
+  canViewDepartment: (departmentId?: string | null) => boolean;
+  /** Cocher le contrôle d'un département (direction, responsable, stagiaire, délégué « contrôle »). */
+  canEditControl: (departmentId?: string | null) => boolean;
+  /** Remplir le rapport de culte d'un département (délégué « rapport » ; les responsables l'ont déjà). */
+  isReportDelegate: (departmentId?: string | null) => boolean;
+  /** Préparer et partager le brief : direction, ou délégué « brief » de la Gestion des cultes. */
+  canEditBrief: boolean;
+  /** Départements dont on est le responsable (profil responsable de département) : on peut y déléguer. */
+  leaderDepartmentIds: string[];
+  /** A-t-on accès au module (direction, responsable, stagiaire, membre ou délégué) ? */
+  hasAnyCulteAccess: boolean;
 }
 
 /** Droits du module « Cultes », déduits des casquettes de l'utilisateur (même logique que les rapports de culte). */
@@ -37,24 +54,29 @@ export function useCulteAccess(): CulteAccess {
   // Stagiaire : les départements où il sert (sa fiche B.O.S.S) — il y fait le contrôle et le débrief
   const isIntern = (userRole as string) === 'intern' || profiles.some((p) => p?.type === 'intern');
   const phone: string | null = (user as any)?.phone ?? null;
-  const [internDepartmentIds, setInternDepartmentIds] = useState<string[]>([]);
-  const [internLoading, setInternLoading] = useState(isIntern);
+  // Départements où l'on sert (fiche B.O.S.S, retrouvée par le téléphone) : un stagiaire y agit, un membre y voit
+  const [servedDepartmentIds, setServedDepartmentIds] = useState<string[]>([]);
+  const [delegations, setDelegations] = useState<CulteDelegation[]>([]);
+  const [internLoading, setInternLoading] = useState(true);
+  const userIdForDelegations: string | null = (user as any)?.id ?? null;
   useEffect(() => {
-    if (!isIntern || !phone) {
-      setInternDepartmentIds([]);
-      setInternLoading(false);
-      return;
-    }
     let cancelled = false;
     setInternLoading(true);
-    loadInternDepartments(phone)
-      .then((list) => !cancelled && setInternDepartmentIds(list.map((d) => d.id)))
-      .catch((error) => console.error('Départements du stagiaire :', error))
+    Promise.all([
+      phone ? loadInternDepartments(phone).catch(() => []) : Promise.resolve([]),
+      CulteDelegationService.listMine(userIdForDelegations).catch(() => []),
+    ])
+      .then(([list, mine]) => {
+        if (cancelled) return;
+        setServedDepartmentIds(list.map((d) => d.id));
+        setDelegations(mine);
+      })
       .finally(() => !cancelled && setInternLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [isIntern, phone]);
+  }, [phone, userIdForDelegations]);
+  const internDepartmentIds = useMemo(() => (isIntern ? servedDepartmentIds : []), [isIntern, servedDepartmentIds]);
 
   const ledDepartmentIds = useMemo(
     () =>
@@ -108,6 +130,29 @@ export function useCulteAccess(): CulteAccess {
     [isManager, managedDepartmentIds]
   );
 
+  const leaderDepartmentIds = useMemo(
+    () => getProfileDepartmentIds(profiles.find((p) => p?.type === 'department_leader')),
+    [profiles]
+  );
+  const delegatedFor = useCallback(
+    (scope: 'controle' | 'rapport' | 'brief', departmentId?: string | null) =>
+      !!departmentId && delegations.some((d) => d.departmentId === departmentId && d.scopes.includes(scope)),
+    [delegations]
+  );
+  const canEditControl = useCallback(
+    (departmentId?: string | null) => canEditDepartment(departmentId) || delegatedFor('controle', departmentId),
+    [canEditDepartment, delegatedFor]
+  );
+  const isReportDelegate = useCallback((departmentId?: string | null) => delegatedFor('rapport', departmentId), [delegatedFor]);
+  const canViewDepartment = useCallback(
+    (departmentId?: string | null) =>
+      canEditDepartment(departmentId) ||
+      (!!departmentId && (servedDepartmentIds.includes(departmentId) || delegations.some((d) => d.departmentId === departmentId))),
+    [canEditDepartment, servedDepartmentIds, delegations]
+  );
+  const canEditBrief = isManager || (!!culteDepartmentId && delegatedFor('brief', culteDepartmentId));
+  const hasAnyCulteAccess = isManager || managedDepartmentIds.length > 0 || servedDepartmentIds.length > 0 || delegations.length > 0;
+
   return {
     loading: loading || internLoading,
     userId,
@@ -118,5 +163,13 @@ export function useCulteAccess(): CulteAccess {
     allowedActionDepartments: isManager ? undefined : managedDepartmentNames,
     canManageAction,
     canEditDepartment,
+    memberDepartmentIds: servedDepartmentIds,
+    delegations,
+    canViewDepartment,
+    canEditControl,
+    isReportDelegate,
+    canEditBrief,
+    leaderDepartmentIds,
+    hasAnyCulteAccess,
   };
 }

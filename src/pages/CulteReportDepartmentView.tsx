@@ -13,6 +13,9 @@ import { CustomPagination } from '../components/ui/CustomPagination';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { useConfirmModal } from '../hooks/useConfirmModal';
 import { CulteReportService } from '../services/culteReport.service';
+import { usePermissions } from '../hooks/usePermissions';
+import { useCulteAccess } from '../hooks/useCulteAccess';
+import { PERMISSIONS } from '../constants/roles';
 import { MeetingTypeService } from '../services/meetingTypeSpeaker.service';
 import EditCulteReportModal from '../components/culteReports/EditCulteReportModal';
 import CulteReportPreviewModal from '../components/culteReports/CulteReportPreviewModal';
@@ -27,6 +30,7 @@ import {
   CulteReportType,
   CulteReportMeetingType,
   DEPARTMENT_NAME_BY_REPORT_TYPE,
+  normalizeDeptName,
   WorshipReportData,
   AdnReportData,
   FinanceReportData,
@@ -240,7 +244,7 @@ function aggregateFinanceByMonth(reports: CulteReport[]): CulteReport[] {
     }));
 }
 
-function actionsColumn(onView: (r: CulteReport) => void, onEdit: (r: CulteReport) => void, onDelete: (r: CulteReport) => void, onDownloadPdf: (r: CulteReport) => void): ColumnConfig {
+function actionsColumn(onView: (r: CulteReport) => void, onEdit: ((r: CulteReport) => void) | null, onDelete: ((r: CulteReport) => void) | null, onDownloadPdf: (r: CulteReport) => void): ColumnConfig {
   return {
     key: 'actions',
     title: 'Actions',
@@ -249,15 +253,19 @@ function actionsColumn(onView: (r: CulteReport) => void, onEdit: (r: CulteReport
         <button onClick={() => onView(row)} className="p-1 text-[#0E4D3F] hover:bg-[#0E4D3F]/10 rounded" title="Voir">
           <Eye className="w-4 h-4" />
         </button>
-        <button onClick={() => onEdit(row)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Modifier">
-          <Pencil className="w-4 h-4" />
-        </button>
+        {onEdit && (
+          <button onClick={() => onEdit(row)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Modifier">
+            <Pencil className="w-4 h-4" />
+          </button>
+        )}
         <button onClick={() => onDownloadPdf(row)} className="p-1 text-gray-600 hover:bg-gray-100 rounded" title="Télécharger en PDF">
           <Download className="w-4 h-4" />
         </button>
-        <button onClick={() => onDelete(row)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Supprimer">
-          <Trash2 className="w-4 h-4" />
-        </button>
+        {onDelete && (
+          <button onClick={() => onDelete(row)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Supprimer">
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
     ),
   };
@@ -272,8 +280,8 @@ function renderMobileReportCard(
   row: CulteReport,
   columns: ColumnConfig[],
   onView: (r: CulteReport) => void,
-  onEdit: (r: CulteReport) => void,
-  onDelete: (r: CulteReport) => void,
+  onEdit: ((r: CulteReport) => void) | null,
+  onDelete: ((r: CulteReport) => void) | null,
   onDownloadPdf: (r: CulteReport) => void
 ): React.ReactNode {
   const d = new Date(`${row.serviceDate}T00:00:00`);
@@ -310,15 +318,19 @@ function renderMobileReportCard(
         <button onClick={() => onView(row)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[#0E4D3F] active:bg-[#0E4D3F]/10 rounded-md text-xs font-medium">
           <Eye className="w-4 h-4" /> Voir
         </button>
-        <button onClick={() => onEdit(row)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-blue-600 active:bg-blue-50 rounded-md text-xs font-medium">
-          <Pencil className="w-4 h-4" /> Modifier
-        </button>
+        {onEdit && (
+          <button onClick={() => onEdit(row)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-blue-600 active:bg-blue-50 rounded-md text-xs font-medium">
+            <Pencil className="w-4 h-4" /> Modifier
+          </button>
+        )}
         <button onClick={() => onDownloadPdf(row)} className="flex items-center justify-center p-2.5 text-gray-500 active:bg-gray-100 rounded-md">
           <Download className="w-4 h-4" />
         </button>
-        <button onClick={() => onDelete(row)} className="flex items-center justify-center p-2.5 text-red-600 active:bg-red-50 rounded-md">
-          <Trash2 className="w-4 h-4" />
-        </button>
+        {onDelete && (
+          <button onClick={() => onDelete(row)} className="flex items-center justify-center p-2.5 text-red-600 active:bg-red-50 rounded-md">
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -658,8 +670,8 @@ function getConfig(reportType: CulteReportType): Omit<DeptViewConfig, 'columns'>
 function getColumns(
   reportType: CulteReportType,
   onView: (r: CulteReport) => void,
-  onEdit: (r: CulteReport) => void,
-  onDelete: (r: CulteReport) => void,
+  onEdit: ((r: CulteReport) => void) | null,
+  onDelete: ((r: CulteReport) => void) | null,
   onDownloadPdf: (r: CulteReport) => void
 ): ColumnConfig[] {
   const base: ColumnConfig[] = [{ key: 'serviceDate', title: 'Date', render: (r) => new Date(r.serviceDate).toLocaleDateString('fr-FR') }];
@@ -758,6 +770,12 @@ export default function CulteReportDepartmentView() {
   const type = reportType as CulteReportType;
   const departmentName = DEPARTMENT_NAME_BY_REPORT_TYPE[type];
   const config = getConfig(type);
+  // Membres du département : lecture seule ; le délégué « rapport » et les responsables remplissent
+  const { hasPermission } = usePermissions();
+  const culteAccess = useCulteAccess();
+  const canWrite =
+    hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS) ||
+    culteAccess.delegations.some((d) => d.scopes.includes('rapport') && normalizeDeptName(d.departmentName) === normalizeDeptName(departmentName));
 
   const { confirm, confirmModalProps } = useConfirmModal();
   const [allReports, setAllReports] = useState<CulteReport[]>([]);
@@ -853,7 +871,7 @@ export default function CulteReportDepartmentView() {
     }
   };
 
-  const columns = getColumns(type, setViewingReport, setEditingReport, handleDelete, exportCulteReportPdf);
+  const columns = getColumns(type, setViewingReport, canWrite ? setEditingReport : null, canWrite ? handleDelete : null, exportCulteReportPdf);
 
   const filtered = chartReports.filter((r) =>
     !searchTerm || config.searchFields(r).some((f) => f.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -873,17 +891,21 @@ export default function CulteReportDepartmentView() {
             <p className="text-sm text-gray-500">{config.subtitle}</p>
           </div>
         </div>
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
-        >
-          <Plus className="w-4 h-4" />
-          Nouveau rapport
-        </button>
+        {canWrite ? (
+          <button
+            onClick={() => setShowForm(true)}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#0E4D3F] hover:bg-[#0E4D3F]/90 rounded-lg"
+          >
+            <Plus className="w-4 h-4" />
+            Nouveau rapport
+          </button>
+        ) : (
+          <span className="text-xs text-gray-500 bg-gray-100 rounded-full px-3 py-1.5" data-testid="report-read-only">Lecture seule</span>
+        )}
       </div>
 
       {type === 'academie' && <AcademieSessionCard />}
-      {type === 'sono' && <SonoAfterPending reports={allReports} onChanged={() => { loadChartReports(); loadAllReports(); }} />}
+      {type === 'sono' && canWrite && <SonoAfterPending reports={allReports} onChanged={() => { loadChartReports(); loadAllReports(); }} />}
 
       {config.statsSource === 'chart' && (
         <div className="flex items-center justify-between flex-wrap gap-2">
@@ -1062,7 +1084,7 @@ export default function CulteReportDepartmentView() {
             data={paginated}
             columns={columns.map((c) => ({ key: c.key, title: c.title, render: (_: any, row: CulteReport) => c.render(row) }))}
             breakpoint="sm"
-            mobileCard={(row: CulteReport) => renderMobileReportCard(row, columns, setViewingReport, setEditingReport, handleDelete, exportCulteReportPdf)}
+            mobileCard={(row: CulteReport) => renderMobileReportCard(row, columns, setViewingReport, canWrite ? setEditingReport : null, canWrite ? handleDelete : null, exportCulteReportPdf)}
           />
 
           {totalPages > 1 && (

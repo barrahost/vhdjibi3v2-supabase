@@ -138,12 +138,16 @@ export const CulteDirectory = {
   async briefAudience(): Promise<DirectoryUser[]> {
     const [users, involved] = await Promise.all([this.users(), this.involvedDepartments()]);
     const involvedIds = new Set(involved.map((d) => d.id));
+    // Délégués (contrôle, rapport) d'un département concerné : ils ont une tâche à faire pour ce culte
+    const { data: delegations } = await supabase.from('culte_delegations').select('user_id, department_id').eq('church_id', getChurchId());
+    const delegateIds = new Set((delegations ?? []).filter((d: any) => involvedIds.has(d.department_id)).map((d: any) => d.user_id as string));
     // Pasteurs et assistants toujours ; responsables seulement s'ils dirigent un département concerné
     return users.filter(
       (u) =>
         u.profileTypes.includes('pasteur') ||
         u.profileTypes.includes('pasteur_assistant') ||
-        (u.profileTypes.includes('department_leader') && u.ledDepartmentIds.some((id) => involvedIds.has(id)))
+        (u.profileTypes.includes('department_leader') && u.ledDepartmentIds.some((id) => involvedIds.has(id))) ||
+        delegateIds.has(u.id)
     );
   },
 
