@@ -123,7 +123,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
 
   // Chacun ne voit que les points de son (ses) département(s) ; la direction du culte voit tout
   const mine = useMemo(
-    () => (access.isManager ? items : items.filter((item) => access.canEditDepartment(item.departmentId))),
+    () => (access.isManager ? items : items.filter((item) => access.canViewDepartment(item.departmentId))),
     [items, access]
   );
 
@@ -135,8 +135,8 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
       map.set(item.departmentName, group);
     });
     return Array.from(map.values()).sort((a, b) => {
-      const ea = access.canEditDepartment(a.id) ? 0 : 1;
-      const eb = access.canEditDepartment(b.id) ? 0 : 1;
+      const ea = access.canEditControl(a.id) ? 0 : 1;
+      const eb = access.canEditControl(b.id) ? 0 : 1;
       return ea - eb || a.name.localeCompare(b.name, 'fr');
     });
   }, [mine, access]);
@@ -150,7 +150,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
   const unresolvedCarry = useMemo(
     () =>
       carryItems.filter((c) => {
-        if (!access.isManager && !access.canEditDepartment(c.departmentId)) return false;
+        if (!access.isManager && !access.canViewDepartment(c.departmentId)) return false;
         const current = c.templateId ? items.find((i) => i.templateId === c.templateId) : null;
         return !current || current.status !== 'ok';
       }),
@@ -414,10 +414,10 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
       ) : (
         groups.map((group) => {
           const progress = checklistProgress(group.items);
-          const canEdit = !closed && access.canEditDepartment(group.id);
+          const canEdit = !closed && access.canEditControl(group.id);
           // Dépliée d'office : mon département et toute rubrique qui a un « non OK ». Les autres restent
           // repliées avec leur barre de progression : la direction voit l'ensemble d'un coup d'œil.
-          const isOwn = !!group.id && access.managedDepartmentIds.includes(group.id);
+          const isOwn = !!group.id && (access.managedDepartmentIds.includes(group.id) || (!access.isManager && access.canViewDepartment(group.id)));
           const isCollapsed = collapsed[group.name] ?? !(isOwn || progress.nok > 0);
           return (
             <Card key={group.name}>
@@ -441,7 +441,9 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
               {!isCollapsed && (
                 <div className="border-t border-gray-100 divide-y divide-gray-100">
                   {!canEdit && !closed && (
-                    <p className="px-4 py-2 text-xs text-gray-500 bg-gray-50">Lecture seule : seul le responsable de ce département (ou la direction du culte) coche ces points.</p>
+                    <p className="px-4 py-2 text-xs text-gray-500 bg-gray-50">
+                      Lecture seule : le responsable du département (ou la personne à qui il a délégué le contrôle) coche ces points.
+                    </p>
                   )}
                   {group.items.map((item) => (
                     <ChecklistRow

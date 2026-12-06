@@ -47,7 +47,7 @@ import {
   ListChecks,
   Droplets,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useChurch } from '../contexts/ChurchContext';
 import { ROLES, PERMISSIONS } from '../constants/roles';
@@ -61,6 +61,7 @@ import { getProfileDepartmentIds } from '../types/businessProfile.types';
 import { CulteReportType, DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName } from '../types/culteReport.types';
 import { isBaptismDepartmentName } from '../lib/baptism';
 import { loadInternDepartments, type InternDepartment } from '../services/internReports.service';
+import { CulteDelegationService, type CulteDelegation } from '../services/culteDelegation.service';
 
 const CULTE_REPORT_NAV_LABEL: Record<CulteReportType, string> = {
   worship: 'Gestion de Culte',
@@ -96,7 +97,25 @@ export function useNavigationItems(): NavItem[] {
   const { hasModule } = useChurch();
   const { alerts } = useAdminNotifications();
   // Module « Cultes » (brief, contrôle, débrief, plan d'actions) : actif une fois le SQL exécuté
-  const { enabled: culteModule } = useCulteModule({ skip: !hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS) });
+  // Départements où l'on sert (fiche B.O.S.S) et délégations reçues : un membre voit son département dans Brief & Débrief
+  const [memberDepartments, setMemberDepartments] = useState<InternDepartment[]>([]);
+  const [myDelegations, setMyDelegations] = useState<CulteDelegation[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      user?.phone ? loadInternDepartments(user.phone).catch(() => []) : Promise.resolve([]),
+      CulteDelegationService.listMine((user as any)?.id).catch(() => []),
+    ]).then(([depts, delegations]) => {
+      if (cancelled) return;
+      setMemberDepartments(depts);
+      setMyDelegations(delegations);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.phone, (user as any)?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hasMemberCulteAccess = memberDepartments.length > 0 || myDelegations.length > 0;
+  const { enabled: culteModule } = useCulteModule({ skip: !hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS) && !hasMemberCulteAccess });
   const cultesNavItem: NavItem = { id: 'cultes', label: 'Cultes', href: '/cultes', icon: <ClipboardCheck className="w-5 h-5" /> };
   // « Besoins signalés » devient le plan d'actions (mêmes données, avec responsable et échéance)
   const needsNavItem = (id: string): NavItem =>
@@ -178,21 +197,8 @@ export function useNavigationItems(): NavItem[] {
   const ledInvolved = ledDepartmentIdsForCulte.some(isCulteInvolved);
 
   // Stagiaire : rapports de culte des départements où il sert (quand ils en ont un)
-  const [internDepartments, setInternDepartments] = useState<InternDepartment[]>([]);
   const isIntern = hasRole('intern');
-  useEffect(() => {
-    if (!isIntern || !user?.phone) {
-      setInternDepartments([]);
-      return;
-    }
-    let cancelled = false;
-    loadInternDepartments(user.phone)
-      .then((list) => !cancelled && setInternDepartments(list))
-      .catch((error) => console.error('Départements du stagiaire :', error));
-    return () => {
-      cancelled = true;
-    };
-  }, [isIntern, user?.phone]);
+  const internDepartments = useMemo(() => (isIntern ? memberDepartments : []), [isIntern, memberDepartments]);
   const internReports = Array.from(
     new Set(internDepartments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)]).filter(Boolean))
   ) as CulteReportType[];
@@ -523,6 +529,22 @@ export function useNavigationItems(): NavItem[] {
       children.push(needsNavItem('intern-plan-actions'));
     }
     if (children.length > 0) items.push({ id: 'intern-reports', label: 'Mon département', icon: <FileText className="w-5 h-5" />, children });
+  }
+
+  // Membre d'un département (ou délégué) sans accès « responsable » : Brief & Débrief et rapports de son département
+  if (culteModule && !isIntern && !isAdmin && !hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) {
+    const byId: Record<string, string> = {};
+    memberDepartments.forEach((d) => { byId[d.id] = d.name; });
+    myDelegations.forEach((d) => { byId[d.departmentId] = d.departmentName; });
+    const depts = Object.entries(byId).filter(([id]) => isCulteInvolved(id));
+    if (depts.length > 0) {
+      const children: NavItem[] = [{ ...cultesNavItem, id: 'member-brief-debrief', label: 'Brief & Débrief' }];
+      const types = Array.from(new Set(depts.map(([, name]) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(name)]).filter(Boolean))) as CulteReportType[];
+      types.forEach((reportType) =>
+        children.push({ id: `member-report-${reportType}`, label: CULTE_REPORT_NAV_LABEL[reportType], href: `/rapports/${reportType}`, icon: CULTE_REPORT_NAV_ICON[reportType] })
+      );
+      items.push({ id: 'member-department', label: 'Mon département', icon: <FileText className="w-5 h-5" />, children });
+    }
   }
 
   // Stagiaire : l'évangélisation (suivre ses âmes évangélisées) est sa tâche principale ; elle passe

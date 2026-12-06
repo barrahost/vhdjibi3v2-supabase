@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { CulteMemberRoute, CulteReportMemberRoute } from './components/auth/CulteMemberRoute';
 import { Suspense, lazy } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -509,14 +510,14 @@ function AppContent() {
           } />
           {/* Brief & débrief des cultes */}
           <Route path="cultes" element={
-            <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteReportGuard scope="staff"><CulteHub /></CulteReportGuard>
-            </PrivateRoute>
+            <CulteMemberRoute>
+              <CulteHub />
+            </CulteMemberRoute>
           } />
           <Route path="cultes/:eventId" element={
-            <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteReportGuard scope="staff"><CulteCockpit /></CulteReportGuard>
-            </PrivateRoute>
+            <CulteMemberRoute>
+              <CulteCockpit />
+            </CulteMemberRoute>
           } />
           <Route path="mon-debrief" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
@@ -524,9 +525,9 @@ function AppContent() {
             </PrivateRoute>
           } />
           <Route path="plan-actions" element={
-            <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteReportGuard scope="staff"><CulteActionsPlan /></CulteReportGuard>
-            </PrivateRoute>
+            <CulteMemberRoute>
+              <CulteActionsPlan />
+            </CulteMemberRoute>
           } />
           <Route path="directs-youtube" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
@@ -539,9 +540,9 @@ function AppContent() {
             </PrivateRoute>
           } />
           <Route path="rapports/:reportType" element={
-            <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteReportGuard scope="department"><CulteReportDepartmentViewRoute /></CulteReportGuard>
-            </PrivateRoute>
+            <CulteReportMemberRoute>
+              <CulteReportDepartmentViewRoute />
+            </CulteReportMemberRoute>
           } />
           <Route path="parametres-types-rencontre" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>

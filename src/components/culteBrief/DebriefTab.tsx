@@ -136,7 +136,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
       ...sheets.map((s) => s.departmentName),
       ...items.map((i) => i.departmentName),
       // Ses départements, seulement s'ils sont concernés par le brief et le débrief
-      ...departments.filter((d) => d.involved && access.managedDepartmentIds.includes(d.id)).map((d) => d.name),
+      ...departments.filter((d) => d.involved && access.canViewDepartment(d.id)).map((d) => d.name),
       // Direction du culte : tous les départements concernés apparaissent d'office (fiche remplie ou non)
       ...(access.isManager && involvementConfigured ? departments.filter((d) => d.involved).map((d) => d.name) : []),
       ...extraDepartments,

@@ -4,6 +4,7 @@ import { CalendarRange, ChevronRight, ClipboardList, Settings2 } from 'lucide-re
 import toast from 'react-hot-toast';
 import { EmptyState, ModuleNotReady, Pill, Spinner, StepGuide } from '../components/culteBrief/ui';
 import { TutorialVideoCard } from '../components/culteBrief/TutorialVideo';
+import { DelegationsCard } from '../components/culteBrief/DelegationsCard';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
 import { capitalize, daysFromToday, formatTimeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
@@ -146,7 +147,7 @@ export default function CulteHub() {
   if (loading || access.loading) return <Spinner />;
 
   const summary = summarizeActions(actions);
-  const heroStep = hero ? nextStep(hero, summaries[hero.id], access.isManager) : null;
+  const heroStep = hero ? nextStep(hero, summaries[hero.id], access.canEditBrief) : null;
 
   return (
     <div className="space-y-5 max-w-3xl">
@@ -221,6 +222,8 @@ export default function CulteHub() {
         </span>
         <ChevronRight className="w-5 h-5 text-[#5B6461]" aria-hidden="true" />
       </Link>
+
+      <DelegationsCard access={access} />
 
       <TutorialVideoCard video={access.isManager ? 'direction' : 'responsables'} other={access.isManager ? 'responsables' : 'direction'} />
 
