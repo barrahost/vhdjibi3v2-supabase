@@ -15,6 +15,7 @@ import { CookieBanner } from './components/gdpr/CookieBanner';
 import { UserProfileModal } from './components/profile/UserProfileModal';
 import { PERMISSIONS } from './constants/roles';
 import PrivateRoute from './components/auth/PrivateRoute';
+import CulteReportGuard from './components/auth/CulteReportGuard';
 import Layout from './components/ui/Layout';
 import AttendanceView from './pages/AttendanceView';
 import StatistiquesAdmin from './pages/StatistiquesAdmin';
@@ -494,7 +495,7 @@ function AppContent() {
           {/* Rapports de culte */}
           <Route path="tableau-de-bord-rapports" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteReportsDashboard />
+              <CulteReportGuard scope="full"><CulteReportsDashboard /></CulteReportGuard>
             </PrivateRoute>
           } />
           <Route path="rapport-culte" element={
@@ -504,7 +505,7 @@ function AppContent() {
           } />
           <Route path="besoins-rapports" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteNeedsOrPlan />
+              <CulteReportGuard scope="staff"><CulteNeedsOrPlan /></CulteReportGuard>
             </PrivateRoute>
           } />
           {/* Brief & débrief des cultes */}
@@ -520,7 +521,7 @@ function AppContent() {
           } />
           <Route path="mon-debrief" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <MyDebrief />
+              <CulteReportGuard scope="staff"><MyDebrief /></CulteReportGuard>
             </PrivateRoute>
           } />
           <Route path="plan-actions" element={
@@ -535,7 +536,7 @@ function AppContent() {
           } />
           <Route path="parametres-controle" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <CulteChecklistSettings />
+              <CulteReportGuard scope="full"><CulteChecklistSettings /></CulteReportGuard>
             </PrivateRoute>
           } />
           <Route path="rapports/:reportType" element={
@@ -545,17 +546,17 @@ function AppContent() {
           } />
           <Route path="parametres-types-rencontre" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <MeetingTypeSettings />
+              <CulteReportGuard scope="full"><MeetingTypeSettings /></CulteReportGuard>
             </PrivateRoute>
           } />
           <Route path="parametres-orateurs" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <SpeakerSettings />
+              <CulteReportGuard scope="full"><SpeakerSettings /></CulteReportGuard>
             </PrivateRoute>
           } />
           <Route path="parametres-programme-recurrent" element={
             <PrivateRoute requiredPermissions={[PERMISSIONS.MANAGE_CULTE_REPORTS]}>
-              <RecurringScheduleSettings />
+              <CulteReportGuard scope="full"><RecurringScheduleSettings /></CulteReportGuard>
             </PrivateRoute>
           } />
 
