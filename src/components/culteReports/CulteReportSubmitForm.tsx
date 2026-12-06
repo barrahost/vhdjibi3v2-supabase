@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ExtraPointsEditor } from './ExtraPointsEditor';
-import { extraPointProblemLines, extraPointsError, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
+import { extraPointActions, extraPointsError, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
+import { useDepartmentAssignees } from '../../hooks/useDepartmentAssignees';
 import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -53,6 +54,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
   const [speakers, setSpeakers] = useState<CulteReportSpeaker[]>([]);
   const [notes, setNotes] = useState('');
   const [extraPoints, setExtraPoints] = useState<ExtraPoint[]>([]);
+  const assignees = useDepartmentAssignees(departmentId);
   const [needsNotes, setNeedsNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Rapport déjà enregistré dont la fiche de débrief a échoué : on réessaie la fiche, sans recréer le rapport
@@ -336,11 +338,12 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         await applyReportToControl(reportType, selectedEvent.id, departmentName, data, { id: user?.id || null, name: user?.fullName || 'Inconnu' });
         toast.success('Rapport enregistré avec succès');
         // Points supplémentaires « Non OK » : à suivre dans le plan d'actions
-        const extraProblems = extraPointProblemLines(extraPoints);
-        if (extraProblems.length > 0) {
+        const extraActions = extraPointActions(extraPoints);
+        if (extraActions.length > 0) {
           try {
-            await CulteActionService.createNeedsFromLines(
-              { eventId: selectedEvent.id, reportId, departmentName, text: extraProblems.join('\n'), source: 'rapport' },
+            await CulteActionService.createFromReportPoints(
+              { eventId: selectedEvent.id, reportId, departmentName },
+              extraActions,
               { id: user?.id || null, name: user?.fullName || 'Inconnu' }
             );
           } catch (actionError) {
@@ -598,7 +601,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoHideAfter={reportType === 'sono' && values.sonoAfterPending}
         academieClasses={selectedEventId ? academie.openClasses.filter((c) => !academieReportedClasses(pastReports, selectedEventId).has(c)) : academie.openClasses} />
 
-      <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} />
+      <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} assignees={assignees} />
 
       {debrief.enabled ? (
         <ReportDebriefSection values={debrief.values} onChange={debrief.setValues} preloaded={debrief.preloaded} />

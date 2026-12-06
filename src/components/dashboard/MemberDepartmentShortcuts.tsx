@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, ClipboardCheck, FileText, PenLine, Users } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, ClipboardList, FileText, PenLine, Users } from 'lucide-react';
+import { CulteActionService, summarizeActions } from '../../services/culteAction.service';
+import type { CulteAction } from '../../types/culteBrief.types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCulteAccess } from '../../hooks/useCulteAccess';
 import { useCulteModule } from '../../hooks/useCulteModule';
@@ -23,10 +25,12 @@ export default function MemberDepartmentShortcuts() {
   );
   const { enabled: culteModule } = useCulteModule({ skip: access.loading || candidateIds.length === 0 });
   const [departments, setDepartments] = useState<DirectoryDepartment[]>([]);
+  const [actions, setActions] = useState<CulteAction[]>([]);
 
   useEffect(() => {
     if (candidateIds.length === 0) return;
     CulteDirectory.departments().then(setDepartments).catch(() => undefined);
+    CulteActionService.list({ scope: 'open' }).then(setActions).catch(() => undefined);
   }, [candidateIds.length]);
 
   if (access.loading || access.isManager || isIntern || !culteModule) return null;
@@ -68,6 +72,21 @@ export default function MemberDepartmentShortcuts() {
               )}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
+              {(() => {
+                const mineActions = actions.filter((a) => a.departmentName === department.name);
+                const sum = summarizeActions(mineActions);
+                const toMe = mineActions.filter((a) => a.responsibleId === access.userId).length;
+                return button(
+                  'actions',
+                  () => navigate('/plan-actions'),
+                  icon(ClipboardList),
+                  "Plan d'actions du département",
+                  sum.open === 0
+                    ? 'Aucune action ouverte'
+                    : `${sum.open} ouverte(s)${toMe > 0 ? ` · ${toMe} pour moi` : ''}${sum.overdue > 0 ? ` · ${sum.overdue} en retard` : ''}`,
+                  toMe > 0
+                );
+              })()}
               {scopes.includes('brief') &&
                 button('brief', () => navigate('/cultes'), icon(PenLine), 'Préparer le brief', 'Compléter le brief du prochain culte et prévenir les départements', true)}
               {button(

@@ -4,7 +4,10 @@ import { Modal } from '../ui/Modal';
 import { CulteReport, CulteReportSpeaker, CULTE_REPORT_TYPE_LABELS } from '../../types/culteReport.types';
 import { CulteReportFields } from './CulteReportFields';
 import { ExtraPointsEditor } from './ExtraPointsEditor';
-import { extraPointsError, readExtraPoints, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
+import { extraPointActions, extraPointsError, readExtraPoints, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
+import { useDepartmentAssignees } from '../../hooks/useDepartmentAssignees';
+import { CulteActionService } from '../../services/culteAction.service';
+import { useAuth } from '../../contexts/AuthContext';
 import { CulteReportFormValues, valuesFromExistingData, buildCulteReportData } from '../../utils/culteReportFormHelpers';
 import { CulteReportService } from '../../services/culteReport.service';
 import { SpeakerService } from '../../services/meetingTypeSpeaker.service';
@@ -24,6 +27,8 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
   const [notes, setNotes] = useState(report.notes || '');
   const [values, setValues] = useState<CulteReportFormValues>(() => valuesFromExistingData(report.reportType, report.data));
   const [extraPoints, setExtraPoints] = useState<ExtraPoint[]>(() => readExtraPoints(report.data));
+  const assignees = useDepartmentAssignees(report.departmentId);
+  const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [speakers, setSpeakers] = useState<CulteReportSpeaker[]>([]);
 
@@ -46,6 +51,14 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
       const data = withExtraPoints(built, extraPoints);
 
       await CulteReportService.updateReport(report.id, { data, notes: notes || undefined, serviceDate });
+      // Actions ajoutées en modifiant le rapport : suivies dans le plan d'actions (sans doublon)
+      if (report.eventId) {
+        await CulteActionService.createFromReportPoints(
+          { eventId: report.eventId, reportId: report.id, departmentName: report.departmentName },
+          extraPointActions(extraPoints),
+          { id: (user as any)?.id || null, name: (user as any)?.fullName || 'Inconnu' }
+        ).catch((e) => console.error('Actions du rapport :', e));
+      }
 
       toast.success('Rapport modifié avec succès');
       onSuccess?.();
@@ -85,7 +98,7 @@ export default function EditCulteReportModal({ report, isOpen, onClose, onSucces
           </label>
         )}
         <CulteReportFields reportType={report.reportType} values={values} onChange={handleFieldChange} sonoHideAfter={report.reportType === 'sono' && values.sonoAfterPending} />
-        <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} />
+        <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} assignees={assignees} />
 
         <div>
           <label className={labelCls}>Notes</label>

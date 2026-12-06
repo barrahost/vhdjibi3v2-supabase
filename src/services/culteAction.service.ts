@@ -232,4 +232,41 @@ export const CulteActionService = {
     if (error) throw error;
     return fresh.length;
   },
+  /**
+   * Points d'un rapport qui deviennent des actions (action à mener, point Non OK), avec responsable et échéance.
+   * Une action déjà créée pour ce culte et ce département (même libellé) n'est pas recréée. Le responsable est prévenu.
+   */
+  async createFromReportPoints(
+    params: { eventId: string; reportId?: string | null; departmentName: string },
+    points: { text: string; comment?: string; responsibleId?: string | null; responsibleName?: string | null; dueDate?: string | null; kind: string }[],
+    actor: Actor
+  ): Promise<number> {
+    if (points.length === 0) return 0;
+    const existing = await this.list({ eventId: params.eventId, scope: 'all' });
+    const known = new Set(
+      existing.filter((a) => a.departmentName === params.departmentName).map((a) => a.description.trim().toLowerCase())
+    );
+    let created = 0;
+    for (const p of points) {
+      const description = (p.comment ? `${p.text} — ${p.comment}` : p.text).trim();
+      if (!description || known.has(description.toLowerCase())) continue;
+      known.add(description.toLowerCase());
+      await this.create(
+        {
+          eventId: params.eventId,
+          reportId: params.reportId ?? null,
+          source: 'rapport',
+          departmentName: params.departmentName,
+          description,
+          responsibleId: p.responsibleId ?? null,
+          responsibleName: p.responsibleName ?? null,
+          dueDate: p.dueDate ?? null,
+          priority: p.kind === 'point' ? 'high' : 'medium',
+        },
+        actor
+      );
+      created += 1;
+    }
+    return created;
+  },
 };

@@ -36,7 +36,7 @@ export function ActionsTab({ event, access, onChanged }: CockpitTabProps) {
   }, [load]);
 
   // Même règle que le plan d'actions : les non-responsables du culte ne voient que leurs départements et ce qui leur est confié
-  const visibleActions = useMemo(() => actions.filter((a) => access.canManageAction(a)), [actions, access]);
+  const visibleActions = useMemo(() => actions.filter((a) => access.canViewAction(a)), [actions, access]);
   const summary = summarizeActions(visibleActions);
   const eventLabels = { [event.id]: formatDayFr(event.serviceDate) };
 

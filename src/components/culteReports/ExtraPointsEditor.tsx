@@ -1,8 +1,10 @@
-import { Check, Lightbulb, MessageSquare, Plus, StickyNote, Trash2, X } from 'lucide-react';
-import { EXTRA_POINT_KINDS, extraPointLabel, newExtraPoint, readExtraPoints, type ExtraPoint, type ExtraPointKind } from '../../lib/reportExtraPoints';
+import { Check, ClipboardList, Lightbulb, MessageSquare, Plus, StickyNote, Trash2, X } from 'lucide-react';
+import { EXTRA_POINT_KINDS, extraPointLabel, isActionPoint, newExtraPoint, readExtraPoints, type ExtraPoint, type ExtraPointKind } from '../../lib/reportExtraPoints';
+import type { Assignee } from '../../hooks/useDepartmentAssignees';
 
 const KIND_ICON: Record<ExtraPointKind, JSX.Element> = {
   point: <Check className="w-3.5 h-3.5" />,
+  action: <ClipboardList className="w-3.5 h-3.5" />,
   remarque: <StickyNote className="w-3.5 h-3.5" />,
   suggestion: <Lightbulb className="w-3.5 h-3.5" />,
   commentaire: <MessageSquare className="w-3.5 h-3.5" />,
@@ -11,7 +13,7 @@ const KIND_ICON: Record<ExtraPointKind, JSX.Element> = {
 const inputCls = 'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-[#0E4D3F] focus:outline-none focus:ring-1 focus:ring-[#0E4D3F]';
 
 /** Saisie des points supplémentaires (formulaire du rapport, modification). */
-export function ExtraPointsEditor({ points, onChange }: { points: ExtraPoint[]; onChange: (points: ExtraPoint[]) => void }) {
+export function ExtraPointsEditor({ points, onChange, assignees = [] }: { points: ExtraPoint[]; onChange: (points: ExtraPoint[]) => void; assignees?: Assignee[] }) {
   const update = (id: string, patch: Partial<ExtraPoint>) => onChange(points.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const remove = (id: string) => onChange(points.filter((p) => p.id !== id));
 
@@ -20,8 +22,8 @@ export function ExtraPointsEditor({ points, onChange }: { points: ExtraPoint[]; 
       <div>
         <h3 className="text-sm font-semibold text-[#1C2321]">Points supplémentaires</h3>
         <p className="text-xs text-gray-500 mt-0.5">
-          Un point vérifié qui n'est pas dans la liste, une remarque, une suggestion, un commentaire… Ajoutez-en autant que nécessaire.
-          Un point « Non OK » est ajouté au plan d'actions.
+          Un point vérifié qui n'est pas dans la liste, une action à mener, une remarque, une suggestion… Ajoutez-en autant que nécessaire.
+          Une action ou un point « Non OK » est suivi dans le plan d'actions, avec la personne qui s'en occupe et le délai.
         </p>
       </div>
 
@@ -81,6 +83,49 @@ export function ExtraPointsEditor({ points, onChange }: { points: ExtraPoint[]; 
                 </div>
               )}
             </div>
+            {isActionPoint(p) && (
+              <div className="grid gap-2 sm:grid-cols-2" data-testid="extra-point-assign">
+                <label className="text-xs text-gray-600">
+                  Qui s'en occupe{p.kind === 'action' ? ' *' : ''}
+                  {assignees.length > 0 ? (
+                    <select
+                      value={p.responsibleId ?? ''}
+                      onChange={(e) => {
+                        const person = assignees.find((a) => a.id === e.target.value);
+                        update(p.id, { responsibleId: person?.id ?? null, responsibleName: person?.name ?? null });
+                      }}
+                      aria-label={`Responsable du point ${index + 1}`}
+                      className={`${inputCls} mt-1`}
+                    >
+                      <option value="">— Choisir —</option>
+                      {assignees.map((a) => (
+                        <option key={a.id} value={a.id}>{a.name}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={p.responsibleName ?? ''}
+                      onChange={(e) => update(p.id, { responsibleId: null, responsibleName: e.target.value })}
+                      placeholder="Nom de la personne"
+                      aria-label={`Responsable du point ${index + 1}`}
+                      className={`${inputCls} mt-1`}
+                    />
+                  )}
+                </label>
+                <label className="text-xs text-gray-600">
+                  Pour quand{p.kind === 'action' ? ' *' : ''}
+                  <input
+                    type="date"
+                    value={p.dueDate ?? ''}
+                    min={new Date().toISOString().slice(0, 10)}
+                    onChange={(e) => update(p.id, { dueDate: e.target.value || null })}
+                    aria-label={`Échéance du point ${index + 1}`}
+                    className={`${inputCls} mt-1`}
+                  />
+                </label>
+              </div>
+            )}
             {(p.kind === 'point' && p.status === 'NOK') || p.comment !== undefined ? (
               <textarea
                 rows={2}
@@ -130,6 +175,12 @@ export function ExtraPointsView({ data }: { data: unknown }) {
               )}
             </div>
             {p.comment && <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{p.comment}</p>}
+            {(p.responsibleName || p.dueDate) && (
+              <p className="text-xs text-gray-500 mt-1">
+                {p.responsibleName && <>→ {p.responsibleName}</>}
+                {p.dueDate && <> · pour le {new Date(`${p.dueDate}T12:00:00`).toLocaleDateString('fr-FR')}</>}
+              </p>
+            )}
           </li>
         ))}
       </ul>

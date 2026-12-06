@@ -39,6 +39,8 @@ export interface CulteAccess {
   leaderDepartmentIds: string[];
   /** A-t-on accès au module (direction, responsable, stagiaire, membre ou délégué) ? */
   hasAnyCulteAccess: boolean;
+  /** Voir une action : celles qu'on gère, et celles des départements où l'on sert (suivi du département). */
+  canViewAction: (action: { responsibleId?: string | null; departmentName: string }) => boolean;
 }
 
 /** Droits du module « Cultes », déduits des casquettes de l'utilisateur (même logique que les rapports de culte). */
@@ -151,6 +153,18 @@ export function useCulteAccess(): CulteAccess {
     [canEditDepartment, servedDepartmentIds, delegations]
   );
   const canEditBrief = isManager || (!!culteDepartmentId && delegatedFor('brief', culteDepartmentId));
+  const viewDepartmentNames = useMemo(
+    () =>
+      departments
+        .filter((d) => servedDepartmentIds.includes(d.id) || delegations.some((g) => g.departmentId === d.id))
+        .map((d) => d.name),
+    [departments, servedDepartmentIds, delegations]
+  );
+  const canViewAction = useCallback(
+    (action: { responsibleId?: string | null; departmentName: string }) =>
+      canManageAction(action) || viewDepartmentNames.includes(action.departmentName),
+    [canManageAction, viewDepartmentNames]
+  );
   const hasAnyCulteAccess = isManager || managedDepartmentIds.length > 0 || servedDepartmentIds.length > 0 || delegations.length > 0;
 
   return {
@@ -171,5 +185,6 @@ export function useCulteAccess(): CulteAccess {
     canEditBrief,
     leaderDepartmentIds,
     hasAnyCulteAccess,
+    canViewAction,
   };
 }

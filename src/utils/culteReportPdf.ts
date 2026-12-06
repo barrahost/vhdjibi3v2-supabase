@@ -163,6 +163,10 @@ class PdfBuilder {
       const status = p.status === 'OK' ? ' — OK' : p.status === 'NOK' ? ' — NON OK' : '';
       wrapped(extraPointLabel(p.kind), `${p.text}${status}`, true);
       if (p.comment) wrapped('   - précision', p.comment, false);
+      if (p.responsibleName || p.dueDate) {
+        const due = p.dueDate ? `pour le ${new Date(`${p.dueDate}T12:00:00`).toLocaleDateString('fr-FR')}` : '';
+        wrapped('   - suivi', [p.responsibleName, due].filter(Boolean).join(' · '), false);
+      }
     });
   }
 

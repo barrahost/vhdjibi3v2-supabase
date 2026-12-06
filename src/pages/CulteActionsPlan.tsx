@@ -56,7 +56,7 @@ export default function CulteActionsPlan() {
   }, [enabled, access.loading, load]);
 
   // Direction : tout le plan. Responsable de département / assistant : ses départements + ce qui lui est confié.
-  const visible = useMemo(() => actions.filter((a) => access.canManageAction(a)), [actions, access]);
+  const visible = useMemo(() => actions.filter((a) => access.canViewAction(a)), [actions, access]);
 
   const filtered = useMemo(
     () =>
