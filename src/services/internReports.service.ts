@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
-import { validatePhoneNumber } from '../utils/phoneValidation';
 import { DEPARTMENT_TO_REPORT_TYPE, normalizeDeptName, type CulteReportType } from '../types/culteReport.types';
 
 export interface InternDepartment {
@@ -12,21 +11,25 @@ export interface InternDepartment {
 const cache = new Map<string, { at: number; promise: Promise<InternDepartment[]> }>();
 const TTL_MS = 5 * 60_000;
 
-/** Départements où sert un stagiaire : ceux de sa fiche B.O.S.S, retrouvée par son numéro de téléphone. */
+/** Départements où sert une personne (stagiaire, membre) : ceux de sa fiche B.O.S.S, retrouvée par son numéro de téléphone. */
 export function loadInternDepartments(phone?: string | null): Promise<InternDepartment[]> {
   if (!phone) return Promise.resolve([]);
   const key = `${getChurchId()}|${phone}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.promise;
   const promise = (async () => {
-    const { formattedNumber, cleanNumber } = validatePhoneNumber(phone);
-    const variants = Array.from(new Set([phone, formattedNumber, cleanNumber, cleanNumber ? `0${cleanNumber.replace(/^0/, '')}` : undefined].filter(Boolean))) as string[];
-    const { data: servants, error } = await supabase
+    // Même numéro quel que soit le format (« +225 07 09… », « 0709… », espaces) : on compare les 8 derniers chiffres
+    const digits = phone.replace(/\D/g, '').slice(-8);
+    if (digits.length < 8) return [];
+    const { data: rows, error } = await supabase
       .from('servants')
-      .select('department_ids')
+      .select('phone, status, department_ids')
       .eq('church_id', getChurchId())
-      .in('phone', variants);
+      .not('phone', 'is', null);
     if (error) throw error;
+    const servants = (rows ?? []).filter(
+      (s: { phone: string | null; status?: string | null }) => (s.phone ?? '').replace(/\D/g, '').slice(-8) === digits
+    );
     const departmentIds = Array.from(new Set((servants ?? []).flatMap((s: { department_ids: string[] | null }) => s.department_ids ?? [])));
     if (departmentIds.length === 0) return [];
     const { data: departments, error: deptError } = await supabase
