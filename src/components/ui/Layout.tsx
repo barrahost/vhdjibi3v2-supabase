@@ -9,6 +9,7 @@ import { OfflineIndicator } from './OfflineIndicator';
 import { BackToTop } from './BackToTop';
 import { PWAInstallBanner } from './PWAInstallBanner';
 import { PushOptInPrompt } from './PushOptInPrompt';
+import { UpdateBanner } from './UpdateBanner';
 import BugReportButton from './BugReportButton';
 import { MobileBottomNav } from './MobileBottomNav';
 import { SMSStatusBanner } from '../sms/SMSStatusBanner';
@@ -56,6 +57,7 @@ export default function Layout() {
       <BackToTop />
       <PWAInstallBanner placement="app" />
       <PushOptInPrompt />
+      <UpdateBanner />
       <BugReportButton />
 
     </div>

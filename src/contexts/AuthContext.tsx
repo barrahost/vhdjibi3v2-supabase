@@ -139,26 +139,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       delete parsedUser.password;
       localStorage.setItem('user', JSON.stringify(parsedUser));
     }
-    const userData = withInternAccess(parsedUser);
-
     const loadPermissions = async () => {
-      // Load additional menus for shepherds / interns from Supabase
-      let additionalMenus: string[] = userData.additionalMenus || [];
-      if (userData.role === 'shepherd' || userData.role === 'intern') {
+      // Le compte est relu dans la base à chaque ouverture : un rôle, un profil ou des menus modifiés
+      // depuis la connexion (ex. compte passé « stagiaire ») s'appliquent sans se déconnecter.
+      let freshUser: any = parsedUser;
+      if (parsedUser?.accountCollection !== 'admins' && parsedUser?.id) {
         try {
           const { data } = await supabase
             .from('users')
-            .select('additional_menus')
+            .select('*') // toutes les colonnes : certaines n'existent pas dans toutes les bases ; mapUserRow ne garde jamais le mot de passe
             .eq('church_id', getChurchId())
-            .eq('uid', userData.uid)
+            .eq('id', parsedUser.id)
             .limit(1);
-          if (data && data.length > 0) {
-            additionalMenus = data[0].additional_menus || [];
-          }
+          if (data && data.length > 0) freshUser = { ...parsedUser, ...mapUserRow(data[0]) };
         } catch (error) {
-          console.error('Error loading additional menus:', error);
+          console.error('Actualisation du compte :', error); // hors connexion : on garde le compte enregistré
         }
       }
+      const userData = withInternAccess(freshUser);
+      const additionalMenus: string[] = userData.additionalMenus || [];
 
       let availableRoles: BaseRole[] = [];
       let activeRole: BaseRole | null = null;

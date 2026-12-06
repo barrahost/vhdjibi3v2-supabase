@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { setUnsavedWork } from '../lib/appUpdate';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -46,6 +47,11 @@ export default function CulteCockpit() {
   const anyDirty = dirtyTabs.brief || dirtyTabs.debrief;
   const setBriefDirty = useCallback((dirty: boolean) => setDirtyTabs((prev) => (prev.brief === dirty ? prev : { ...prev, brief: dirty })), []);
   const setDebriefDirty = useCallback((dirty: boolean) => setDirtyTabs((prev) => (prev.debrief === dirty ? prev : { ...prev, debrief: dirty })), []);
+
+  useEffect(() => {
+    setUnsavedWork('culte-cockpit', anyDirty); // pas de mise à jour automatique pendant une saisie
+    return () => setUnsavedWork('culte-cockpit', false);
+  }, [anyDirty]);
 
   useEffect(() => {
     if (!anyDirty) return;

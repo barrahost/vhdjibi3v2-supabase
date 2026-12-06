@@ -8,6 +8,7 @@ import App from './App.tsx';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { TranslationWarning } from './components/TranslationWarning';
 import './index.css';
+import { startUpdateWatcher } from './lib/appUpdate';
 
 // Après un déploiement, les anciens fichiers JS n'existent plus : un onglet resté
 // ouvert sur l'ancienne version obtient une page blanche en naviguant (chunk 404).
@@ -32,6 +33,9 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+
+// Appli installée (PWA) restée ouverte en arrière-plan : elle se met à jour toute seule au retour
+startUpdateWatcher();
 
 // L'application démarre : le message « navigateur incompatible » d'index.html ne s'affichera pas
 (window as unknown as { __bergerieStarted?: boolean }).__bergerieStarted = true;
