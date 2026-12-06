@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { ExtraPointsEditor } from './ExtraPointsEditor';
+import { extraPointProblemLines, extraPointsError, withExtraPoints, type ExtraPoint } from '../../lib/reportExtraPoints';
 import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -50,6 +52,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
   const [meetingTypes, setMeetingTypes] = useState<CulteReportMeetingType[]>([]);
   const [speakers, setSpeakers] = useState<CulteReportSpeaker[]>([]);
   const [notes, setNotes] = useState('');
+  const [extraPoints, setExtraPoints] = useState<ExtraPoint[]>([]);
   const [needsNotes, setNeedsNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Rapport déjà enregistré dont la fiche de débrief a échoué : on réessaie la fiche, sans recréer le rapport
@@ -301,12 +304,16 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       if (unusual && !(await confirm(unusual, { title: 'Montant inhabituel', confirmLabel: 'Le montant est correct', variant: 'warning' }))) return;
     }
 
+    const extraError = extraPointsError(extraPoints);
+    if (extraError) { toast.error(extraError, { duration: 6000 }); return; }
+
     setIsSubmitting(true);
     try {
       let reportId = savedReport && savedReport.eventId === selectedEvent.id ? savedReport.id : null;
       if (!reportId) {
-        const data = buildCulteReportData(reportType, values);
-        if (!data) throw new Error('Type de rapport inconnu');
+        const built = buildCulteReportData(reportType, values);
+        if (!built) throw new Error('Type de rapport inconnu');
+        const data = withExtraPoints(built, extraPoints);
 
         const report = await CulteReportService.submitReport({
           reportType,
@@ -328,6 +335,18 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
         // Rapport → contrôle : les points du contrôle encore « à vérifier » sont cochés d'après le rapport
         await applyReportToControl(reportType, selectedEvent.id, departmentName, data, { id: user?.id || null, name: user?.fullName || 'Inconnu' });
         toast.success('Rapport enregistré avec succès');
+        // Points supplémentaires « Non OK » : à suivre dans le plan d'actions
+        const extraProblems = extraPointProblemLines(extraPoints);
+        if (extraProblems.length > 0) {
+          try {
+            await CulteActionService.createNeedsFromLines(
+              { eventId: selectedEvent.id, reportId, departmentName, text: extraProblems.join('\n'), source: 'rapport' },
+              { id: user?.id || null, name: user?.fullName || 'Inconnu' }
+            );
+          } catch (actionError) {
+            console.error('Error creating extra point actions:', actionError);
+          }
+        }
         if (reportType === 'sono') {
           try {
             await CulteActionService.createNeedsFromLines(
@@ -363,7 +382,7 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       }
       setSavedReport(null);
       setValues(blankFormValues());
-      setNotes(''); setNeedsNotes(''); setSelectedEventId('');
+      setNotes(''); setNeedsNotes(''); setSelectedEventId(''); setExtraPoints([]);
       onSuccess?.();
       loadEvents();
     } catch (error: any) {
@@ -578,6 +597,8 @@ export default function CulteReportSubmitForm({ reportType, departmentId, depart
       )}
       <CulteReportFields reportType={reportType} values={values} onChange={handleFieldChange} sonoHideAfter={reportType === 'sono' && values.sonoAfterPending}
         academieClasses={selectedEventId ? academie.openClasses.filter((c) => !academieReportedClasses(pastReports, selectedEventId).has(c)) : academie.openClasses} />
+
+      <ExtraPointsEditor points={extraPoints} onChange={setExtraPoints} />
 
       {debrief.enabled ? (
         <ReportDebriefSection values={debrief.values} onChange={debrief.setValues} preloaded={debrief.preloaded} />
