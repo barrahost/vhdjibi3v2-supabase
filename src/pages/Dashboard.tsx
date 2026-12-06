@@ -8,6 +8,7 @@ import FamilyLeaderDashboard from '../components/dashboard/FamilyLeaderDashboard
 import EvangelistDashboard from '../components/dashboard/EvangelistDashboard';
 import { PastorDashboard } from '../components/dashboard/PastorDashboard';
 import { AssistantDashboard } from '../components/dashboard/AssistantDashboard';
+import MemberDepartmentShortcuts from '../components/dashboard/MemberDepartmentShortcuts';
 import { ROLES } from '../constants/roles';
 import { Crown, Shield, Heart, Briefcase, Home, Megaphone, Church, Eye } from 'lucide-react';
 
@@ -76,7 +77,12 @@ export default function Dashboard() {
 
   // Mono-profil : pas d'onglets, comportement inchangé
   if (views.length <= 1) {
-    return renderDashboard(currentRole);
+    return (
+      <>
+        <MemberDepartmentShortcuts />
+        {renderDashboard(currentRole)}
+      </>
+    );
   }
 
   return (
@@ -101,6 +107,7 @@ export default function Dashboard() {
           );
         })}
       </div>
+      <MemberDepartmentShortcuts />
       {renderDashboard(currentRole)}
     </div>
   );

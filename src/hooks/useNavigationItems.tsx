@@ -532,18 +532,22 @@ export function useNavigationItems(): NavItem[] {
   }
 
   // Membre d'un département (ou délégué) sans accès « responsable » : Brief & Débrief et rapports de son département
-  if (culteModule && !isIntern && !isAdmin && !hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS)) {
+  // (un responsable d'un autre département y retrouve aussi le département où il sert ou a reçu une délégation)
+  if (culteModule && !isIntern && !isAdmin && !hasRole(ROLES.PASTEUR)) {
     const byId: Record<string, string> = {};
     memberDepartments.forEach((d) => { byId[d.id] = d.name; });
     myDelegations.forEach((d) => { byId[d.departmentId] = d.departmentName; });
-    const depts = Object.entries(byId).filter(([id]) => isCulteInvolved(id));
+    const depts = Object.entries(byId).filter(([id]) => isCulteInvolved(id) && !ledDepartmentIdsForCulte.includes(id));
+    const alreadyHasModule = ledInvolved && hasPermission(PERMISSIONS.MANAGE_CULTE_REPORTS);
     if (depts.length > 0) {
-      const children: NavItem[] = [{ ...cultesNavItem, id: 'member-brief-debrief', label: 'Brief & Débrief' }];
+      const children: NavItem[] = alreadyHasModule ? [] : [{ ...cultesNavItem, id: 'member-brief-debrief', label: 'Brief & Débrief' }];
       const types = Array.from(new Set(depts.map(([, name]) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(name)]).filter(Boolean))) as CulteReportType[];
       types.forEach((reportType) =>
         children.push({ id: `member-report-${reportType}`, label: CULTE_REPORT_NAV_LABEL[reportType], href: `/rapports/${reportType}`, icon: CULTE_REPORT_NAV_ICON[reportType] })
       );
-      items.push({ id: 'member-department', label: 'Mon département', icon: <FileText className="w-5 h-5" />, children });
+      if (children.length > 0) {
+        items.push({ id: 'member-department', label: alreadyHasModule ? 'Où je sers' : 'Mon département', icon: <FileText className="w-5 h-5" />, children });
+      }
     }
   }
 
