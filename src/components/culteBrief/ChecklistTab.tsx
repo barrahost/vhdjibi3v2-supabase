@@ -121,9 +121,15 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
     };
   }, [event.id, load, hasEarlier]);
 
+  // Chacun ne voit que les points de son (ses) département(s) ; la direction du culte voit tout
+  const mine = useMemo(
+    () => (access.isManager ? items : items.filter((item) => access.canEditDepartment(item.departmentId))),
+    [items, access]
+  );
+
   const groups = useMemo<DepartmentGroup[]>(() => {
     const map = new Map<string, DepartmentGroup>();
-    items.forEach((item) => {
+    mine.forEach((item) => {
       const group = map.get(item.departmentName) ?? { name: item.departmentName, id: item.departmentId, items: [] };
       group.items.push(item);
       map.set(item.departmentName, group);
@@ -133,9 +139,9 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
       const eb = access.canEditDepartment(b.id) ? 0 : 1;
       return ea - eb || a.name.localeCompare(b.name, 'fr');
     });
-  }, [items, access]);
+  }, [mine, access]);
 
-  const total = checklistProgress(items);
+  const total = checklistProgress(mine);
   const isBlocking = useCallback((i: ChecklistItem) => !(i.templateId && nonBlocking.has(i.templateId)), [nonBlocking]);
   const blockingTotal = checklistProgress(items.filter(isBlocking));
   const readyToStart = blockingTotal.total > 0 && blockingTotal.ok === blockingTotal.total;
@@ -144,10 +150,11 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
   const unresolvedCarry = useMemo(
     () =>
       carryItems.filter((c) => {
+        if (!access.isManager && !access.canEditDepartment(c.departmentId)) return false;
         const current = c.templateId ? items.find((i) => i.templateId === c.templateId) : null;
         return !current || current.status !== 'ok';
       }),
-    [carryItems, items]
+    [carryItems, items, access]
   );
 
   const patchItem = (updated: ChecklistItem) => setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
@@ -390,7 +397,9 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
         </div>
       )}
 
-      {groups.length === 0 ? (
+      {groups.length === 0 && items.length > 0 ? (
+        <EmptyState>Aucun point de contrôle ne concerne votre département pour ce culte.</EmptyState>
+      ) : groups.length === 0 ? (
         <EmptyState>
           Aucun point de contrôle n'est défini pour l'instant.
           {access.isManager && (
