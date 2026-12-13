@@ -13,3 +13,7 @@ verify_jwt = false
 
 [functions.assistant]
 verify_jwt = false
+
+# Appelée par pg_cron sans jeton utilisateur ; la fonction se protège elle-même (en-tête X-Cron-Secret)
+[functions.send-shepherd-reminders]
+verify_jwt = false
