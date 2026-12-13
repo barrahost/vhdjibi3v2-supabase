@@ -9,8 +9,11 @@
 //    retard durable (escalade), et sur un créneau séparé, récap des nouvelles âmes
 //  - leaveRequestSms       : pasteurs — relance hebdo des demandes de congé
 //    restées sans réponse (défaut : dimanche 8h)
+//  - actionReminders       : plan d'actions — rappel la veille, le jour J et le lendemain
+//    de l'échéance (toutes les heures de 7 h à 20 h, sans réglage ; voir actionReminders.ts)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { runActionReminders } from './actionReminders.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -222,8 +225,33 @@ serve(async (req) => {
     const evAttendusMaybe = evCfg.enabled && evCfg.attendusEnabled && (force || now.getUTCHours() === evCfg.attendusHour);
     const leaveSlot = lrCfg.reminderEnabled && slotMatches(lrCfg.reminderDayOfWeek, lrCfg.reminderHour);
 
+    // ── Plan d'actions : rappels d'échéance (chaque heure, de 7 h à 20 h) ──
+    try {
+      summary.actionReminders = await runActionReminders({
+        supabase,
+        churchId,
+        now,
+        force,
+        appUrl: Deno.env.get('APP_URL') || 'https://bergerie.evdh.org',
+        sendSms,
+        sendPush: async (userIds, title, body, url) => {
+          const resp = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-push`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ user_ids: userIds, title, body, url }),
+          });
+          if (!resp.ok) throw new Error(`send-push HTTP ${resp.status}`);
+        },
+      });
+    } catch (e: any) {
+      summary.actionReminders = { error: e?.message };
+    }
+
     if (!shepherdSlot && !flAlertSlot && !flRecapSlot && !evRelanceSlot && !evAttendusMaybe && !leaveSlot) {
-      return json({ skipped: 'outside schedule or disabled' });
+      return json({ skipped: 'outside schedule or disabled', ...summary });
     }
 
     const { data: souls, error: soulsErr } = await supabase
