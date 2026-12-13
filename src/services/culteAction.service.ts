@@ -157,7 +157,7 @@ export const CulteActionService = {
   },
 
   async update(id: string, patch: Partial<ActionInput> & { status?: ActionStatus }, actor: Actor): Promise<CulteAction> {
-    const before = patch.responsibleId !== undefined ? await this.getById(id) : null;
+    const before = patch.responsibleId !== undefined || patch.dueDate !== undefined ? await this.getById(id) : null;
     const fields: Record<string, any> = toRow(patch);
     if (patch.status) {
       fields.status = patch.status;
@@ -166,7 +166,15 @@ export const CulteActionService = {
     const { data, error } = await supabase.from('culte_report_needs').update(fields).eq('id', id).select().single();
     if (error) throw error;
     const action = mapAction(data);
-    if (before && action.responsibleId && action.responsibleId !== before.responsibleId) void notifyAssignee(action, actor);
+    if (patch.responsibleId !== undefined && before && action.responsibleId && action.responsibleId !== before.responsibleId) void notifyAssignee(action, actor);
+    // Échéance déplacée : les rappels repartent pour la nouvelle date (sans effet si les colonnes n'existent pas encore)
+    if (before && patch.dueDate !== undefined && (patch.dueDate || null) !== (before.dueDate || null)) {
+      void supabase
+        .from('culte_report_needs')
+        .update({ reminder_before_sent_at: null, reminder_due_sent_at: null, reminder_late_sent_at: null })
+        .eq('id', id)
+        .then(() => undefined, () => undefined);
+    }
     return action;
   },
 
