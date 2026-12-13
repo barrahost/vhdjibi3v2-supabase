@@ -45,18 +45,30 @@ export const ReceptionService = {
     attendedCommunity: string,
     prayerTopics: string
   ): Promise<void> {
-    const { error } = await supabase.rpc('submit_reception_checkin', {
+    const base = {
       p_church_id: churchId,
       p_full_name: fullName,
       p_gender: gender,
       p_phone: phone,
       p_location: location,
       p_planned_service: plannedService,
+    };
+    const { error } = await supabase.rpc('submit_reception_checkin', {
+      ...base,
       p_gave_life_to_jesus: gaveLifeToJesus,
       p_will_join_vh: willJoinVH,
       p_attended_community: attendedCommunity,
       p_prayer_topics: prayerTopics,
     });
-    if (error) throw new Error(error.message);
+    if (!error) return;
+    // Base pas encore à jour (script supabase_reception_checkin_decision_fields.sql non exécuté) : l'ancienne
+    // version de la fonction n'accepte que les 6 premiers champs. On enregistre quand même la personne :
+    // ADN complètera la décision et les sujets de prière à la réception.
+    if (/could not find the function|PGRST202/i.test(`${error.message} ${(error as any).code ?? ''}`)) {
+      const { error: fallbackError } = await supabase.rpc('submit_reception_checkin', base);
+      if (!fallbackError) return;
+      throw new Error("L'enregistrement n'a pas pu être fait. Merci de vous adresser à l'équipe d'accueil.");
+    }
+    throw new Error(error.message);
   },
 };
