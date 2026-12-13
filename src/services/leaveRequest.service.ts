@@ -58,9 +58,11 @@ export const LeaveRequestService = {
   // ── Public (SECURITY DEFINER — sans auth) ──────────────────────────────
 
   async getUsersForForm(churchId: string): Promise<LeaveUser[]> {
-    const { data, error } = await supabase.rpc('get_users_for_leave_form', {
-      p_church_id: churchId,
-    });
+    // Comptes + tous les B.O.S.S (script 2026-12-13_absences_tous_les_boss.sql) ; sinon, l'ancienne liste (comptes seuls)
+    let { data, error } = await supabase.rpc('get_people_for_leave_form', { p_church_id: churchId });
+    if (error) {
+      ({ data, error } = await supabase.rpc('get_users_for_leave_form', { p_church_id: churchId }));
+    }
     if (error) throw error;
     return (data ?? []).map((r: any) => ({
       id: r.id,

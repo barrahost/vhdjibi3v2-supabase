@@ -122,6 +122,7 @@ const MANUAL_PREFIX = 'manual:';
 export default function LeaveRequestForm() {
   const { loading: churchLoading } = useChurch();
   const [pageState, setPageState] = useState<PageState>('loading');
+  const loggedIn = (() => { try { return !!localStorage.getItem('user'); } catch { return false; } })();
   const [users, setUsers] = useState<LeaveUser[]>([]);
   const [selectedUser, setSelectedUser] = useState<LeaveUser | null>(null);
   const [requestType, setRequestType] = useState<RequestType>('conge');
@@ -163,7 +164,26 @@ export default function LeaveRequestForm() {
     if (churchLoading) return;
     const churchId = getChurchId();
     LeaveRequestService.getUsersForForm(churchId)
-      .then(u => { setUsers(u); setPageState('ready'); })
+      .then(u => {
+        setUsers(u);
+        setPageState('ready');
+        // Personne connectée à l'appli : son nom est choisi d'office (elle peut en changer)
+        try {
+          const me = JSON.parse(localStorage.getItem('user') || 'null');
+          const mine = me?.id ? u.find((x) => x.id === me.id) : null;
+          if (mine) {
+            setSelectedUser((prev) => {
+              if (prev) return prev;
+              (requestType === 'conge'
+                ? LeaveRequestService.getUserExistingRequests(mine.id, churchId)
+                : AbsenceRequestService.getUserExistingRequests(mine.id, churchId)
+              ).then(setExistingPending).catch(() => undefined);
+              return mine;
+            });
+            setSearchTerm((prev) => prev || mine.fullName);
+          }
+        } catch { /* pas de session : choix manuel */ }
+      })
       .catch(() => setPageState('error'));
   }, [churchLoading]);
 
@@ -331,6 +351,9 @@ export default function LeaveRequestForm() {
             <span className="font-medium">{selectedUser?.fullName}</span>.
           </p>
           <p className="text-xs text-gray-400">Le pasteur examinera ta demande prochainement.</p>
+          {loggedIn && (
+            <a href="/" className="inline-block text-sm font-medium text-[#0E4D3F] hover:underline">← Retour à l'appli</a>
+          )}
         </div>
       </div>
     );
@@ -345,6 +368,9 @@ export default function LeaveRequestForm() {
         {/* Header */}
         <div className="bg-[#0E4D3F] text-white px-4 pt-10 pb-6">
           <div className="max-w-lg mx-auto">
+            {loggedIn && (
+              <a href="/" className="inline-block mb-3 text-sm text-white/80 hover:text-white">← Retour à l'appli</a>
+            )}
             <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">
               Vases d'Honneur — Assemblée Grâce Confondante (AGC)
             </p>

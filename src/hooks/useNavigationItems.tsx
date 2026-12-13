@@ -622,6 +622,14 @@ export function useNavigationItems(): NavItem[] {
     }
   }
 
+  // Demander une absence (congé ou absence courte) : tout le monde, dont chaque B.O.S.S
+  items.push({
+    id: 'leave-request',
+    label: 'Demander une absence',
+    icon: <CalendarDays className="w-5 h-5" />,
+    href: '/absence',
+  });
+
   // Absences (congés + absences courtes) (admin / super_admin)
   if (hasPermission(PERMISSIONS.MANAGE_LEAVES)) {
     items.push({
