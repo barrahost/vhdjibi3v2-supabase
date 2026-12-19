@@ -116,7 +116,11 @@ export function shortServiceLabel(meetingTypeName: string): string {
 export const serviceLabelOf = (event: { meetingTypeName: string; singleService?: boolean }) =>
   event.singleService ? 'Culte unique' : shortServiceLabel(event.meetingTypeName);
 export const serviceNameOf = (event: { meetingTypeName: string; singleService?: boolean }) =>
-  event.singleService ? 'Culte unique' : event.meetingTypeName;
+  event.singleService
+    ? (/^\s*\d+\s*(?:er|re|e|ème|eme)?\s+culte\b/i.test(event.meetingTypeName)
+        ? event.meetingTypeName.replace(/^\s*\d+\s*(?:er|re|e|ème|eme)?\s+culte\b/i, 'Culte unique')
+        : 'Culte unique')
+    : event.meetingTypeName;
 
 export const capitalize = (text: string) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
 
