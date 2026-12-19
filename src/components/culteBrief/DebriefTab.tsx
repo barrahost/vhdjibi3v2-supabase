@@ -216,7 +216,7 @@ export function DebriefTab({ event, access, onChanged, active = true, onDirtyCha
     try {
       const brief = await CulteMeetingService.get<{ theme?: string }>(event.id, 'brief').catch(() => null);
       const result = await synthesizeDebrief(access.userId, {
-        culte: `${shortServiceLabel(event.meetingTypeName)} (${event.meetingTypeName})`,
+        culte: event.singleService ? 'Culte unique' : `${shortServiceLabel(event.meetingTypeName)} (${event.meetingTypeName})`,
         date: formatDayFr(event.serviceDate),
         theme: brief?.content?.theme || undefined,
         departments: departments.map((d) => d.name),

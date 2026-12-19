@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { getChurchId } from '../lib/churchId';
-import { isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
+import { isEventFinished, shortServiceLabel, todayISO, serviceLabelOf } from '../lib/culteTiming';
 import { CulteCockpitService } from './culteBrief.service';
 import { CulteDirectory } from './culteDirectory.service';
 import { CulteEventService } from './culteEvent.service';
@@ -23,6 +23,7 @@ export interface ReportTodo {
   eventId: string;
   serviceDate: string;
   meetingTypeName: string;
+  singleService?: boolean;
   /** « Dimanche 29/11 · 1er culte » */
   label: string;
   reportType: CulteReportType;
@@ -87,7 +88,8 @@ async function loadTodos(departmentIds: string[] | null, pastDays: number): Prom
         eventId: event.id,
         serviceDate: event.serviceDate,
         meetingTypeName: event.meetingTypeName,
-        label: `${dayLabel(event.serviceDate)} · ${shortServiceLabel(event.meetingTypeName)}`,
+        singleService: event.singleService,
+        label: `${dayLabel(event.serviceDate)} · ${serviceLabelOf(event)}`,
         reportType: type,
         departmentId: dept.id,
         departmentName: dept.name,
@@ -175,7 +177,7 @@ export const CulteReportTodoService = {
           const leaders = await CulteDirectory.leadersOf(todo.departmentId);
           await CulteNotifyService.notifyUsers(leaders.map((u) => u.id), {
             title: `Rapport à faire — ${CULTE_REPORT_TYPE_LABELS[todo.reportType]}`,
-            body: `Le culte « ${shortServiceLabel(todo.meetingTypeName)} » est terminé : le rapport ${CULTE_REPORT_TYPE_LABELS[todo.reportType]} est attendu.`,
+            body: `Le culte « ${todo.singleService ? 'Culte unique' : shortServiceLabel(todo.meetingTypeName)} » est terminé : le rapport ${CULTE_REPORT_TYPE_LABELS[todo.reportType]} est attendu.`,
             url: `/rapports/${todo.reportType}?nouveau=1&culte=${todo.eventId}`,
           });
         }

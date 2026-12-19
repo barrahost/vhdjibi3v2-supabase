@@ -4,7 +4,7 @@ import { AlertTriangle, Check, ChevronDown, ChevronRight, ClipboardPlus, Plus, T
 import toast from 'react-hot-toast';
 import { BRIEF_REGIE_QUESTION } from '../../data/culteGuide';
 import { supabase } from '../../lib/supabase';
-import { addDaysISO, compareEventsInDay, formatRangeFr, formatTimeFr, getPreparationWindow, shortServiceLabel } from '../../lib/culteTiming';
+import { addDaysISO, compareEventsInDay, formatRangeFr, formatTimeFr, getPreparationWindow, shortServiceLabel, serviceLabelOf } from '../../lib/culteTiming';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
 import { briefHasNoCommunion, checklistProgress, CulteChecklistService, CulteChecklistTemplateService, isCommunionDepartment, isEventClosed, templateAppliesOn } from '../../services/culteChecklist.service';
 import { CulteActionService } from '../../services/culteAction.service';
@@ -189,7 +189,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
         audience.map((u) => u.id),
         {
           title: 'Point corrigé',
-          body: `${item.departmentName} : ${item.task}, maintenant OK (${shortServiceLabel(event.meetingTypeName)})`,
+          body: `${item.departmentName} : ${item.task}, maintenant OK (${serviceLabelOf(event)})`,
           url: `/cultes/${event.id}?tab=controle`,
         },
         { excludeUserId: access.userId }
@@ -250,7 +250,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
       if (!(await setAllReadyFlag(true))) return;
       const remaining = list.filter((i) => !blocking.includes(i) && i.status !== 'ok').length;
       const audience = await CulteDirectory.managersAudience();
-      const label = shortServiceLabel(event.meetingTypeName);
+      const label = serviceLabelOf(event);
       const rest = remaining > 0 ? ` (${remaining} point${remaining > 1 ? 's' : ''} non bloquant${remaining > 1 ? 's' : ''} encore à vérifier)` : '';
       await CulteNotifyService.notifyUsers(
         audience.map((u) => u.id),
@@ -274,7 +274,7 @@ export function ChecklistTab({ event, dayEvents, access, onChanged }: CockpitTab
         audience.map((u) => u.id),
         {
           title: 'Point de contrôle non OK',
-          body: `${item.departmentName} : ${item.task} (${shortServiceLabel(event.meetingTypeName)})`,
+          body: `${item.departmentName} : ${item.task} (${serviceLabelOf(event)})`,
           url: `/cultes/${event.id}?tab=controle`,
         },
         { excludeUserId: access.userId }

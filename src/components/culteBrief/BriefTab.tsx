@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { BRIEF_FIELDS } from '../../data/culteGuide';
 import { useChurch } from '../../contexts/ChurchContext';
 import { ficheBranding, sanitizeBriefContent, type FicheDefaults } from '../../lib/timingSheet';
-import { compareEventsInDay, formatDateFr, formatDayFr, formatRangeFr, formatTimeFr, shortServiceLabel } from '../../lib/culteTiming';
+import { compareEventsInDay, formatDateFr, formatDayFr, formatRangeFr, formatTimeFr, shortServiceLabel, serviceLabelOf, serviceNameOf } from '../../lib/culteTiming';
 import {
   CulteBriefCopyService,
   CulteInstructionService,
@@ -213,9 +213,9 @@ export function BriefTab({ event, dayEvents, access, onChanged, active = true, o
         audience.map((u) => u.id),
         {
           title: 'Brief du culte prêt',
-          body: `${event.meetingTypeName} — ${formatDayFr(event.serviceDate)}${event.startTime ? ` à ${formatTimeFr(event.startTime)}` : ''}`,
+          body: `${serviceNameOf(event)} — ${formatDayFr(event.serviceDate)}${event.startTime ? ` à ${formatTimeFr(event.startTime)}` : ''}`,
           url: `/cultes/${event.id}?tab=brief`,
-          sms: `Brief pret : ${shortServiceLabel(event.meetingTypeName)} du ${formatDayFr(event.serviceDate)}${event.startTime ? ` a ${formatTimeFr(event.startTime)}` : ''}. A lire dans l'appli : ${window.location.origin}/cultes`,
+          sms: `Brief pret : ${serviceLabelOf(event)} du ${formatDayFr(event.serviceDate)}${event.startTime ? ` a ${formatTimeFr(event.startTime)}` : ''}. A lire dans l'appli : ${window.location.origin}/cultes`,
         },
         { excludeUserId: access.userId, maxSms: MAX_SMS_BRIEF }
       );

@@ -194,6 +194,9 @@ export default function CulteCockpit() {
               {event.startTimeOverride && !event.cancelled && (
                 <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Horaire exceptionnel</span>
               )}
+              {tabEvent?.singleService && (
+                <span className="ml-2 inline-flex items-center rounded-full bg-[#E7F0EC] px-2 py-0.5 text-xs font-semibold text-[#0E4D3F]">Culte unique</span>
+              )}
             </p>
           </div>
           {access.isManager && (
