@@ -13,7 +13,7 @@ import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { useConfirmModal } from '../hooks/useConfirmModal';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
-import { capitalize, formatDayFr, formatRangeFr, formatTimeFr, getEventPhase, shortServiceLabel } from '../lib/culteTiming';
+import { capitalize, formatDayFr, formatRangeFr, formatTimeFr, getEventPhase, shortServiceLabel, serviceNameOf } from '../lib/culteTiming';
 import { CulteCockpitService, type EventSummary } from '../services/culteBrief.service';
 import type { CulteEventInfo } from '../types/culteBrief.types';
 
@@ -187,15 +187,12 @@ export default function CulteCockpit() {
         </Link>
         <div className="mt-1 flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className={`text-xl sm:text-2xl font-bold ${event.cancelled ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{event.meetingTypeName}</h1>
+            <h1 className={`text-xl sm:text-2xl font-bold ${event.cancelled ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{serviceNameOf(tabEvent ?? event)}</h1>
             <p className="text-sm text-gray-500">
               {capitalize(formatDayFr(event.serviceDate))}
               {event.startTime && ` · ${formatRangeFr(event.startTime, event.endTime)}`}
               {event.startTimeOverride && !event.cancelled && (
                 <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Horaire exceptionnel</span>
-              )}
-              {tabEvent?.singleService && (
-                <span className="ml-2 inline-flex items-center rounded-full bg-[#E7F0EC] px-2 py-0.5 text-xs font-semibold text-[#0E4D3F]">Culte unique</span>
               )}
             </p>
           </div>
