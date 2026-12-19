@@ -7,7 +7,7 @@ import { TutorialVideoCard } from '../components/culteBrief/TutorialVideo';
 import { DelegationsCard } from '../components/culteBrief/DelegationsCard';
 import { useCulteAccess } from '../hooks/useCulteAccess';
 import { useCulteModule } from '../hooks/useCulteModule';
-import { capitalize, daysFromToday, formatTimeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO } from '../lib/culteTiming';
+import { capitalize, daysFromToday, formatTimeFr, getEventPhase, isEventFinished, shortServiceLabel, todayISO, serviceLabelOf, serviceNameOf } from '../lib/culteTiming';
 import { CulteCockpitService, type EventSummary } from '../services/culteBrief.service';
 import { CulteActionService, summarizeActions } from '../services/culteAction.service';
 import type { CulteAction, CulteEventInfo } from '../types/culteBrief.types';
@@ -32,7 +32,7 @@ const shortDay = (iso: string) => {
 };
 
 const eventTitle = (event: CulteEventInfo) =>
-  `${shortServiceLabel(event.meetingTypeName)}${event.startTime ? ` · ${formatTimeFr(event.startTime)}` : ''}`;
+  `${serviceLabelOf(event)}${event.startTime ? ` · ${formatTimeFr(event.startTime)}` : ''}`;
 
 /** L'étape à faire maintenant pour ce culte, selon le moment et le rôle : c'est le bouton du bandeau. */
 function nextStep(event: CulteEventInfo, summary: EventSummary | undefined, isManager: boolean): { label: string; tab: string } {
@@ -187,7 +187,7 @@ export default function CulteHub() {
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#E8C98A]">
               {shortDay(hero.serviceDate).long} · {relativeDay(hero.serviceDate)}
             </span>
-            <strong className="text-[19px] leading-snug">{hero.meetingTypeName}{hero.startTime ? ` · ${formatTimeFr(hero.startTime)}` : ''}</strong>
+            <strong className="text-[19px] leading-snug">{serviceNameOf(hero)}{hero.startTime ? ` · ${formatTimeFr(hero.startTime)}` : ''}</strong>
             <p className="text-sm text-[#FAF7F1]/80">
               {summaries[hero.id]?.brief === 'ready' ? 'Brief prêt' : summaries[hero.id]?.brief === 'draft' ? 'Brief en préparation' : 'Brief pas encore préparé'}
               {(summaries[hero.id]?.checklist.total ?? 0) > 0 && ` · ${summaries[hero.id]?.checklist.ok}/${summaries[hero.id]?.checklist.total} points contrôlés`}

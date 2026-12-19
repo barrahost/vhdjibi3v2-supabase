@@ -66,6 +66,14 @@ function withTiming(event: CulteEvent, schedules: CulteRecurringSchedule[]): Cul
   };
 }
 
+/** « 1er / 2e culte » resté seul ce jour-là (l'autre est annulé) : affiché « Culte unique ». */
+function markSingleService(event: CulteEventInfo, all: CulteEventInfo[]): CulteEventInfo {
+  if (event.cancelled || !/^\d/.test(shortServiceLabel(event.meetingTypeName))) return event;
+  const sameDay = all.filter((e) => e.serviceDate === event.serviceDate);
+  const active = sameDay.filter((e) => !e.cancelled);
+  return sameDay.length > 1 && active.length === 1 ? { ...event, singleService: true } : event;
+}
+
 function mapMeeting<C>(row: any): CulteMeeting<C> {
   return {
     id: row.id,
@@ -168,7 +176,8 @@ export const CulteCockpitService = {
       .map(mapEvent)
       .map((event: CulteEvent) => withTiming(event, schedules))
       .filter((event: CulteEventInfo) => event.briefEnabled)
-      .sort((a: CulteEventInfo, b: CulteEventInfo) => a.serviceDate.localeCompare(b.serviceDate) || compareEventsInDay(a, b));
+      .sort((a: CulteEventInfo, b: CulteEventInfo) => a.serviceDate.localeCompare(b.serviceDate) || compareEventsInDay(a, b))
+      .map((event: CulteEventInfo, _i: number, all: CulteEventInfo[]) => markSingleService(event, all));
   },
 
   async getEventInfo(eventId: string): Promise<CulteEventInfo | null> {

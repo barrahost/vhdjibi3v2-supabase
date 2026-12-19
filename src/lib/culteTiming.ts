@@ -112,6 +112,12 @@ export function shortServiceLabel(meetingTypeName: string): string {
   return match ? `${match[1].replace(/\s+/g, '')} culte` : meetingTypeName;
 }
 
+/** Culte resté seul ce jour-là (l'autre culte est annulé) : on dit « Culte unique ». */
+export const serviceLabelOf = (event: { meetingTypeName: string; singleService?: boolean }) =>
+  event.singleService ? 'Culte unique' : shortServiceLabel(event.meetingTypeName);
+export const serviceNameOf = (event: { meetingTypeName: string; singleService?: boolean }) =>
+  event.singleService ? 'Culte unique' : event.meetingTypeName;
+
 export const capitalize = (text: string) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
 
 /** Jours entre aujourd'hui et une date ISO (négatif si passée). */

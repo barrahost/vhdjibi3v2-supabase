@@ -2,7 +2,7 @@ import { CulteReportTodoService } from '../../services/culteReportTodo.service';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { capitalize, daysFromToday, formatDayFr, formatTimeFr, isEventFinished, shortServiceLabel } from '../../lib/culteTiming';
+import { capitalize, daysFromToday, formatDayFr, formatTimeFr, isEventFinished, shortServiceLabel, serviceLabelOf } from '../../lib/culteTiming';
 import { Pill } from './ui';
 import { CulteActionService, summarizeActions, type ActionsSummary } from '../../services/culteAction.service';
 import { CulteCockpitService, type EventSummary } from '../../services/culteBrief.service';
@@ -124,7 +124,7 @@ function EventLine({ event, summary, finished }: { event: CulteEventInfo; summar
       <Link to={`/cultes/${event.id}`} className="flex items-center gap-3 py-3 hover:bg-[#FAF7F1] -mx-2 px-2 rounded-xl">
         <span className="min-w-0 flex-1 flex flex-col gap-0.5">
           <strong className="text-[15px] text-[#1C2321]">
-            {day} · {shortServiceLabel(event.meetingTypeName)}{event.startTime ? `, ${formatTimeFr(event.startTime)}` : ''}
+            {day} · {serviceLabelOf(event)}{event.startTime ? `, ${formatTimeFr(event.startTime)}` : ''}
           </strong>
           <span className={`text-[13px] ${checklist && checklist.nok > 0 ? 'text-[#B42318]' : 'text-[#5B6461]'}`}>{detail}</span>
         </span>
