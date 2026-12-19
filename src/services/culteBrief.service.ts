@@ -42,6 +42,11 @@ function mapEvent(row: any): CulteEvent {
     serviceDate: row.service_date,
     meetingTypeName: row.meeting_type_name,
     createdAt: row.created_at,
+    // Colonnes du script 2026-12-19_culte_exceptionnel.sql (absentes : culte normal)
+    startTimeOverride: row.start_time_override ?? null,
+    endTimeOverride: row.end_time_override ?? null,
+    cancelled: row.cancelled === true,
+    cancelReason: row.cancel_reason ?? null,
   };
 }
 
@@ -54,8 +59,9 @@ function withTiming(event: CulteEvent, schedules: CulteRecurringSchedule[]): Cul
   const schedule = [...sameName].sort((a, b) => rank(a) - rank(b))[0];
   return {
     ...event,
-    startTime: toHHMM(schedule?.startTime),
-    endTime: toHHMM(schedule?.endTime),
+    // Culte exceptionnel : l'horaire du jour l'emporte sur celui du programme
+    startTime: toHHMM(event.startTimeOverride || schedule?.startTime),
+    endTime: toHHMM(event.startTimeOverride ? event.endTimeOverride : event.endTimeOverride || schedule?.endTime),
     briefEnabled: !!schedule?.briefEnabled,
   };
 }
@@ -190,8 +196,28 @@ export const CulteCockpitService = {
     return (data ?? [])
       .map(mapEvent)
       .map((event: CulteEvent) => withTiming(event, schedules))
-      .filter((event: CulteEventInfo) => event.briefEnabled)
+      .filter((event: CulteEventInfo) => event.briefEnabled && !event.cancelled)
       .sort(compareEventsInDay);
+  },
+
+  /** Culte exceptionnel : horaire de ce jour-là, ou annulation (null = retour au programme habituel). */
+  async setException(
+    eventId: string,
+    patch: { startTime?: string | null; endTime?: string | null; cancelled?: boolean; cancelReason?: string | null },
+    actor: Actor
+  ): Promise<void> {
+    const fields: Record<string, unknown> = { exception_updated_by: actor.name ?? null, exception_updated_at: new Date().toISOString() };
+    if (patch.startTime !== undefined) fields.start_time_override = patch.startTime || null;
+    if (patch.endTime !== undefined) fields.end_time_override = patch.endTime || null;
+    if (patch.cancelled !== undefined) fields.cancelled = patch.cancelled;
+    if (patch.cancelReason !== undefined) fields.cancel_reason = patch.cancelReason?.trim() || null;
+    const { error } = await supabase.from('culte_events').update(fields).eq('church_id', getChurchId()).eq('id', eventId);
+    if (error) {
+      if (/start_time_override|cancelled|exception_updated/.test(error.message || '')) {
+        throw new Error("Le script SQL « culte exceptionnel » doit d'abord être exécuté dans Supabase.");
+      }
+      throw error;
+    }
   },
 
   /** Libellés courts de cultes (« 19/10/2026 · 1er culte »), pour situer l'origine d'une action. */

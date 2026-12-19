@@ -52,7 +52,7 @@ async function loadTodos(departmentIds: string[] | null, pastDays: number): Prom
   if (departments.length === 0) return [];
 
   const now = new Date();
-  const events = (await CulteCockpitService.listHubEvents(pastDays, 0)).filter((e) => isEventFinished(e, now));
+  const events = (await CulteCockpitService.listHubEvents(pastDays, 0)).filter((e) => !e.cancelled && isEventFinished(e, now));
   if (events.length === 0) return [];
   const eventIds = events.map((e) => e.id);
   const types = Array.from(new Set(departments.map((d) => DEPARTMENT_TO_REPORT_TYPE[normalizeDeptName(d.name)])));

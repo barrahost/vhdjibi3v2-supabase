@@ -10,6 +10,11 @@ function mapEvent(row: any): CulteEvent {
     serviceDate: row.service_date,
     meetingTypeName: row.meeting_type_name,
     createdAt: row.created_at,
+    // Colonnes du script 2026-12-19_culte_exceptionnel.sql (absentes : culte normal)
+    startTimeOverride: row.start_time_override ?? null,
+    endTimeOverride: row.end_time_override ?? null,
+    cancelled: row.cancelled === true,
+    cancelReason: row.cancel_reason ?? null,
   };
 }
 
@@ -60,7 +65,7 @@ export const CulteEventService = {
       .eq('church_id', getChurchId())
       .eq('service_date', serviceDate);
     if (error) throw error;
-    return (data ?? []).map(mapEvent);
+    return (data ?? []).map(mapEvent).filter((e: CulteEvent) => !e.cancelled); // culte annulé : pas de rapport
   },
 
   /** Cultes passés ou du jour (le module « Cultes » crée d'avance ceux des prochains jours : on ne rapporte pas un culte à venir). */
@@ -74,7 +79,7 @@ export const CulteEventService = {
       .order('created_at', { ascending: false })
       .limit(limitCount);
     if (error) throw error;
-    return (data ?? []).map(mapEvent);
+    return (data ?? []).map(mapEvent).filter((e: CulteEvent) => !e.cancelled); // culte annulé : pas de rapport
   },
 
   /** Cree un evenement ad-hoc (ex: Mardi du Mariage, veillee de priere) -- reutilise l'evenement

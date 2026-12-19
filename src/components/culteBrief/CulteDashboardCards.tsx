@@ -164,7 +164,7 @@ export function UpcomingCultesDashboardCard() {
     let cancelled = false;
     (async () => {
       try {
-        const list = await CulteCockpitService.listHubEvents(3, 8);
+        const list = (await CulteCockpitService.listHubEvents(3, 8)).filter((e) => !e.cancelled);
         // Culte terminé : on prévient (une seule fois) les départements dont le rapport est attendu
         void CulteReportTodoService.notifyDue();
         const days = groupByDay(list, new Date());
