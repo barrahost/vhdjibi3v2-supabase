@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { setUnsavedWork } from '../lib/appUpdate';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarClock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { BriefTab } from '../components/culteBrief/BriefTab';
 import { ChecklistTab } from '../components/culteBrief/ChecklistTab';
 import { DebriefTab } from '../components/culteBrief/DebriefTab';
 import { ActionsTab } from '../components/culteBrief/ActionsTab';
+import { ExceptionalCulteModal } from '../components/culteBrief/ExceptionalCulteModal';
 import { EmptyState, ModuleNotReady, Spinner } from '../components/culteBrief/ui';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { useConfirmModal } from '../hooks/useConfirmModal';
@@ -76,6 +77,9 @@ export default function CulteCockpit() {
     navigate(to);
   };
 
+  const [reloadKey, setReloadKey] = useState(0);
+  const [exceptionOpen, setExceptionOpen] = useState(false);
+
   const loadSummary = useCallback(async () => {
     if (!eventId) return;
     try {
@@ -111,7 +115,7 @@ export default function CulteCockpit() {
     return () => {
       cancelled = true;
     };
-  }, [enabled, eventId, loadSummary]);
+  }, [enabled, eventId, loadSummary, reloadKey]);
 
   const requestedTab = searchParams.get('tab');
   const defaultTab = useMemo<TabKey>(() => {
@@ -150,6 +154,15 @@ export default function CulteCockpit() {
   };
 
   const tabProps = { event, dayEvents, access, onChanged: loadSummary };
+  const exceptionModal = (
+    <ExceptionalCulteModal
+      event={event}
+      isOpen={exceptionOpen}
+      onClose={() => setExceptionOpen(false)}
+      onSaved={() => setReloadKey((k) => k + 1)}
+      actor={{ id: access.userId, name: access.userName }}
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -165,11 +178,33 @@ export default function CulteCockpit() {
         >
           <ArrowLeft className="w-4 h-4" /> Cultes
         </Link>
-        <h1 className="mt-1 text-xl sm:text-2xl font-bold text-gray-900">{event.meetingTypeName}</h1>
-        <p className="text-sm text-gray-500">
-          {capitalize(formatDayFr(event.serviceDate))}
-          {event.startTime && ` · ${formatRangeFr(event.startTime, event.endTime)}`}
-        </p>
+        <div className="mt-1 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h1 className={`text-xl sm:text-2xl font-bold ${event.cancelled ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{event.meetingTypeName}</h1>
+            <p className="text-sm text-gray-500">
+              {capitalize(formatDayFr(event.serviceDate))}
+              {event.startTime && ` · ${formatRangeFr(event.startTime, event.endTime)}`}
+              {event.startTimeOverride && !event.cancelled && (
+                <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Horaire exceptionnel</span>
+              )}
+            </p>
+          </div>
+          {access.isManager && (
+            <button
+              type="button"
+              onClick={() => setExceptionOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-[#0E4D3F] hover:bg-gray-50"
+            >
+              <CalendarClock className="w-4 h-4" /> Culte exceptionnel
+            </button>
+          )}
+        </div>
+        {event.cancelled && (
+          <div className="mt-3 rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-700" data-testid="culte-cancelled">
+            <strong>Ce culte est annulé.</strong>
+            {event.cancelReason && <> {event.cancelReason}.</>} Il n'attend ni brief, ni contrôle, ni rapport, ni débrief.
+          </div>
+        )}
 
         {dayEvents.length > 1 && (
           <div className="mt-3 inline-flex rounded-lg bg-gray-100 p-1 gap-1" role="tablist" aria-label="Cultes du jour">
@@ -239,6 +274,7 @@ export default function CulteCockpit() {
       )}
 
       <ConfirmModal {...confirmModalProps} />
+      {exceptionModal}
     </div>
   );
 }

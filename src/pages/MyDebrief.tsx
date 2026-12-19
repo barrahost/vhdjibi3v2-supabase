@@ -63,7 +63,7 @@ export default function MyDebrief() {
         // Cultes passés (3 semaines) et du jour, du plus récent au plus ancien
         const today = todayISO();
         const events = (await CulteCockpitService.listHubEvents(21, 1))
-          .filter((e) => e.serviceDate <= today)
+          .filter((e) => e.serviceDate <= today && !e.cancelled)
           .sort((a, b) => b.serviceDate.localeCompare(a.serviceDate) || compareEventsInDay(b, a));
         const names = new Set(depts.map((d) => d.name));
         const withSheets = await Promise.all(

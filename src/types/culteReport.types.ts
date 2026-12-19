@@ -241,6 +241,12 @@ export interface CulteEvent {
   serviceDate: string;
   meetingTypeName: string;
   createdAt: string;
+  /** Culte exceptionnel : horaire de ce jour-là (HH:MM), à la place de celui du programme récurrent. */
+  startTimeOverride?: string | null;
+  endTimeOverride?: string | null;
+  /** Culte annulé (ex. culte unique ce jour-là) : il disparaît des rapports à faire, rappels et débriefs. */
+  cancelled?: boolean;
+  cancelReason?: string | null;
 }
 
 /** 0 = dimanche ... 6 = samedi (convention JS Date.getDay()). */

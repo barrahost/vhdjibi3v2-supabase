@@ -89,8 +89,15 @@ function EventRow({ event, summary, past }: { event: CulteEventInfo; summary?: E
         <span className="text-xs text-[#5B6461]">{d.month}</span>
       </span>
       <span className="min-w-0 flex-1 flex flex-col gap-1.5">
-        <strong className="text-[15px] text-[#1C2321]">{eventTitle(event)}</strong>
-        <StatusPills event={event} summary={summary} finished={finished} />
+        <strong className={`text-[15px] ${event.cancelled ? 'text-[#5B6461] line-through' : 'text-[#1C2321]'}`}>{eventTitle(event)}</strong>
+        {event.cancelled ? (
+          <span className="flex flex-wrap gap-1.5">
+            <Pill tone="gray">Annulé</Pill>
+            {event.cancelReason && <span className="text-xs text-[#5B6461]">{event.cancelReason}</span>}
+          </span>
+        ) : (
+          <StatusPills event={event} summary={summary} finished={finished} />
+        )}
       </span>
       <ChevronRight className="w-5 h-5 text-[#5B6461] flex-shrink-0" aria-hidden="true" />
     </Link>
@@ -132,11 +139,13 @@ export default function CulteHub() {
     const today = todayISO();
     const upcomingList = events.filter((e) => e.serviceDate >= today && !isEventFinished(e));
     const pastList = events.filter((e) => e.serviceDate < today || isEventFinished(e)).reverse();
-    // Débrief en attente d'un culte de la semaine écoulée : on le rappelle au-dessus de la liste
-    const pending = pastList.find((e) => daysFromToday(e.serviceDate) >= -7 && summaries[e.id]?.debrief !== 'done') ?? null;
+    // Débrief en attente d'un culte de la semaine écoulée : on le rappelle au-dessus de la liste (jamais un culte annulé)
+    const pending = pastList.find((e) => !e.cancelled && daysFromToday(e.serviceDate) >= -7 && summaries[e.id]?.debrief !== 'done') ?? null;
+    // Un culte annulé reste dans la liste (barré, pour pouvoir le rétablir) mais n'est jamais le « prochain culte »
+    const nextOne = upcomingList.find((e) => !e.cancelled) ?? null;
     return {
-      hero: upcomingList[0] ?? null,
-      upcoming: upcomingList.slice(1),
+      hero: nextOne,
+      upcoming: upcomingList.filter((e) => e !== nextOne),
       past: pastList.slice(0, 8),
       toDebrief: pending,
     };

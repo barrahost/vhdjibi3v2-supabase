@@ -241,6 +241,8 @@ export const CulteChecklistService = {
 
     // Jamais de points créés sur un culte passé : ouvrir un ancien culte n'y injecte pas les modèles d'aujourd'hui
     if (event.serviceDate < todayISO()) return;
+    // Culte annulé : pas de contrôle
+    if (event.cancelled) return;
     // Culte clôturé : contrôle figé
     if (await isEventClosed(event.id)) return;
 
