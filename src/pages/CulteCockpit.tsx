@@ -117,6 +117,13 @@ export default function CulteCockpit() {
     };
   }, [enabled, eventId, loadSummary, reloadKey]);
 
+  // « 2e culte » resté seul ce jour-là (l'autre est annulé) : la fiche de timing dit « Culte unique »
+  const tabEvent = useMemo(() => {
+    if (!event) return null;
+    const single = !event.cancelled && dayEvents.length === 1 && /^\d/.test(shortServiceLabel(event.meetingTypeName));
+    return single ? { ...event, singleService: true } : event;
+  }, [event, dayEvents]);
+
   const requestedTab = searchParams.get('tab');
   const defaultTab = useMemo<TabKey>(() => {
     if (!event) return 'brief';
@@ -153,7 +160,7 @@ export default function CulteCockpit() {
     return null;
   };
 
-  const tabProps = { event, dayEvents, access, onChanged: loadSummary };
+  const tabProps = { event: tabEvent ?? event, dayEvents, access, onChanged: loadSummary };
   const exceptionModal = (
     <ExceptionalCulteModal
       event={event}

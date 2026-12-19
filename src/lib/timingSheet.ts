@@ -281,7 +281,7 @@ export interface FicheInput {
   content: BriefContent;
   defaults?: FicheDefaults;
   rows: SheetRowInput[];
-  event: { meetingTypeName: string; serviceDate: string };
+  event: { meetingTypeName: string; serviceDate: string; singleService?: boolean };
   churchName: string;
 }
 
@@ -293,7 +293,8 @@ export function buildFicheModel({ content: rawContent, defaults = {}, rows, even
   return {
     title: content.ficheTitle?.trim() || defaults.ficheTitle?.trim() || churchName,
     dateLabel: longDateLabel(event.serviceDate),
-    banner: serviceBanner(event.meetingTypeName),
+    // Autre culte du jour annulé : la fiche dit « Culte unique » au lieu de « 2e Culte »
+    banner: event.singleService ? { text: 'Culte unique' } : serviceBanner(event.meetingTypeName),
     theme: content.theme?.trim() ?? '',
     preacher: content.preacher?.trim() ?? '',
     leader: content.leader?.trim() ?? '',

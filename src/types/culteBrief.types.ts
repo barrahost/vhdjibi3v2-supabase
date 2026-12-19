@@ -38,6 +38,8 @@ export interface CulteEventInfo extends CulteEvent {
   /** HH:MM */
   endTime: string | null;
   briefEnabled: boolean;
+  /** Seul culte maintenu ce jour-là alors que le programme en prévoit plusieurs (« Culte unique » sur la fiche). */
+  singleService?: boolean;
 }
 
 // ── Brief ───────────────────────────────────────────────────────────────────────────────────────
